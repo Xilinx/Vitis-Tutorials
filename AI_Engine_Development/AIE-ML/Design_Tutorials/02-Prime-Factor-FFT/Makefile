@@ -9,7 +9,7 @@ export TARGET                      ?= hw
 
 RELEASE=2026.1
 BOARD=vek280
-BASE_NUM=202610_1
+BASE_NUM=202620_1
 
 # Platform Selection...
 VERSAL_VITIS_PLATFORM      = xilinx_${BOARD}\_base_${BASE_NUM}

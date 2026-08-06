@@ -18,7 +18,7 @@ BOARD    = versal-vek280-revb
 CORE     = psv_cortexa72_0
 
 #versioning
-VERSION          ?= 202610_1
+VERSION          ?= 202620_1
 VER              ?= 202610.1
 
 #common

@@ -21,7 +21,7 @@ KERNEL_XO := pl_kernels/s2mm.xo pl_kernels/mm2s.xo pl_kernels/polar_clip.xo
 CONFIG_FILE := system.cfg
 
 SDKTARGETSYSROOT ?= $(SYSROOT)
-PLATFORM ?= ${PLATFORM_REPO_PATHS}/xilinx_vck190_base_202610_1/xilinx_vck190_base_202610_1.xpfm
+PLATFORM ?= ${PLATFORM_REPO_PATHS}/xilinx_vck190_base_202620_1/xilinx_vck190_base_202620_1.xpfm
 ROOTFS ?= ${PLATFORM_REPO_PATHS}/sw/versal/xilinx-versal-common-v2026.1/rootfs.ext4
 IMAGE ?=  ${PLATFORM_REPO_PATHS}/sw/versal/xilinx-versal-common-v2026.1/Image
 

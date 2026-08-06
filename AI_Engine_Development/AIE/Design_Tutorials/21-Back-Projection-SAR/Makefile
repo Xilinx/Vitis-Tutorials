@@ -6,7 +6,7 @@
 
 export TARGET        ?= hw
 
-PLATFORM_NAME		= xilinx_vck190_base_202610_1
+PLATFORM_NAME		= xilinx_vck190_base_202620_1
 PLATFORM_PATH		= ${PLATFORM_REPO_PATHS}
 
 export PLATFORM            = ${PLATFORM_PATH}/${PLATFORM_NAME}/${PLATFORM_NAME}.xpfm

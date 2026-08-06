@@ -10,7 +10,7 @@ export TARGET                      = hw_emu
 
 RELEASE=2026.1
 BOARD=vck190
-BASE_NUM=202610_1
+BASE_NUM=202620_1
 
 # Platform Selection...
 VERSAL_VITIS_PLATFORM      = xilinx_${BOARD}\_base_${BASE_NUM}
