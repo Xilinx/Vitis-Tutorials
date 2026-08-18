@@ -65,7 +65,7 @@ The following table summarizes the key architectural differences between the two
 | **Device** | VE2802 (Versal AI Edge) | VE3858 (Versal AI Edge Series Gen 2) |
 | **Evaluation Board** | VEK280 | VEK385 |
 | **Part Number** | xcve2802-vsvh1760-2MP-e-S | xc2ve3858-ssva2112-2MP-e-S |
-| **Base Platform** | vek280_base | vek385_base_reva |
+| **Base Platform** | vek280_base | vek385_base |
 | **AI Engine Architecture** | AIE-ML | AIE-ML v2 |
 | **AIE Array Dimensions** | 38 columns × 8 rows | 36 columns × 4 rows |
 | **Boot Framework** | Traditional boot flow | EDF with Segmented Configuration |
