@@ -51,10 +51,12 @@ int run(int argc, char* argv[]){
 	auto ghdl=xrt::graph(hwctx_aie,"pr1_gr");
 	ghdl.run(ITERATION);
 	ghdl.update("pr1_gr.k.in[1]",10);
+	ghdl.wait();
+	std::cout<<"graph wait  done"<<std::endl;
 	ghdl.end();
-
-	s2mm_run.wait();
+	
 	datagen_run.wait();
+	s2mm_run.wait();
 	out_bo.sync(XCL_BO_SYNC_BO_FROM_DEVICE);
 
 	int match = 0;	

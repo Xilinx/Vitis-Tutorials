@@ -166,6 +166,7 @@ GCC_INC_FLAGS += -I$(HOST_APP_SRC)/$(MAT_DIMS)
 GCC_INC_LIB += -L$(SDKTARGETSYSROOT)/usr/lib
 
 GCC_LIB := -lxrt_coreutil
+GCC_LIB += --sysroot=$(SDKTARGETSYSROOT)
 
 # =========================================================
 # Kernel Compiler and Linker Flags

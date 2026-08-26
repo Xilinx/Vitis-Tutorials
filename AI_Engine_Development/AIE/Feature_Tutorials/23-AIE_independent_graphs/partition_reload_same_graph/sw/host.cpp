@@ -96,10 +96,12 @@ int run_rtp(xrt::device &device, xrt::uuid &uuid_pl, xrt::uuid &uuid_aie){
 	auto ghdl=xrt::graph(hwctx_aie,"pr1_gr");
 	ghdl.run(ITERATION);
 	ghdl.update("pr1_gr.k.in[1]",10);
+	ghdl.wait();
 	ghdl.end();
-
-	s2mm_run.wait();
+	
+        
 	datagen_run.wait();
+	s2mm_run.wait();
 	out_bo.sync(XCL_BO_SYNC_BO_FROM_DEVICE);
 
 	int match = 0;
@@ -149,10 +151,12 @@ int run_perf(xrt::device &device, xrt::uuid &uuid_pl, xrt::uuid &uuid_aie){
 	auto ghdl=xrt::graph(hwctx_aie,"pr2_gr");
 	ghdl.run(iterations);
 	std::cout<<"Graph run enqueue done"<<std::endl;
+	ghdl.wait();
 	ghdl.end();
 	std::cout<<"Graph done"<<std::endl;
-	s2mm_run.wait();
 	mm2s_run.wait();
+	std::cout<<"mm2s done"<<std::endl;
+	s2mm_run.wait();
 	std::cout<<"s2mm done"<<std::endl;
 
 	out_bo.sync(XCL_BO_SYNC_BO_FROM_DEVICE);

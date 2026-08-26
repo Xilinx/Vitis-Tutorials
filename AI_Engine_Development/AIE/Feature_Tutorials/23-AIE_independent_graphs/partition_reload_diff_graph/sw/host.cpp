@@ -176,10 +176,13 @@ int run_rtp(xrt::device &device, std::string &xclbinFilename_pl, std::string &xc
 	}else if(rtp_type==1){
 		ghdl.update("pr1_gr.k.in[1]",value);
 	}
+	ghdl.wait();
+	std::cout<<"graph wait done"<<std::endl;
 	ghdl.end();
 
+	datagen_run.wait();	
 	s2mm_run.wait();
-	datagen_run.wait();
+	std::cout<<"HLS kernels wait done"<<std::endl;
 	out_bo.sync(XCL_BO_SYNC_BO_FROM_DEVICE);
 
 	static int match = 0;
@@ -250,10 +253,15 @@ int run_perf(xrt::device &device, std::string &xclbinFilename_pl, std::string &x
 	auto ghdl=xrt::graph(hwctx_aie,"pr2_gr");
 	ghdl.run(iterations);
 	std::cout<<"Graph run enqueue done"<<std::endl;
+	ghdl.wait();
+	std::cout<<"graph wait  done"<<std::endl;
 	ghdl.end();
 	std::cout<<"Graph done"<<std::endl;
-	s2mm_run.wait();
+	
+	
 	mm2s_run.wait();
+	std::cout<<"mm2s done"<<std::endl;
+	s2mm_run.wait();
 	std::cout<<"s2mm done"<<std::endl;
 
 	out_bo.sync(XCL_BO_SYNC_BO_FROM_DEVICE);

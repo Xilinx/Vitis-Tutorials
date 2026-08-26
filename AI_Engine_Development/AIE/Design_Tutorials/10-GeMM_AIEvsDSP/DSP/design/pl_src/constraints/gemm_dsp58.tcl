@@ -1,6 +1,7 @@
 #set_clock_groups -name async_axi_clk -asynchronous -group  {clkout2_primitive}
 set_false_path -from [get_clocks clk_wizard_0_clk_out1_o3] -to [get_clocks clkh]
 set_false_path -from [get_clocks clkh] -to  [get_clocks clk_wizard_0_clk_out1_o3]
+set_false_path -from [get_pins {vitis_design_i/proc_sys_reset_o4/U0/ACTIVE_LOW_PR_OUT_DFF[0].FDRE_PER_N/C}] -to [get_pins vitis_design_i/VitisRegion/gemm_large_ocm_0/inst/synchronizer_inst/soft_ored_reset_int_reg/D]
 #set_false_path -from [get_clocks clk_wiz_clk_out1] -to [get_clocks clkh]
 #set_false_path -from [get_clocks clkh] -to  [get_clocks clk_wiz_clk_out1]
 set_property LOC DSP_X0Y14 [get_cells {vitis_design_i/VitisRegion/gemm_large_ocm_0/inst/gemm_top_inst/fixgemm_wrapper_inst/u1/lj[0].lk[0].ds/i1.i3.ds/DSP58C<0>_INST}]

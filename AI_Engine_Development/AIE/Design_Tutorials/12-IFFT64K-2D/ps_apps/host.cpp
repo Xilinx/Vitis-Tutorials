@@ -172,6 +172,8 @@ int main(int argc, char* argv[])
 
   dma_snk_run.wait();
   std::cout << STR_PASSED << "dma_snk_run.wait()" << std::endl;
+  my_graph.end();
+  std::cout << STR_PASSED << "my_graph.end()" << std::endl;
 
   // dma_src_run.wait();
   // std::cout << STR_PASSED << "dma_src_run.wait()" << std::endl;

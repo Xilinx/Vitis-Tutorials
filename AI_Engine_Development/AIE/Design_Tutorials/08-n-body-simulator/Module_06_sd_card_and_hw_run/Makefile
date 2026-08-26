@@ -89,7 +89,7 @@ $(EMBEDDED_PACKAGE_OUT)/sd_card.img: $(PACKAGE_FILES) $(XSA_OUTPUT_DIR)/hpc.xsa 
 	--platform $(PLATFORM) \
 	--package.defer_aie_run \
 	-p $(XSA_OUTPUT_DIR)/hpc.xsa $(AIE_APP_DIR)/build/libadf.a \
-	--package.out_dir $(EMBEDDED_PACKAGE_OUT) \
+	--package.out_dir . \
 	--package.rootfs $(COMMON_IMAGE_VERSAL)/rootfs.ext4 \
 	--package.kernel_image $(COMMON_IMAGE_VERSAL)/Image \
 	--package.sd_file $(EMBEDDED_EXEC_SCRIPT) \

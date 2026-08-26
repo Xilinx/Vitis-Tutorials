@@ -206,6 +206,10 @@ int main(int argc, char* argv[])
   // Wait for all kernels to end:
   std::cout << std::endl << STR_INFO << "Waiting for kernels to end..." << std::endl << std::endl;
 
+  dma_src1_run.wait();
+  std::cout << STR_PASSED << "dma_src1_run.wait()" << std::endl;
+  dma_src2_run.wait();
+  std::cout << STR_PASSED << "dma_src2_run.wait()" << std::endl;
   dma_snk_run.wait();
   std::cout << STR_PASSED << "dma_snk_run.wait()" << std::endl;
 

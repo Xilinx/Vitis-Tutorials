@@ -53,6 +53,7 @@ int run(int argc, char* argv[]){
 	std::cout<<"Current Iteration="<<current_iter<<std::endl;
 	ghdl.end();
 
+	datagen_run.wait();
 	s2mm_run.wait();
 	out_bo.sync(XCL_BO_SYNC_BO_FROM_DEVICE);
 
