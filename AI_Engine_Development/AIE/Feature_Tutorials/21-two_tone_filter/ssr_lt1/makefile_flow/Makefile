@@ -95,13 +95,13 @@ else ifeq ($(TARGET), hw)
 endif
 
 x86sim:
-	x86simulator --pkg-dir=${WORK_X86SIM} --dump |& tee -a ${LOG_FILE}
+	x86simulator --pkg-dir=${WORK_X86SIM} --dump 2>&1 | tee -a ${LOG_FILE}
 
 aiesim:
-	aiesimulator --pkg-dir=${WORK_AIESIM} -o ${SIM_OUTPUT} |& tee -a ${LOG_FILE}
+	aiesimulator --pkg-dir=${WORK_AIESIM} -o ${SIM_OUTPUT} 2>&1 | tee -a ${LOG_FILE}
 
 profile:
-	aiesimulator --pkg-dir=${WORK_AIESIM} -o ${SIM_OUTPUT} --profile --online -wdb -ctf |& tee -a ${LOG_FILE}
+	aiesimulator --pkg-dir=${WORK_AIESIM} -o ${SIM_OUTPUT} --profile --online -wdb -ctf 2>&1 | tee -a ${LOG_FILE}
 
 throughput:
 	@../../scripts/throughput.py aiesimulator_output/data/fir_o.txt --iscomplex

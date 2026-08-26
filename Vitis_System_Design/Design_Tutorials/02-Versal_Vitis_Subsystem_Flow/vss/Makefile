@@ -52,7 +52,7 @@ ${BUILD_DIR}/${VSS}: ${VSS_CFG}
 			$(addprefix ../, ${XO}) \
 			$(addprefix ../, ${LIBADF}) \
 			--out_dir ${VSS} \
-			|& tee vss_link.log
+			2>&1 | tee vss_link.log
 
 .PHONY: crts
 crts:

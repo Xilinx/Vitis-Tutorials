@@ -12,7 +12,7 @@ HOST_EXE  = main.elf
 
 FIXED_PLATFORM = ws/fixed_platform/export/fixed_platform/fixed_platform.xpfm
 
-AIE_CMPL_CMD =${VCC} -c --mode aie --target hw --platform=${PLATFORM} --config aie.cfg  --work_dir ./Work ${GRAPH} |& tee compiler.log
+AIE_CMPL_CMD =${VCC} -c --mode aie --target hw --platform=${PLATFORM} --config aie.cfg  --work_dir ./Work ${GRAPH} 2>&1 | tee compiler.log
 AIE_SIM_CMD  = aiesimulator --pkg-dir=./Work 
 
 ##########################################################################################################################################################

@@ -121,7 +121,7 @@ genConfigFile: gen_file
 
 
 #${FIR2_LIB}:	fir2_graph.h ${FIR2_APP}
-#	aiecompiler --output-archive ${FIR2_LIB} ${FIR2_APP} ${AIE_FLAGS_FIR2} |& tee ${LOG_FIR2}
+#	aiecompiler --output-archive ${FIR2_LIB} ${FIR2_APP} ${AIE_FLAGS_FIR2} 2>&1 | tee ${LOG_FIR2}
 
 ${FIR2_LIB}:	./${SRC_PATH}/fir2_graph.h ./${SRC_PATH}/${FIR2_APP}
 	v++ -c --mode aie --config aie_config_fir2lib_hw.cfg ${DSPLIB_INCLUDE}
@@ -137,25 +137,25 @@ else ifeq ($(TARGET), hw)
 endif
 
 sim_fir2:
-	aiesimulator --pkg-dir=${WORK_FIR2} -o aiesimulator_fir2 |& tee -a ${LOG_FIR2}
+	aiesimulator --pkg-dir=${WORK_FIR2} -o aiesimulator_fir2 2>&1 | tee -a ${LOG_FIR2}
 
 sim_fft2:
-	aiesimulator --pkg-dir=${WORK_FFT2} -o aiesimulator_fft2 |& tee -a ${LOG_FFT2}u
+	aiesimulator --pkg-dir=${WORK_FFT2} -o aiesimulator_fft2 2>&1 | tee -a ${LOG_FFT2}u
 
 aiesim_all2:
-	aiesimulator --pkg-dir=${WORK_AIESIM} -o aiesimulator_all2 |& tee -a ${LOG_ALL2}
+	aiesimulator --pkg-dir=${WORK_AIESIM} -o aiesimulator_all2 2>&1 | tee -a ${LOG_ALL2}
 
 x86sim_all2:
-	x86simulator --pkg-dir=${WORK_X86SIM} --dump |& tee -a ${LOG_FILE}
+	x86simulator --pkg-dir=${WORK_X86SIM} --dump 2>&1 | tee -a ${LOG_FILE}
 
 profile_fir2:
-	aiesimulator --pkg-dir=${WORK_FIR2} -o aiesimulator_fir2 --profile --online -wdb -ctf |& tee -a ${LOG_FIR2}
+	aiesimulator --pkg-dir=${WORK_FIR2} -o aiesimulator_fir2 --profile --online -wdb -ctf 2>&1 | tee -a ${LOG_FIR2}
 
 profile_fft2:
-	aiesimulator --pkg-dir=${WORK_FFT2} -o aiesimulator_fft2 --profile --online -wdb -ctf |& tee -a ${LOG_FFT2}
+	aiesimulator --pkg-dir=${WORK_FFT2} -o aiesimulator_fft2 --profile --online -wdb -ctf 2>&1 | tee -a ${LOG_FFT2}
 
 profile_all2:
-	aiesimulator --pkg-dir=${WORK_AIESIM} -o aiesimulator_all2 --profile --online -wdb -ctf |& tee -a ${LOG_ALL2} 
+	aiesimulator --pkg-dir=${WORK_AIESIM} -o aiesimulator_all2 --profile --online -wdb -ctf 2>&1 | tee -a ${LOG_ALL2} 
 
 throughput_fft2:
 	@../scripts/throughput.py aiesimulator_fft2/data/fft_o_0.txt --iscomplex

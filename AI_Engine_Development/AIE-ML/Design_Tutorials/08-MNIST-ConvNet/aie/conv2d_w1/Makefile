@@ -64,22 +64,22 @@ gen_vectors:
 	matlab -batch "gen_vectors"
 
 ${AIE_OUTPUT}:	${MY_SOURCES}
-	v++ --compile --config aie.cfg --mode aie --target=hw ${AIE_FLAGS} |& tee log
+	v++ --compile --config aie.cfg --mode aie --target=hw ${AIE_FLAGS}  2>&1 | tee log
 
 x86com:
-	v++ --compile --config aie.cfg --mode aie --target=x86sim ${AIE_FLAGS} |& tee log
+	v++ --compile --config aie.cfg --mode aie --target=x86sim ${AIE_FLAGS}  2>&1 | tee log
 
 sim:
-	aiesimulator |& tee -a log
+	aiesimulator  2>&1 | tee -a log
 
 x86sim:
-	x86simulator |& tee -a log
+	x86simulator  2>&1 | tee -a log
 
 profile:
-	aiesimulator --online -wdb -text --profile |& tee -a log
+	aiesimulator --online -wdb -text --profile  2>&1 | tee -a log
 
 trace:
-	aiesimulator --hang-detect-time=5000 --online -wdb -text |& tee -a log
+	aiesimulator --hang-detect-time=5000 --online -wdb -text  2>&1 | tee -a log
 
 throughput_ok:
 	../../python/check_throughput.py PLIO_o 3169.90 5.0
