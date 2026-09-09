@@ -41,19 +41,15 @@ This tutorial targets the VCK190 board (refer to <https://www.xilinx.com/product
 
 4. In the board selection page, select ***VCK190 Evaluation Platform***. If you are targetting other platforms, select them. Click ***Next***.
 
-5. In the design preset page, keep the default settings. Note that AI Engine is enabled:
-
-      ![missing image](images/261_design_preset_config.jpg)
-
-6. Click ***Finish*** to complete the example design creation phase. This opens the Vivado project with the template design you just created. You can open the block design to view the details of the platform design. By using the pre-built template, you can get a validated hardware design of the platform to move on to the next step. In your real design development procedure, you can use this as a baseline design and make further modifications on top of it.
+5. Click ***Finish*** to complete the example design creation phase. This opens the Vivado project with the template design you just requested. You can open the block design to view the details of the platform design. By using the pre-built template, you can get a validated hardware design of the platform to move on to the next step. In your real design development procedure, you can use this as a baseline design and make further modifications on top of it.
 
       ![missing image](images/261_block_design_complete.jpg)
 
-7. Click ***Generate Block Design*** from the Flow Navigator panel on the left, click ***Generate***, and wait for the process to complete.
+6. Click ***Generate Block Design*** from the Flow Navigator panel on the left, click ***Generate***, and wait for the process to complete.
 
       >**NOTE**: The Vivado IDE displays a critical warning when generating the Block Design. This is because the Interrupt Controller IP has an unconnected input. You can ignore this as the Vitis software platform connects this input automatically later in the flow.
 
-8. Click ***File*** from the menu, and select ***Export*** > ***Export Platform***.
+7. Click ***File*** from the menu, and select ***Export*** > ***Export Platform***.
 
    a. On the second page, select ***Hardware and hardware emulation*** as the platform type.
 
@@ -71,7 +67,7 @@ This tutorial targets the VCK190 board (refer to <https://www.xilinx.com/product
 
       ![missing image](images/261_export_xsa_pg4.jpg)
 
-9. Close the Vivado project after platform export process finishes.
+8. Close the Vivado project after platform export process finishes.
 
       >**Note**:  You can automate the Vivado platform creation by running "make vivado_platform"
 

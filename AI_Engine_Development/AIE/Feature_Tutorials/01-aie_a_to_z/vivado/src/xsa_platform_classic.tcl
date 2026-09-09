@@ -1,5 +1,5 @@
 #
-# Copyright (C) 2024, Advanced Micro Devices, Inc. All rights reserved.
+# Copyright (C) 2024 - 2026, Advanced Micro Devices, Inc. All rights reserved.
 # SPDX-License-Identifier: X11
 #
 
@@ -44,7 +44,7 @@ create_bd_design "ext_platform" -mode batch
 ## Load Board example design
 ## ===================================================================================
 
-instantiate_example_design -template xilinx.com:design:ext_platform:1.0 -design ext_platform -options { Include_AIE.VALUE true Include_DDR.VALUE true}
+instantiate_example_design -template xilinx.com:design:base_ext_platform:1.0 -design ext_platform -options { Include_AIE.VALUE true Include_DDR.VALUE true}
 
 set_property preferred_sim_model "tlm" [current_project]
 

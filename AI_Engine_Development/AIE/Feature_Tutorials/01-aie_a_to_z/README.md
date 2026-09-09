@@ -15,9 +15,9 @@
 
 # A to Z Bare-metal Flow
 
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
-This tutorial introduces a complete end-to-end flow for a bare-metal host application using AI Engines and PL kernels. The tutorial is based on the 2026.1 Vitis unified software platform.
+This tutorial introduces a complete end-to-end flow for a bare-metal host application using AI Engines and PL kernels. The tutorial is based on the 2026.2 Vitis unified software platform.
 
 >**NOTE**: Different versions of this tutorial correspond to different versions of the tools. You can find each version available in the specific Github branch. AMD recommends using the latest version available.
 
