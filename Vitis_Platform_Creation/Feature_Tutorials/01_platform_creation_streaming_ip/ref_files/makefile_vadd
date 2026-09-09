@@ -103,10 +103,25 @@ $(LINK_OUTPUT): $(TEMP_DIR)/vadd.xo
 
 ############################## Preparing sdcard ##############################
 .PHONY: sd_card
-sd_card: $(SD_CARD)
+sd_card: emconfig $(SD_CARD)
 
 $(SD_CARD): $(EXECUTABLE) $(LINK_OUTPUT)
-	v++ -p $(VPP_PFLAGS) $(LINK_OUTPUT) $(VPP_FLAGS) -t $(TARGET) --platform $(PLATFORM) --package.out_dir $(PACKAGE_OUT) --package.rootfs $(EDGE_COMMON_SW)/rootfs.ext4 --package.sd_file $(SD_IMAGE_FILE)  --package.sd_file ../$(RUN_APP_SCRIPT) --package.sd_file $(EXECUTABLE) -o $(BUILD_DIR)/vadd.xclbin
+	v++ -p $(VPP_PFLAGS) $(LINK_OUTPUT) $(VPP_FLAGS) -t $(TARGET) --platform $(PLATFORM) \
+		--package.out_dir $(PACKAGE_OUT) \
+		--package.rootfs $(EDGE_COMMON_SW)/rootfs.ext4 \
+		--package.generate_sdcard \
+		--package.bl31 $(EDGE_COMMON_SW)/bl31.elf \
+		--package.uboot $(EDGE_COMMON_SW)/u-boot.elf \
+		--package.sd_file $(EDGE_COMMON_SW)/boot.scr \
+		--package.sd_file $(SD_IMAGE_FILE) \
+		--package.sd_file ../$(RUN_APP_SCRIPT) \
+		--package.sd_file $(EXECUTABLE) \
+		--package.sd_file $(EMCONFIG_DIR)/emconfig.json \
+		-o $(BUILD_DIR)/vadd.xclbin
+
+emconfig:$(EMCONFIG_DIR)/emconfig.json
+$(EMCONFIG_DIR)/emconfig.json:
+	emconfigutil --platform $(PLATFORM) --od $(EMCONFIG_DIR)
 
 ############################## Setting Rules for Host (Building Host Executable) ##############################
 $(EXECUTABLE): $(HOST_SRCS) | check-xrt
