@@ -27,7 +27,7 @@ set_property platform.design_intent.server_managed "false" [current_project]
 set_property platform.design_intent.external_host "false" [current_project]
 set_property platform.design_intent.datacenter "false" [current_project]
 set_property platform.uses_pr  "false" [current_project]
-set_property platform.emu.dr_bd_inst_path {vitis_design_wrapper_sim_wrapper/vitis_design_wrapper_i/vitis_design_i} [current_project]
+set_property platform.emu.dr_bd_inst_path {vitis_design_wrapper_i/vitis_design_i} [current_project]
 set_property platform.default_output_type "xclbin" [current_project]
 set_property platform.extensible true [current_project]
 

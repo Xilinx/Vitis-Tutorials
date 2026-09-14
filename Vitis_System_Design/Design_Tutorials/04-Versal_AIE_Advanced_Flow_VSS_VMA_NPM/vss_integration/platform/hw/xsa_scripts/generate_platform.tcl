@@ -25,11 +25,6 @@ set_property top vitis_design_wrapper [get_filesets sim_1]
 generate_switch_network_for_noc
 update_compile_order -fileset sim_1
 
-# Set the auto-generated <rtl_top>_sim_wrapper as the sim top
-set_property top vitis_design_wrapper_sim_wrapper [get_filesets sim_1]
-import_files -fileset sim_1 -norecurse ./my_project/my_project.srcs/sources_1/common/hdl/vitis_design_wrapper_sim_wrapper.v 
-update_compile_order -fileset sim_1
-
 # #############################################################################
 # Skip hw_emu for now
 # #############################################################################
