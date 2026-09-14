@@ -33,6 +33,11 @@
         {
             "all": "all",
             "hw":"all"
+        },
+        "tasks": {
+           "board": {
+               "disabled": 1
+           }
         }
     }
 }
