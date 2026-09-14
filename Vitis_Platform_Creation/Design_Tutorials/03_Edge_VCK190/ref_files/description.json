@@ -4,7 +4,7 @@
     "description": "Creating a custom platform based on vck190 which is regarded as a customer's board",
     "gui": "false",
     "flow": "vitis",
-    "platform_allowlist": ["vck190"],
+    "platform_allowlist": ["xilinx_vck190_base_2"],
     "platform_blocklist": [],
     "testinfo": {
         "test_name": "PFM_D_03-VCK190",

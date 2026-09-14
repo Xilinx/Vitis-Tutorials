@@ -3,7 +3,7 @@
     "description": "Vitis CLI Scripting Demo",
     "gui": "false",
     "flow": "vitis",
-	"platform_allowlist": ["vck190"],
+	"platform_allowlist": ["xilinx_vck190_base_2"],
     "platform_blocklist": [],
     "testinfo": {
         "test_name": "ES_F_04-Scr",

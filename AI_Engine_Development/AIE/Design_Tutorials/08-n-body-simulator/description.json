@@ -3,7 +3,7 @@
     "description": "n_body_simulator",
     "flow": "versal",
 
-    "platform_allowlist": [ "vck190"],
+    "platform_allowlist": [ "xilinx_vck190_base_2"],
     "platform_blocklist": [],
 
     "testinfo": {
@@ -42,6 +42,11 @@
             "vitis_hw_run"
         ],
         "category": "canary",
+        "make_options": [
+            "EMU_CMD=\\\"./launch_hw_emu.sh -run-app run_script.sh \\\"",
+            "EMBEDDED_PACKAGE_OUT=./Module_06_sd_card_and_hw_run/build.hw",
+            "EMBEDDED_EXEC_SCRIPT=./run_script.sh"
+        ],
         "custom_board_target": "run_test",
         "custom_build_target":
             {

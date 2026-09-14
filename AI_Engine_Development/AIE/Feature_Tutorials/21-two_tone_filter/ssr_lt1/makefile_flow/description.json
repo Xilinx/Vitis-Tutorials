@@ -3,7 +3,7 @@
     "description": "21-Two-Tone-Filter--lt1",
     "gui": "false",
     "flow": "versal",
-    "platform_allowlist": [ "vck190"],
+    "platform_allowlist": [ "xilinx_vck190_base_2"],
     "platform_blocklist": [],
     "testinfo": {
         "test_name": "AIE_F_21-Two-Tone-lt1",

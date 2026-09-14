@@ -3,7 +3,7 @@
     "description": "To guide users through creating an acceleration application for the VCK190 board using segmented configuration with Petalinux-based software development.",
     "gui": "false",
     "flow": "versal",
-    "platform_allowlist": ["vck190"],
+    "platform_allowlist": ["xilinx_vck190_base_2"],
     "platform_blocklist": [],
     "testinfo": {
         "test_name": "VSD_05_Versal-Gen1-SEG-PETALINUX",

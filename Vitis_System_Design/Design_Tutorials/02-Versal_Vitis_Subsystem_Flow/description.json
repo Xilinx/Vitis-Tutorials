@@ -3,7 +3,7 @@
     "description": "02-Versal_Custom_Platform_Integration_using_Vitis_Subsystem",
     "gui": "false",
     "flow": "versal",
-    "platform_allowlist": ["vck190", "vek280"],
+    "platform_allowlist": ["xilinx_vck190_base_2", "vek280"],
     "platform_blocklist": [],
     "testinfo": {
         "test_name": "VSD_D_02-VSS",

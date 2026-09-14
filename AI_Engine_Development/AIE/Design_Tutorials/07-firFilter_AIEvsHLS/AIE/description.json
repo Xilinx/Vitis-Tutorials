@@ -3,7 +3,7 @@
     "description": "fir_filter_aie_tutorial",
     "flow": "versal",
 
-    "platform_allowlist": [ "vck190"],
+    "platform_allowlist": [ "xilinx_vck190_base_2"],
     "platform_blocklist": [],
     
     "testinfo": {

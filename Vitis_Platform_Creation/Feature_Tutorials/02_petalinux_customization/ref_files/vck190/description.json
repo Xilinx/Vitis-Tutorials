@@ -3,7 +3,7 @@
     "description": "Petalinux customization for Versal Board",
     "gui": "false",
     "flow": "vitis",
-    "platform_allowlist": ["vck190"],
+    "platform_allowlist": ["xilinx_vck190_base_2"],
     "platform_blocklist": [],
     "testinfo": {
         "test_name": "PFM_F_02-petalinux_vck190",
