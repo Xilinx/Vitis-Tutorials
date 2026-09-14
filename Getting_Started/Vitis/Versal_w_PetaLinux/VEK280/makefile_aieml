@@ -212,6 +212,7 @@ else
 		--package.uboot $(EDGE_COMMON_SW)/u-boot.elf \
 		--package.sd_file $(EDGE_COMMON_SW)/boot.scr \
 		--package.sd_file $(SD_IMAGE_FILE) \
+		--package.defer_aie_run \
 		--package.sd_file ../$(RUN_APP_SCRIPT) \
 		--package.sd_file ./data \
 		--package.sd_file aieml_system \
