@@ -25,7 +25,7 @@ set_property target_language Verilog [current_project]
 create_bd_design "custom_pfm_strmIn_strmOut_bd" -mode batch
 
 # Open Versal Extensible Platform CED
-instantiate_example_design -template xilinx.com:design:ext_platform:1.0 -design custom_pfm_strmIn_strmOut_bd -options { Include_AIE.VALUE true Include_BDC.VALUE false Include_DDR.VALUE true}
+instantiate_example_design -template xilinx.com:design:base_ext_platform:1.0 -design custom_pfm_strmIn_strmOut_bd -options { Include_AIE.VALUE true Include_BDC.VALUE false Include_DDR.VALUE true}
 update_compile_order -fileset sources_1
 
 # Add custom IPs to IP catalog

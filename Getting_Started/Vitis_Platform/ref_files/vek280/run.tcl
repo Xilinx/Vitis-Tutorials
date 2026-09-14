@@ -26,7 +26,7 @@ set_property board_part xilinx.com:vek280:part0:1.2 [current_project]
 create_bd_design "ext_platform" -mode batch
 
 # Adding additional default clock to instantiate example design command to facilitate clock over-riding from system.cfg file.
-instantiate_example_design -template xilinx.com:design:ext_platform:1.0 -design ext_platform -options { Clock_Options.VALUE {clk_out1 625 0 true clk_out2 100.000 1 false} Include_AIE.VALUE true Include_BDC.VALUE false IRQS.VALUE 63}
+instantiate_example_design -template xilinx.com:design:base_ext_platform:1.0 -design ext_platform -options { Clock_Options.VALUE {clk_out1 625 0 true clk_out2 100.000 1 false} Include_AIE.VALUE true Include_BDC.VALUE false IRQS.VALUE 63}
 # Other options are default
 # - Three clocks
 # - 32 interrupt
