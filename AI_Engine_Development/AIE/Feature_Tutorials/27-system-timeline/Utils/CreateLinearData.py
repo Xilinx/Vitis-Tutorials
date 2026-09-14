@@ -6,8 +6,6 @@
 
 import os
 import sys
-import numpy as np
-
 OK = 1
 
 if (len(sys.argv) != 4):
