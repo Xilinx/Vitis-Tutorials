@@ -33,7 +33,7 @@ HOST_SW_DIR := $(DESIGN_DIR)/Module_05_host_sw
 SD_CARD_DIR := $(DESIGN_DIR)/Module_06_sd_card_and_hw_run
 DATA_DIR := $(DESIGN_DIR)/data
 
-EMBEDDED_EXEC_SCRIPT := $(DESIGN_DIR)/Module_06_sd_card_and_hw_run/run_script.sh
+#EMBEDDED_EXEC_SCRIPT := $(DESIGN_DIR)/Module_06_sd_card_and_hw_run/run_script.sh
 
 # =========================================================
 # TARGET SELECTION
@@ -52,7 +52,10 @@ EMU_CMD := ./launch_hw_emu.sh
 # =========================================================
 BUILD_DIR := $(SD_CARD_DIR)/build.$(TARGET)
 XSA_OUTPUT_DIR := $(XSA_DIR)/build.$(TARGET)
-EMBEDDED_PACKAGE_OUT := $(BUILD_DIR)
+#EMBEDDED_PACKAGE_OUT := $(BUILD_DIR)
+MAKEFILE_DIR         := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
+EMBEDDED_PACKAGE_OUT := $(MAKEFILE_DIR)/build.$(TARGET)
+EMBEDDED_EXEC_SCRIPT := $(MAKEFILE_DIR)/run_script.sh
 
 # =========================================================
 # V++ PACKAGE FLAGS
@@ -65,6 +68,7 @@ PACKAGE_FILES += $(DATA_DIR)/s2m_golden_i_k0.txt
 PACKAGE_FILES += $(DATA_DIR)/s2m_golden_i_k1.txt
 PACKAGE_FILES += $(DATA_DIR)/s2m_golden_i_k2.txt
 PACKAGE_FILES += $(DATA_DIR)/s2m_golden_i_k3.txt
+PACKAGE_FILES += $(SD_CARD_DIR)/run_script.sh
 
 SD_FILES_WITH_PREFIX = $(foreach sd_file,$(PACKAGE_FILES),--package.sd_file $(sd_file))
 
@@ -92,7 +96,6 @@ $(EMBEDDED_PACKAGE_OUT)/sd_card.img: $(PACKAGE_FILES) $(XSA_OUTPUT_DIR)/hpc.xsa 
 	--package.out_dir . \
 	--package.rootfs $(COMMON_IMAGE_VERSAL)/rootfs.ext4 \
 	--package.kernel_image $(COMMON_IMAGE_VERSAL)/Image \
-	--package.sd_file $(EMBEDDED_EXEC_SCRIPT) \
 	--package.boot_mode=sd \
 	--package.generate_sdcard \
 	--package.image_format=ext4 \
