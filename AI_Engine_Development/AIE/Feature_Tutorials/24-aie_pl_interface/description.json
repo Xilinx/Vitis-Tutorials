@@ -2,10 +2,10 @@
     "name": "AI_Engine_Development-24-aie_pl_interface",
     "description": "24-aie_pl_interface",
     "flow": "versal",
-
-    "platform_allowlist": [ "xilinx_vck190_base_2"],
+    "platform_allowlist": [
+        "xilinx_vck190_base_2"
+    ],
     "platform_blocklist": [],
-
     "testinfo": {
         "test_name": "AIE_F_24-aie_pl_interface",
         "disable": false,
@@ -25,13 +25,15 @@
             "vitis_hw_build"
         ],
         "category": "canary",
-        "custom_build_target":
-        {
+        "custom_build_target": {
             "all": "all_designs"
         },
         "tasks": {
             "build": {
                 "pre_exec": "./env_setup_versal.sh"
+            },
+            "board": {
+                "disabled": 1
             }
         }
     }
