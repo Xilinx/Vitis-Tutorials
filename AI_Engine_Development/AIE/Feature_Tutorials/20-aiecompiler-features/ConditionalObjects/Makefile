@@ -41,9 +41,9 @@ run: clean data aie aiesim
 
 data:
 	mkdir -p data
-	uvx --with numpy python3 ./CreateLinearData.py int32 32 4096 > data/in1.txt
-	uvx --with numpy python3 ./CreateLinearData.py int16 32 4096 > data/in2.txt
-	uvx --with numpy python3 ./CreateLinearData.py int8 32 4096 > data/in4.txt
+	python3 ./CreateLinearData.py int32 32 4096 > data/in1.txt
+	python3 ./CreateLinearData.py int16 32 4096 > data/in2.txt
+	python3 ./CreateLinearData.py int8 32 4096 > data/in4.txt
 
 
 aie: ${LIBADF}
