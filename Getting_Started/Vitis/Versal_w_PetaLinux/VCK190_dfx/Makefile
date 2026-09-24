@@ -192,12 +192,13 @@ PACKAGE_OUT=$(TMP_ROOT)/package_$(TARGET)
 SD_CARD =sd_card.img
 sd_card: $(SD_CARD)
 $(SD_CARD):$(EXECUTABLE) $(DFX1_XCLBIN) $(DFX2_XCLBIN)
-	$(VPP) -p  --platform $(PLATFORM) -t $(TARGET) $(DFX1_XCLBIN) $(DFX1_GRAPH_O) \
+	$(VPP) -p  --platform $(PLATFORM) -t $(TARGET) \
 	--package.out_dir $(PACKAGE_OUT) \
 	--package.rootfs $(EDGE_COMMON_SW)/rootfs.ext4 \
 	--package.image_format=ext4 \
 	--package.boot_mode=sd \
 	--package.kernel_image=$(EDGE_COMMON_SW)/Image \
+	--package.generate_sdcard \
 	--package.sd_file $(RUN_APP_SCRIPT) \
 	--package.sd_file $(DFX1_XCLBIN) \
 	--package.sd_file $(DFX2_XCLBIN) \
