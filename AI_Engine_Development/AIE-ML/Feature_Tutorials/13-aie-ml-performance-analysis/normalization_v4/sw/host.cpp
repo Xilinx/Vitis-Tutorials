@@ -68,7 +68,11 @@ int run_plio_graph(const xrt::device &device,const xrt::uuid &id,int iter_graph)
 	s2ss1_run.wait();
 	s2ss2_run.wait();
 	s2ss3_run.wait();
-	
+	mm2s1_run.wait();
+	mm2s2_run.wait();
+	mm2s3_run.wait();
+	gr.wait();
+
 	double timer_stop=timer.stop();
 	double throughput=output_size_in_bytes/timer_stop;
     std::cout<<"Throughput of the graph:"<<throughput<<"M Bytes/s"<<std::endl;
