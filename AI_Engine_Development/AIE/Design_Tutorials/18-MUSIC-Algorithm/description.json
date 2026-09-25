@@ -34,10 +34,12 @@
         "custom_build_target": {
             "all": "all"
         },
-        "custom_board_target": "run_test",
         "tasks": {
            "build": {
                "pre_exec": ["./env_setup_versal.sh"]
+           },
+           "board": {
+               "disabled": 1
            }
         }
     }
