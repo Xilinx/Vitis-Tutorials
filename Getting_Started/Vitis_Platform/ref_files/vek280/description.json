@@ -3,7 +3,7 @@
     "description": "Quickly create a Versal Platform",
     "gui": "false",
     "flow": "vitis",
-    "platform_allowlist": ["vek280"],
+    "platform_allowlist": ["xilinx_vek280_base_2"],
     "platform_blocklist": [],
     "testinfo": {
         "test_name": "GS_PFM-2",

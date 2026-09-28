@@ -3,7 +3,7 @@
     "description": "lenet_aie_ml_tutorial",
     "flow": "versal",
     
-    "platform_allowlist": [ "vek280"],
+    "platform_allowlist": [ "xilinx_vek280_base_2"],
     "platform_blocklist": [],
     
     "testinfo": {

@@ -3,7 +3,7 @@
     "description": "03-Versal_System_Design_From_Vitis_VSS_to_Vivado_NPM",
     "gui": "false",
     "flow": "versal",
-    "platform_allowlist": [ "vek280"],
+    "platform_allowlist": [ "xilinx_vek280_base_2"],
     "platform_blocklist": [],
     "testinfo": {
         "test_name": "VSD_D_04-VSS-NPM",

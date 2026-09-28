@@ -3,7 +3,7 @@
     "description": "06-gemm",
     "gui": "false",
     "flow": "versal",
-    "platform_allowlist": [ "vek280"],
+    "platform_allowlist": [ "xilinx_vek280_base_2"],
     "platform_blocklist": [],
     "testinfo": {
         "test_name": "AIE-ML_F_06-gemm--ssr",

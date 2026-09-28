@@ -2,7 +2,7 @@
     "name": "AI_Engine_Development--AIE-ML--07-Tiling-Parameters",
     "description": "07-Tiling-Parameters",
     "flow": "versal",
-    "platform_allowlist": ["vek280"],
+    "platform_allowlist": ["xilinx_vek280_base_2"],
     "platform_blocklist": [],
     "testinfo": {
         "test_name": "AIE-ML_F_07-Tiling_Parameters",
