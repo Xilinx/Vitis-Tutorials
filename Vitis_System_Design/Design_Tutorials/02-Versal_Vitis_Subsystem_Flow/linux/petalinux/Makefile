@@ -6,7 +6,7 @@
 
 ECHO                       := @echo
 
-REQUIRED_VERSION           ?= 2026.1
+REQUIRED_VERSION           ?= $(shell basename $(dir $(XILINX_VITIS)))
 BOARD_NAME                 ?= vck190
 PLATFORM_CUSTOM            ?= ${BOARD_NAME}_thin
 LINUX_MACHINE              ?= my-${BOARD_NAME}-versal
@@ -14,7 +14,7 @@ LINUX_ETH_CONFIG           ?= DHCP
 LINUX_BUILD_SOURCES        ?= network
 TMP_DIR                   ?= tmp
 LINUX_LOCAL_DOWNLOADS_DIR  ?= /${TMP_DIR}/${USER}/${REQUIRED_VERSION}/${BOARD_NAME}/plnx-workspace/downloads
-LINUX_LOCAL_SSTATE_DIR     ?= /${TMP_DIR}/${USER}/${REQUIRED_VERSION}/${BOARD_NAME}/plnx-workspace/sstate_aarch64_2026.1/aarch64
+LINUX_LOCAL_SSTATE_DIR     ?= /${TMP_DIR}/${USER}/${REQUIRED_VERSION}/${BOARD_NAME}/plnx-workspace/sstate_aarch64_${REQUIRED_VERSION}/aarch64
 LINUX_TMP_DIR              ?= /${TMP_DIR}/${USER}/${REQUIRED_VERSION}/${BOARD_NAME}/petalinux
 
 CURR_DIR                   := $(shell pwd)

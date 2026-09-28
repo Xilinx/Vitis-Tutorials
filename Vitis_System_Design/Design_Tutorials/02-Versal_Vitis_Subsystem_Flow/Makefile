@@ -6,6 +6,7 @@
 
 # Top-level Makefile -- Calls sub-makefiles
 
+SHELL                              := /bin/bash
 ECHO                               = @echo
 
 ifndef XILINX_VITIS
@@ -17,7 +18,7 @@ endif
 ################################################################################
 # Variables needed for AMD tools version checking, PLEASE DO NOT MODIFY #
 ################################################################################
-REQUIRED_VERSION                   := 2026.1
+REQUIRED_VERSION                   := $(shell basename $(dir $(XILINX_VITIS)))
 
 ###############################################
 # Variables that may be changed to your needs #

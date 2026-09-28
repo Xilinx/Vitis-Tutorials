@@ -6,7 +6,7 @@
 
 ECHO                      := @echo
 
-REQUIRED_VERSION          ?= 2026.1
+REQUIRED_VERSION          ?= $(shell basename $(dir $(XILINX_VITIS)))
 BOARD_NAME                ?= vck190
 PLATFORM_CUSTOM           ?= ${BOARD_NAME}_thin
 LINUX_MACHINE             ?= my-${BOARD_NAME}-versal
@@ -20,7 +20,7 @@ CLEAN_AFTER_BUILDS        ?= false
 REPO                      :=$(abspath ${CURR_DIR}/bin/repo)
 REPO_URL                  :=https://storage.googleapis.com/git-repo-downloads/repo
 YOCTO_URL                 :=https://github.com/Xilinx/yocto-manifests.git
-YOCTO_REL                 :=rel-v2026.1
+YOCTO_REL                 :=rel-v${REQUIRED_VERSION}
 YOCTO_FLOW                ?=edf
 SEG_CONF                  ?= false
 
