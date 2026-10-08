@@ -117,15 +117,15 @@ profile:
 
 extract-latency:
 	@echo "Extracting latency metrics using Vitis Python API..."
-	vitis -s ../utility_scripts/extract_latency.py ../design
+	vitis -s utility_scripts/extract_latency.py .
 
 extract-resources:
 	@echo "Extracting AIE resource utilization metrics..."
-	python3 ../utility_scripts/extract_aie_resources.py design
+	python3 utility_scripts/extract_aie_resources.py design
 
 extract-throughput:
 	@echo "Extracting throughput metrics..."
-	python3 ../utility_scripts/extract_throughput.py ../design cfloat 64
+	python3 utility_scripts/extract_throughput.py . cfloat 64
 
 x86sim:
 	@echo "Running x86 simulation..."
