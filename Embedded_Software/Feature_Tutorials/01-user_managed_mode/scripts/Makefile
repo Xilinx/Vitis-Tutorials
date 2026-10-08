@@ -71,7 +71,7 @@ uboot: u-boot-xlnx $(XSA)
 	export CROSS_COMPILE=aarch64-linux-gnu- && \
 	export ARCH=aarch64 && \
 	export CC=aarch64-linux-gnu-gcc && \
-	export PATH="$(shell pwd)/dtc_install/usr/bin:$(shell pwd)/dtc:$$PATH" && \
+	export PATH="$(XILINX_VITIS)/gnu/aarch64/lin/aarch64-linux/bin:$(shell pwd)/dtc_install/usr/bin:$(shell pwd)/dtc:$$PATH" && \
 	cd u-boot-xlnx && \
 	make xilinx_zynqmp_virt_defconfig && \
 	make -f Makefile all -j 32
