@@ -89,7 +89,7 @@ GCC_INCLUDES := -I${XILINX_VITIS}/include \
 ifeq ($(EMU_PS),X86)
 CXX := g++
 else
-CXX := $(YOCTO_ARTIFACTS)/amd-cortexa72-common_meta-edf-app-sdk/sdk/sysroots/x86_64-amdedfsdk-linux/usr/bin/aarch64-amd-linux/aarch64-amd-linux-g++
+CXX := $(XILINX_VITIS)/gnu/aarch64/lin/aarch64-linux/bin/aarch64-linux-gnu-g++
 endif
 GCC_LIB := -lxrt_core -lxrt_coreutil \
 		   -L$(SYSROOT)/usr/lib \
