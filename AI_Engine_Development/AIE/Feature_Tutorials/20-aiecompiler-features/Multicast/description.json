@@ -18,7 +18,7 @@
         "targets": [
             "vitis_aie_sim"
         ],
-        "make_options": [ "ARCH=aie" ],
+        "make_options": [ "ARCH=aie", "PYTHONPATH=${PYTHONPATH}", "PATH=$PATH" ],
         "custom_build_target":
         {
             "all": "run"

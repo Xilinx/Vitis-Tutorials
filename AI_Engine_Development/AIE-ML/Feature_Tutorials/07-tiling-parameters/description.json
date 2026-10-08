@@ -22,7 +22,9 @@
         ],
         "category": "canary",
         "make_options": [
-            "ARCH=aie-ml"
+            "ARCH=aie-ml",
+            "PYTHONPATH=${PYTHONPATH}",
+            "PATH=$PATH"
         ],
         "custom_build_target": {
             "all": "run_tests"
