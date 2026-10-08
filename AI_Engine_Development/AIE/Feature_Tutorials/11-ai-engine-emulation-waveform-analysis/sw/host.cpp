@@ -73,6 +73,9 @@ int run(int argc, char* argv[]){
 		std::cout<<coeffs_readback[i]<<",\t";
 	}
 	std::cout<<std::endl;
+	//wait for random_noise
+	auto state1 = random_noise_run .wait();
+	std::cout << "random_noise completed with status(" << state1 << ")\n";
 	// wait for s2mm done
 	auto state = s2mm_run.wait();
 	std::cout << "s2mm completed with status(" << state << ")\n";
