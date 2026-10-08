@@ -29,9 +29,14 @@ export TARGET                     := hw
 # Vitis Flow
 export VITIS_FLOW                 := vma
 
-# SW_BUILD_TOOL = petalinux or yocto
-export SW_BUILD_TOOL              := yocto
-export YOCTO_FLOW                 := edf
+# SW_BUILD_TOOL = petalinux or yocto (auto-detect from platform)
+ifneq (,$(findstring _edf,$(DEVICE)))
+  export SW_BUILD_TOOL            := yocto
+  export YOCTO_FLOW               := edf
+else
+  export SW_BUILD_TOOL            := petalinux
+  export YOCTO_FLOW               :=
+endif
 
 # PREBUILD_EMBEDDED = true or false
 # Prebuild embedded to reduce Yocto iterations by preparing a custom base platform
