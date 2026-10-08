@@ -27,6 +27,8 @@ PLIOW ?= 128
 # Optimization
 OPT ?= 0
 
+PYTHON3 ?= python3
+
 
 SIZES := sizeM=$(sizeM) sizeK=$(sizeK) sizeN=$(sizeN) subM=$(subM) subK=$(subK) subN=$(subN) NIterations=$(NIterations) PLIOW=$(PLIOW) OPT=$(OPT)
 SIZES_D := -DsizeM=$(sizeM) -DsizeK=$(sizeK) -DsizeN=$(sizeN) -DsubM=$(subM) -DsubK=$(subK) -DsubN=$(subN) -DNIterations=$(NIterations) -DPLIOW=$(PLIOW) -DOPTIMIZED_SOURCE=$(OPT)
@@ -67,7 +69,7 @@ sd_card: all
 
 data:
 	if [ ! -d "data" ]; then mkdir data ; fi
-	env PYTHONPATH= python3 ../Utils/GenerateMatrices.py $(sizeM) $(sizeK) $(sizeN) $(subM) $(subK) $(subN) 8 $(NIterations) 1 data $(PLIOW)
+	$(PYTHON3) ../Utils/GenerateMatrices.py $(sizeM) $(sizeK) $(sizeN) $(subM) $(subK) $(subN) 8 $(NIterations) 1 data $(PLIOW)
 
 all_aie: clean data aie aiesim
 
@@ -91,19 +93,19 @@ aieviz:
 
 compareaie:
 	grep -v T $(AIEOUTDIR)/data/outputCns_${PLIOW}_32b.txt > $(AIEOUTDIR)/data/outuintCns_$(PLIOW)_32b.txt
-	env PYTHONPATH= ../Utils/ChangeType.py $(AIEOUTDIR)/data/outuintCns_$(PLIOW)_32b.txt $(AIEOUTDIR)/data/outintCns_$(PLIOW)_32b.txt
-	env PYTHONPATH= ../Utils/CompareOutput.py data/outputC_ref_$(PLIOW)_32b.txt $(AIEOUTDIR)/data/outintCns_$(PLIOW)_32b.txt
+	$(PYTHON3) ../Utils/ChangeType.py $(AIEOUTDIR)/data/outuintCns_$(PLIOW)_32b.txt $(AIEOUTDIR)/data/outintCns_$(PLIOW)_32b.txt
+	$(PYTHON3) ../Utils/CompareOutput.py data/outputC_ref_$(PLIOW)_32b.txt $(AIEOUTDIR)/data/outintCns_$(PLIOW)_32b.txt
 	grep -v T $(AIEOUTDIR)/data/outputCns_${PLIOW}_16b.txt > $(AIEOUTDIR)/data/outuintCns_$(PLIOW)_16b.txt
-	env PYTHONPATH= ../Utils/ChangeType.py $(AIEOUTDIR)/data/outuintCns_$(PLIOW)_16b.txt $(AIEOUTDIR)/data/outintCns_$(PLIOW)_16b.txt
-	env PYTHONPATH= ../Utils/CompareOutput.py data/outputC_ref_$(PLIOW)_16b.txt $(AIEOUTDIR)/data/outintCns_$(PLIOW)_16b.txt
+	$(PYTHON3) ../Utils/ChangeType.py $(AIEOUTDIR)/data/outuintCns_$(PLIOW)_16b.txt $(AIEOUTDIR)/data/outintCns_$(PLIOW)_16b.txt
+	$(PYTHON3) ../Utils/CompareOutput.py data/outputC_ref_$(PLIOW)_16b.txt $(AIEOUTDIR)/data/outintCns_$(PLIOW)_16b.txt
 
 comparex86:
 	grep -v T $(X86OUTDIR)/data/outputCns_${PLIOW}_32b.txt > $(X86OUTDIR)/data/outuintCns_$(PLIOW)_32b.txt
-	env PYTHONPATH= ../Utils/ChangeType.py $(X86OUTDIR)/data/outuintCns_$(PLIOW)_32b.txt $(X86OUTDIR)/data/outintCns_$(PLIOW)_32b.txt
-	env PYTHONPATH= ../Utils/CompareOutput.py data/outputC_ref_$(PLIOW)_32b.txt $(X86OUTDIR)/data/outintCns_$(PLIOW)_32b.txt
+	$(PYTHON3) ../Utils/ChangeType.py $(X86OUTDIR)/data/outuintCns_$(PLIOW)_32b.txt $(X86OUTDIR)/data/outintCns_$(PLIOW)_32b.txt
+	$(PYTHON3) ../Utils/CompareOutput.py data/outputC_ref_$(PLIOW)_32b.txt $(X86OUTDIR)/data/outintCns_$(PLIOW)_32b.txt
 	grep -v T $(X86OUTDIR)/data/outputCns_${PLIOW}_16b.txt > $(X86OUTDIR)/data/outuintCns_$(PLIOW)_16b.txt
-	env PYTHONPATH= ../Utils/ChangeType.py $(X86OUTDIR)/data/outuintCns_$(PLIOW)_16b.txt $(X86OUTDIR)/data/outintCns_$(PLIOW)_16b.txt
-	env PYTHONPATH= ../Utils/CompareOutput.py data/outputC_ref_$(PLIOW)_16b.txt $(X86OUTDIR)/data/outintCns_$(PLIOW)_16b.txt
+	$(PYTHON3) ../Utils/ChangeType.py $(X86OUTDIR)/data/outuintCns_$(PLIOW)_16b.txt $(X86OUTDIR)/data/outintCns_$(PLIOW)_16b.txt
+	$(PYTHON3) ../Utils/CompareOutput.py data/outputC_ref_$(PLIOW)_16b.txt $(X86OUTDIR)/data/outintCns_$(PLIOW)_16b.txt
 
 
 clean:

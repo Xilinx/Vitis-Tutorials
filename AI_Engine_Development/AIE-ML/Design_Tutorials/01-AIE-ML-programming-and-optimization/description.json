@@ -32,7 +32,9 @@
 	"make_options": [
             "EMU_CMD=\\\"./launch_hw_emu.sh -run-app embedded_exec.sh \\\"",
             "EMBEDDED_PACKAGE_OUT=./",
-            "EMBEDDED_EXEC_SCRIPT=./embedded_exec.sh"
+            "EMBEDDED_EXEC_SCRIPT=./embedded_exec.sh",
+            "PYTHON3=/proj/rdi-xco/testcases/xtc/HEAD/xti/tools/lnx64/python/3.8.6/bin/python3",
+            "PYTHONPATH=/proj/rdi-xco/testcases/xtc/HEAD/xti/tools/shared/python_3.8.6_xti"
 	    ],
         "custom_build_target": {
             "all": "run_hw_emu"
