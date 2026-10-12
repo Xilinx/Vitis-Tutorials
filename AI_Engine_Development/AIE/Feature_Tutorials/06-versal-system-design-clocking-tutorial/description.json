@@ -2,10 +2,10 @@
     "name": "AI_Engine_Development-06-versal-system-design-clocking-tutorial",
     "description": "06-versal-system-design-clocking-tutorial",
     "flow": "versal",
-
-    "platform_allowlist": [ "xilinx_vck190_base_2"],
+    "platform_allowlist": [
+        "xilinx_vck190_base_2"
+    ],
     "platform_blocklist": [],
-
     "testinfo": {
         "test_name": "AIE_F_06-sys-clk",
         "disable": false,
@@ -32,7 +32,6 @@
         ],
         "category": "canary",
         "make_options": [
-            "CXX=${XILINX_VITIS}/gnu/aarch64/lin/aarch64-linux/bin/aarch64-linux-gnu-g++",
             "HOST_ARCH=aarch64",
             "EDGE_COMMON_SW=${EDGE_COMMON_SW}",
             "SYSROOT=${SYSROOT}",
@@ -40,13 +39,12 @@
             "ROOTFS=${EDGE_COMMON_SW}/rootfs.ext4",
             "IMAGE=${EDGE_COMMON_SW}/Image",
             "EMU_CMD=\\\"./launch_hw_emu.sh -run-app embedded_exec.sh\\\"",
-            "EMBEDDED_PACKAGE_OUT=./sw", 
+            "EMBEDDED_PACKAGE_OUT=./sw",
             "EMBEDDED_EXEC_SCRIPT=./embedded_exec.sh"
         ],
-        "custom_build_target":
-        {
+        "custom_build_target": {
             "all": "run",
-            "hw" : "sd_card"
+            "hw": "sd_card"
         },
         "custom_board_target": "run_test",
         "tasks": {
@@ -59,16 +57,16 @@
         }
     },
     "host": {
-       "host_exe": "host",
+        "host_exe": "host",
         "compiler": {
             "sources": [
                 "./sw/host.cpp",
                 "./Work/ps/c_rts/aie_control_xrt.cpp"
-            ], 
+            ],
             "includepaths": [
                 "$(SYSROOT)/usr/include/xrt/",
                 "./sw",
-                "./aie" 
+                "./aie"
             ],
             "options": "--sysroot=$(SYSROOT)"
         },
@@ -84,7 +82,7 @@
             "options": "--sysroot=$(SYSROOT)"
         }
     },
-     "aiecompiler": {
+    "aiecompiler": {
         "compiler": {
             "includepaths": [
                 "./aie"
@@ -99,40 +97,40 @@
                     "pl-freq": 100,
                     "workdir": "./Work",
                     "name": "libadf.a",
-                    "aie_kernel_files":[
+                    "aie_kernel_files": [
                         "./aie/kernels/polar_clip.cpp",
-                        "./aie/kernels/classifiers/classify.cc", 
-                        "./aie/kernels/decimators/hb27.cc", 
-                        "./aie/kernels/interpolators/hb27_2i.cc"    
+                        "./aie/kernels/classifiers/classify.cc",
+                        "./aie/kernels/decimators/hb27.cc",
+                        "./aie/kernels/interpolators/hb27_2i.cc"
                     ]
                 }
             ]
         }
     ],
-   "data": [
+    "data": [
         "PROJECT/data/golden.txt",
         "PROJECT/data/input.txt"
     ],
-   "containers": [
+    "containers": [
         {
             "accelerators": [
                 {
-                    "name": "mm2s", 
+                    "name": "mm2s",
                     "location": "pl_kernels/mm2s.cpp"
-                }, 
+                },
                 {
-                    "name": "s2mm", 
+                    "name": "s2mm",
                     "location": "pl_kernels/s2mm.cpp"
-                }, 
+                },
                 {
-                    "name": "polar_clip", 
+                    "name": "polar_clip",
                     "location": "pl_kernels/polar_clip.cpp"
-                } 
-            ], 
+                }
+            ],
             "name": "tutorial"
         }
     ],
-    "config_make" : "./system.cfg",
+    "config_make": "./system.cfg",
     "launch": [
         {
             "name": "generic launch for all flows"

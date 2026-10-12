@@ -3,7 +3,9 @@
     "description": "Quickly create a Versal Platform",
     "gui": "false",
     "flow": "vitis",
-    "platform_allowlist": ["xilinx_vck190_base_2"],
+    "platform_allowlist": [
+        "xilinx_vck190_base_2"
+    ],
     "platform_blocklist": [],
     "testinfo": {
         "test_name": "GS_PFM-1",
@@ -14,7 +16,7 @@
             "board": {
                 "pre_exec": "./env_setup_versal.sh"
             }
-         },
+        },
         "jobs": [
             {
                 "max_memory_MB": 32768,
@@ -29,18 +31,15 @@
             "vitis_hw_run"
         ],
         "make_options": [
-            "CXX=${XILINX_VITIS}/gnu/aarch64/lin/aarch64-linux/bin/aarch64-linux-gnu-g++",
             "HOST_ARCH=aarch64",
             "EMU_CMD=\\\"./launch_hw_emu.sh -run-app run_vadd.sh\\\"",
-            "EMBEDDED_PACKAGE_OUT=./vadd_work/package.hw/", 
+            "EMBEDDED_PACKAGE_OUT=./vadd_work/package.hw/",
             "EMBEDDED_EXEC_SCRIPT=./run_vadd.sh"
         ],
-        "custom_build_target":
-        {
+        "custom_build_target": {
             "all": "all",
-            "hw" : "sd_card"
+            "hw": "sd_card"
         },
-        "custom_board_target": "run_test" 
+        "custom_board_target": "run_test"
     }
 }
-

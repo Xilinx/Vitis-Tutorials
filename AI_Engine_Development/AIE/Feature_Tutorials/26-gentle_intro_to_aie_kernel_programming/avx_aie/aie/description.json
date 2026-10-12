@@ -2,10 +2,10 @@
     "name": "AI_Engine_Development-26-gentle_intro_to_aie_kernel_programming--aie",
     "description": "26-gentle_intro_to_aie_kernel_programming--aie",
     "flow": "versal",
-
-    "platform_allowlist": [ "xilinx_vck190_base_2"],
+    "platform_allowlist": [
+        "xilinx_vck190_base_2"
+    ],
     "platform_blocklist": [],
-
     "testinfo": {
         "test_name": "AIE_F_26-aie",
         "disable": false,
@@ -22,15 +22,13 @@
             }
         ],
         "targets": [
-			"vitis_x86_sim"
+            "vitis_x86_sim"
         ],
         "category": "canary",
         "make_options": [
-            "CXX=${XILINX_VITIS}/gnu/aarch64/lin/aarch64-linux/bin/aarch64-linux-gnu-g++",
             "HOST_ARCH=aarch64"
         ],
-        "custom_build_target":
-        {
+        "custom_build_target": {
             "all": "all"
         }
     }

@@ -2,10 +2,10 @@
     "name": "AI_Engine_Development-04-packet-switching--pktstream",
     "description": "04-packet-switching--pktstream",
     "flow": "versal",
-
-    "platform_allowlist": [ "xilinx_vck190_base_2"],
+    "platform_allowlist": [
+        "xilinx_vck190_base_2"
+    ],
     "platform_blocklist": [],
-
     "testinfo": {
         "test_name": "AIE_F_04-pkt-sw_pkts",
         "disable": false,
@@ -32,21 +32,19 @@
         ],
         "category": "canary",
         "make_options": [
-            "CXX=${XILINX_VITIS}/gnu/aarch64/lin/aarch64-linux/bin/aarch64-linux-gnu-g++",
             "HOST_ARCH=aarch64",
             "EDGE_COMMON_SW=${EDGE_COMMON_SW}",
             "SYSROOT=${SYSROOT}",
             "SDKTARGETSYSROOT=${SYSROOT}",
-			"ROOTFS=${EDGE_COMMON_SW}/rootfs.ext4",
-			"IMAGE=${EDGE_COMMON_SW}/Image",
+            "ROOTFS=${EDGE_COMMON_SW}/rootfs.ext4",
+            "IMAGE=${EDGE_COMMON_SW}/Image",
             "EMU_CMD=\\\"./launch_hw_emu.sh -run-app embedded_exec.sh\\\"",
-            "EMBEDDED_PACKAGE_OUT=./", 
+            "EMBEDDED_PACKAGE_OUT=./",
             "EMBEDDED_EXEC_SCRIPT=./embedded_exec.sh"
         ],
-        "custom_build_target":
-        {
+        "custom_build_target": {
             "all": "run",
-            "hw" : "sd_card"
+            "hw": "sd_card"
         },
         "custom_board_target": "run_test",
         "tasks": {
@@ -59,5 +57,3 @@
         }
     }
 }
-
-
