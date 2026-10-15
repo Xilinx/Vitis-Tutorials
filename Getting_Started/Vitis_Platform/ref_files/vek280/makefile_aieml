@@ -15,9 +15,9 @@ EMU_PS := X86
 endif
 
 ifeq ($(EMU_PS),X86)
-CXX := g++
+CXX ?= g++
 else
-CXX := $(XILINX_VITIS)/gnu/aarch64/lin/aarch64-linux/bin/aarch64-linux-gnu-g++
+CXX ?= $(XILINX_VITIS)/gnu/aarch64/lin/aarch64-linux/bin/aarch64-linux-gnu-g++
 endif
 
 #Check for EMU_PS

@@ -86,10 +86,12 @@ xclbin: $(GRAPH_O) $(KERNEL_XO)
 
 ############################################################################################################################
 # For hardware and hardware emulation, compile the PS code and generate the main.elf. This is needed for creating the PDI.
+CXX ?= $(XILINX_VITIS)/gnu/aarch64/lin/aarch64-linux/bin/aarch64-linux-gnu-g++
+
 host: guard-SYSROOT guard-CXX
 	cd ./sw
-	$(XILINX_VITIS)/gnu/aarch64/lin/aarch64-linux/bin/aarch64-linux-gnu-g++ $(GCC_FLAGS) $(GCC_INCLUDES) -o host.o host.cpp
-	$(XILINX_VITIS)/gnu/aarch64/lin/aarch64-linux/bin/aarch64-linux-gnu-g++ *.o $(GCC_LIB) -std=c++17 -o host.exe
+	$(CXX) $(GCC_FLAGS) $(GCC_INCLUDES) -o host.o host.cpp
+	$(CXX) *.o $(GCC_LIB) -std=c++17 -o host.exe
 ############################################################################################################################
 
 ##################################################################################################

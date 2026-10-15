@@ -52,7 +52,7 @@ TARGET ?=hw
 # =========================================================
 # GCC COMPILER FLAGS
 # =========================================================
-CXX := $(XILINX_VITIS)/gnu/aarch64/lin/aarch64-linux/bin/aarch64-linux-gnu-g++
+CXX ?= $(XILINX_VITIS)/gnu/aarch64/lin/aarch64-linux/bin/aarch64-linux-gnu-g++
 #SDKTARGETSYSROOT := $(XLNX_VERSAL)/sysroots/aarch64-xilinx-linux
 #SDKTARGETSYSROOT := $(EDGE_COMMON_SW)/sysroots/aarch64-xilinx-linux
 

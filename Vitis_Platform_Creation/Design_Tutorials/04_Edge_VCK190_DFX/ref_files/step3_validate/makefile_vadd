@@ -14,6 +14,7 @@ TEMP_DIR := ./_x.$(TARGET)
 BUILD_DIR := ./build_dir.$(TARGET).$(XSA)
 LINK_OUTPUT := $(BUILD_DIR)/vadd.link.xsa
 SDKTARGETSYSROOT ?= ${SYSROOT}
+CXX ?= $(XILINX_VITIS)/gnu/aarch64/lin/aarch64-linux/bin/aarch64-linux-gnu-g++
 dfx_hw=true
 # SoC variables
 RUN_APP_SCRIPT = ./run_vadd.sh
@@ -95,7 +96,7 @@ endif
 
 ############################## Setting Rules for Host (Building Host Executable) ##############################
 $(EXECUTABLE): $(HOST_SRCS)
-	$(XILINX_VITIS)/gnu/aarch64/lin/aarch64-linux/bin/aarch64-linux-gnu-g++ -o $@ $^ $(CXXFLAGS) $(LDFLAGS)
+	$(CXX) -o $@ $^ $(CXXFLAGS) $(LDFLAGS)
 
 ############################## Setting Essential Checks and Running Rules ##############################
 run: all

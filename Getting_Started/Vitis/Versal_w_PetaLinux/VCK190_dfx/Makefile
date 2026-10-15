@@ -87,9 +87,9 @@ GCC_INCLUDES := -I${XILINX_VITIS}/include \
 				-I${XILINX_VITIS}/aietools/include \
 				-I${XILINX_VITIS}/include
 ifeq ($(EMU_PS),X86)
-CXX := g++
+CXX ?= g++
 else
-CXX := $(XILINX_VITIS)/gnu/aarch64/lin/aarch64-linux/bin/aarch64-linux-gnu-g++
+CXX ?= $(XILINX_VITIS)/gnu/aarch64/lin/aarch64-linux/bin/aarch64-linux-gnu-g++
 endif
 GCC_LIB := -lxrt_core -lxrt_coreutil \
 		   -L$(SYSROOT)/usr/lib \
