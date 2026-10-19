@@ -34,7 +34,8 @@
             "WIC_IMAGE=amd-cortexa72-common_edf-platform-disk-image/edf-platform-disk-image-amd-cortexa72-common.rootfs.wic"
 	    ],
         "custom_build_target": {
-            "all": "all"
+            "all": "all",
+            "hw": "sd_card"
         },
         "configuration": "segmented",
         "compilation": "edf",

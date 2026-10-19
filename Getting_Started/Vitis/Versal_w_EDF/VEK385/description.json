@@ -36,7 +36,8 @@
             "WIC_IMAGE=amd-cortexa78-common_edf-platform-disk-image/edf-platform-disk-image-amd-cortexa78-common.rootfs.wic"
 	    ],
         "custom_build_target": {
-            "all": "all"
+            "all": "all",
+            "hw": "sd_card"
         },
         "custom_board_target": "run_test",
         "configuration": "segmented",
