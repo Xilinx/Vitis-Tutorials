@@ -10,7 +10,7 @@ APP_SRC          := ./${APP_NAME}.cpp
 APP_SRC_DEP      := ./*
 APP_SRC_CTRL     := ../AIE_Kernel/output_dir/Work/ps/c_rts/aie_control_xrt.cpp
 
-CXX              := $(XILINX_VITIS)/gnu/aarch64/lin/aarch64-linux/bin/aarch64-linux-gnu-g++
+CXX              ?= $(XILINX_VITIS)/gnu/aarch64/lin/aarch64-linux/bin/aarch64-linux-gnu-g++
 
 GCC_INCLUDES     := -I${SYSROOT}/usr/include \
                     -I${SYSROOT}/usr/include/xrt \
