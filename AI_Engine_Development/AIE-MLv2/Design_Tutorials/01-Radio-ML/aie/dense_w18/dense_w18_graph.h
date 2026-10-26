@@ -39,6 +39,7 @@ public:
     source(kk) = "dense_w18.cpp";
     runtime<ratio>(kk) = 0.9;
     repetition_count(kk) = 1;
+    chess_pragma(kk) = {"main:backend.mist2.maxfoldk=110"};
     
     single_buffer(kk.in[1]);
     single_buffer(kk.in[2]);

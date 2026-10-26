@@ -50,7 +50,7 @@ void selu<NSAMP>::run( input_buffer<bfloat16>& sig_i, output_buffer<bfloat16>& s
     chess_prepare_for_pipelining
   {
     auto data_i = *itr++;
-    auto data_t = (aie::mac(accB,data_i,exp_S)).to_vector<bfloat16>();
+    auto data_t = (aie::mac(accB,data_i,exp_S)).to_vector<float>();
     // Integer values should be in the range [0,16256], find outliers and set to zero:
     aie::vector<int16,32>     exp_i = aie::to_fixed<int16>(data_t,0);
     aie::mask<32>           msk_neg = aie::lt(exp_i,int16(0));

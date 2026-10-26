@@ -19,7 +19,7 @@ Author: Faisal El-Shabani
 
 # Radio-ML on AMD Versal™ AI Edge Series Gen 2 (AIE-ML v2)
 
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
 ## Table of Contents
 
@@ -73,13 +73,28 @@ The second command activates the Python environment. The third command displays 
 
 The first step of this tutorial is to build a computer model of the Radio-ML ConvNet modulation classifier and train it to obtain a set of weights for inference. The tutorial provides the full Jupyter Notebook of this model in [radio-ml-model.ipynb](radio-ml-model.ipynb).
 
-Begin by downloading the DeepSig Dataset 2018.01A [[2]] and set environment variable RADIOML_DATA to point to dataset.
+### Dataset Setup
+
+This tutorial trains and validates against the DeepSig Dataset: RadioML 2018.01A [[2]]. AMD does not redistribute this dataset, and it is not included in this repository. You must obtain your own copy before running the notebooks or building the design.
+
+Download the dataset [[2]] and extract it. The tutorial uses two files from the archive:
+
+* `GOLD_XYZ_OSC.0001_1024.hdf5` — the I/Q signal frames
+* `classes-fixed.json` — the modulation class names
+
+Set the environment variable `RADIOML_DATA` to the directory holding those files. Include the trailing slash, because the notebooks concatenate the file name directly onto this value:
+
+```bash
+% export RADIOML_DATA=<path-to-dataset>/
+```
 
 To run the notebook, execute the following command:
 
 ```bash
 % jupyter-notebook radio-ml-model.ipynb
 ```
+
+### Model Definition
 
 The Keras model for the Radio-ML ConvNet modulation classifier attempts to follow [[1]] closely. The following Python code defines the model:
 
@@ -228,6 +243,23 @@ The following code extracts the weights and biases from the Keras model. Then, i
 
 ![figure](images/extract_weights_biases.png)
 
+### Generating the Layer I/O Vectors
+
+The layer input and golden output vectors under `aie/*/data/` are not distributed with this tutorial. Each layer folder provides a `gen_vectors.ipynb` notebook that regenerates them from the dataset.
+
+Run [aie/radioml_top/gen_vectors.ipynb](aie/radioml_top/gen_vectors.ipynb) before building the design:
+
+```bash
+% cd aie/radioml_top
+% jupyter-notebook gen_vectors.ipynb
+```
+
+This writes `data_iq.txt`, `data_o.txt`, `modulation_classes.txt`, and the weight and bias RTP files into `aie/radioml_top/data/`. The Vitis packaging step copies that folder onto the SD card image and the host application reads those files at run time, so the design builds but fails at run time if they are missing.
+
+Retraining the model is not required for this step. The trained weights and biases ship with the repository as `*_weights_trained.txt` and `*_bias_trained.txt` in each layer folder. `gen_vectors.ipynb` loads them directly and uses the dataset only to supply the input stimulus.
+
+To regenerate the validation vectors for an individual layer, run the `gen_vectors.ipynb` notebook in that layer's folder. The [Individual Layer Designs](#individual-layer-designs) section identifies the notebook used for each layer.
+
 ## AIE-ML v2 Inference Solution
 
 This section provides an overview of the final AIE-ML v2 design for the Radio-ML ConvNet Modulation Classifier. It includes a review of key principles that the design leverages across all layers.
@@ -240,8 +272,8 @@ The [Individual Layer Designs](#individual-layer-designs) section then gives det
 * The design partitions each network layer to its own AIE-ML v2 tile where feasible. This simplifies system partitioning and enables you to build a well-defined scope for each kernel.
 * Memory tile pre/post zero-padding capability is leveraged for 1D convolutional layers to expand input tensor shapes to satisfy model requirements that use `padding="same"`. The model uses `kernel_size=7` which requires the input samples dimension to be pre-padded and post-padded with three zeros.
 * Memory tile multi-dimensional addressing capabilities are leveraged to efficiently transfer I/O data for compute consumption with minimal core cycles being required for data shuffling or lane adjustments within the core.
-* Compute workloads for 1D convolutional layers leverage the efficient `mac_4x8_8x8()` intrinsic for `bfloat16` data types to achieve a maximum efficiency of 256 MAC operations per cycle when feasible by a particular layer.
-* Compute workloads leverage the less efficient `mac_elem_64()` intrinsic for `bfloat16` data types with a maximum efficiency of 64 MAC operations per cycle in cases where `mac_4x8_8x8()` is not feasible (for example in the `conv1d_w1()` layer which only receives data from two input nodes).
+* Compute workloads for 1D convolutional layers leverage the efficient `aie::mmul<4,8,8>` AIE API matrix multiply (which maps to the `mac_4x8_8x8()` intrinsic) for `bfloat16` data types to achieve a maximum efficiency of 256 MAC operations per cycle when feasible by a particular layer.
+* Compute workloads leverage the less efficient `mac_elem_64()` intrinsic for `bfloat16` data types with a maximum efficiency of 64 MAC operations per cycle in cases where `aie::mmul<4,8,8>` is not feasible (for example in the `conv1d_w1()` layer which only receives data from two input nodes).
 * The host sends weights and biases at run-time as async RTPs and stores them in local tile memory. Larger ML networks with millions or billions of weights require streaming solutions based on memory tiles or DDR; such a complex solution is excessive for the small Radio-ML Modulation Classifier problem considered here, where all weights fit easily within the array.
 * The design does not achieve perfect functional bit-match against the Python model. The main contributors to this are the dense layers; the corresponding sections discuss more details. Achieve a closer match by building Python models aligning with the implementation, then training those models to extract updated weights/biases.
 
@@ -264,8 +296,11 @@ The [Individual Layer Designs](#individual-layer-designs) section then gives det
     * For conv1d_w3-w7 layers, the design splits outputs in the samples dimension because the weights fit in the local tile memory (while the input does not) and re-reading comes for "free."
   * Splitting the  input:
     * Splitting the input over the samples dimension requires explicit state history handling. The following figure highlights this:
+    
     ![figure](images/split_input_samples.png)
-    * Splitting the input over the nodes dimension requires the storage of partial results. ![figure](images/split_input_nodes.png)
+    * Splitting the input over the nodes dimension requires the storage of partial results.
+    
+    ![figure](images/split_input_nodes.png)
     * The latter requires additional storage and results in an implementation that does not software pipeline efficiently. For the former, either store state history samples in local tile or re-send them from the memory tile as needed. Re-sending the samples from the memory tile results in slight bandwidth expansion, but this is not an issue because conv1d_w3-w7 layers are not bandwidth-bound.
     * Therefore, the choice for conv1d_w3-w7 is to split the input data in the samples dimension and use the memory tiles to send samples with overlap to model state history. The conv1d_w1 input (as well as conv1d_w9-w13) does not need splitting because the local tile storage is sufficient to store all input samples.
   * One Graph invocation of `radioml_top` is one inference based on 1024 complex I/Q incoming samples. This translates into the following per layer invocation.
@@ -312,13 +347,13 @@ The following figure gives the resource utilization of the design. The design fi
 
 ### Radio-ML ConvNet: Throughput
 
-From the following figure, calculate throughput based on AI Engine simulations. Eight inferences run in 532.8 μs, which translates to ~15,000 inferences per second.
+From the following figure, calculate throughput based on AI Engine simulations. Eight inferences run in 552 μs, which translates to ~14,500 inferences per second.
 
 ![figure](images/radio-ml-throughput.png)
 
 ### Radio-ML ConvNet: Latency
 
-The latency of the Radio-ML ConvNet Modulation Classifier is approximately 466 μs based on AI Engine simulations.
+The latency of the Radio-ML ConvNet Modulation Classifier is approximately 483 μs based on AI Engine simulations.
 
 ![figure](images/radio-ml-latency.png)
 
@@ -333,7 +368,7 @@ To guarantee kernel input size is a multiple of 16 bytes, pre-pad with 4 zeros a
 * Incoming (samples,nodes) dimension becomes flipped on the output due to nature of compute. The max_pool1d_w2 layer recovers this orientation.
 * The layer input data fits in the local tile memory, but the output expands to 64x1024 bfloat16 samples corresponding to 256 KB (assuming double buffering), which is larger than the local tile memory of 64 KB. Splitting the output data impacts the nature of processing, as described earlier in [Key Design Concepts](#key-design-concepts).
 * For this reason, we implement the kernel using an `output_async_buffer`, enabling the split of the output_buffer by NSPLIT=4.
-* Because this layer has only two input nodes, the kernel uses the `mac_elem_64()` intrinsic which drops the maximum achievable hardware utilization to 25%.
+* Because this layer has only two input nodes, the kernel uses the element-wise `aie::mac()` AIE API (which maps to the `mac_elem_64()` intrinsic) which drops the maximum achievable hardware utilization to 25%.
 * The inner loop has KERNEL_SIZE=7 iterations and is fully unrolled. The next inner loop achieves II=57 with 7x2 MAC operations.
 * The overall kernel structure employs an outer loop over the nodes dimension, an inner loop over samples dimension and the most inner loop over kernel_size dimension. This is a good fit for the chosen intrinsic.
 * Notice how the design uses the tiling parameters of the memory tile to pre/post-pad the input samples dimension with 4 zeros.
@@ -365,7 +400,7 @@ The following figure summarizes the key aspects of the design of the `conv1d_w3(
 * Splitting the I/O data impacts the nature of processing, as described earlier in [Key Design Concepts](#key-design-concepts). The design splits the input and output data processing in the samples dimension.
 * The input memory tile writes samples in linear order, consuming the input tensors of shape `{512,64}` in order from the rightmost dimension first (as in the Numpy convention). The design extracts samples from the input memory tile in a tiled fashion. Within each tile, access reads `dim=0` first, followed by `dim=1`, hence defining the `buffer_dimension` as `{64,512}`. The design defines the `tiling_dimension` as `{8,22}`, because 22 input samples are needed to produce `{8,16}` valid output samples. The input tile traverses down the nodes then right across the samples, with a stride of 16, providing 6 samples overlap for state history. The Keras/TF model uses `padding="same"`, which pre/post-pads the input samples such that the output dimension is the same as the input. The memory tile achieves this functionality via `offset` = `{0,-3}`.
 * The weights `{7,64,64}` corresponding to `{KERNEL_SIZE,inputs,outputs}` require 56 KB of storage (assuming single_buffer) which is < 64 KB. Because the weights do not need to be updated often, initialize them from host as `async_rtp` and store them in local tile. Weights arrive from host in order to be consumed as `{1,8,8}`, traveling `dim=0` followed by `dim=1` then `dim=2`. The samples within the patch arrive in order from the rightmost dimension first (as in the Numpy convention).
-* The incoming `{8,22}` patch gets captured into 6 x 32-lane registers, where the inner dimension of the patch gets access first, followed by the outer dimension. Each register stores the samples in row-based fashion, so `{4,8}` corresponds to four samples and eight nodes. Four `aie::accum<accfloat,32>` registers are operating concurrently, each producing 4 of the 16 output samples across 8 output nodes. The kernel achieves an `II=43` for the inner unrolled loop which contains 28 `mac_4x8_8x8()` instructions which corresponds to a vector load = 60%.
+* The incoming `{8,22}` patch gets captured into 6 x 32-lane registers, where the inner dimension of the patch gets access first, followed by the outer dimension. Each register stores the samples in row-based fashion, so `{4,8}` corresponds to four samples and eight nodes. Four `aie::mmul<4,8,8>` objects (each holding an `aie::accum<accfloat,32>` register) are operating concurrently, each producing 4 of the 16 output samples across 8 output nodes. The kernel achieves an `II=43` for the inner unrolled loop which contains 28 `mmul::mac()` calls (`mac_4x8_8x8()` instructions) which corresponds to a vector load = 60%.
 * The 4x`{4,8}` row-based output registers gets written into `{8,16}` memory tile patch, writing into inner-dimension first. The patch travels down the nodes then right across the samples.
 
 ![figure](images/design-details-layer3.png)
@@ -416,7 +451,7 @@ The following figure summarizes the key aspects of the design of the `dense_w18(
 
 ## Design Resources
 
-The following figure summarizes the AI Engine and PL resources required to implement the design in the VE3858 device on the VEK385 eval board. The design uses 17 AI Engine tiles for compute, placed in a 4x6 arrangement. The design uses minimal PL resources because this is an AI Engine only design with data transfer happening from/to DDR over NoC.
+The following figure summarizes the AI Engine and PL resources required to implement the design in the VE3858 device on the VEK385 eval board. The design uses 17 AI Engine tiles for compute, placed in a 4x5 arrangement. The design uses minimal PL resources because this is an AI Engine only design with data transfer happening from/to DDR over NoC.
 
 ![figure](images/hardware-build.png)
 
@@ -424,25 +459,66 @@ The following figure summarizes the AI Engine and PL resources required to imple
 
 ### Setup and Initialization
 
-<div style="border-left: 4px solid #2563eb; background: rgba(37, 99, 235, 0.05); padding: 0.75rem 1rem; margin: 1rem 0;">
+> [!NOTE]
+> This tutorial has only been tested and verified on a **Rev-A VEK385** board.
+> Other board revisions may require different image files or adjustments to these steps.
 
-**ℹ️ Note**
+IMPORTANT: This tutorial uses the EDF flow. Before building the tutorial, verify you have:
 
-This tutorial has only been tested and verified on a REV-A VEK385 board. Other board revisions may require different image files or adjustments to these steps.
-</div>
+* Installed AMD Vitis™ 2026.2 software and set `PLATFORM_REPO_PATHS` to the value `<Vitis_tools>/base_platforms`.
+* Created directory `<path-to-design>/yocto_artifacts` and set environment variable YOCTO_ARTIFACTS to that path:
+```
+[shell]% export YOCTO_ARTIFACTS=<path-to-design>/yocto_artifacts
+```
+* From [AMD Embedded Development Framework Documentation downloads page](https://edf.docs.amd.com/en/latest/downloads-and-release-notes.html):
+  * Downloaded `amd-edf-glibc-x86_64-meta-edf-app-sdk-cortexa72-cortexa53-amd-cortexa78-mali-common-toolchain`, run script on terminal and set path output to `<path-to-design>/yocto_artifacts/amd-cortexa72-cortexa53-amd-cortexa78-mali-common_meta-edf-app-sdk/sdk`.
+  
 
-IMPORTANT: Before beginning the tutorial, verify you have:
 
-* Installed AMD Vitis™ 2026.1 software and set `PLATFORM_REPO_PATHS` to the value `<Vitis_tools>/base_platforms`.
-* Created directory `<path-to-design>/yocto_artifacts` and set environment variable YOCTO_ARTIFACTS to that path.
-* From [AMD Embedded Development Framework Documentation downloads page](https://edf.docs.amd.com/en/latest/downloads-and-release-notes.html) package 26.06:
-  * Downloaded amd-cortexa78-mali-common_meta-edf-app-sdk, run the script and set path output to `<path-to-design>/yocto_artifacts/amd-cortexa78-mali-common_meta-edf-app-sdk/sdk`.
-  * Downloaded VEK385 OSPI Image and move into `<path-to-design>/yocto_artifacts/`. 
-    * For Rev-A board: `edf-ospi-versal-2ve-2vm-vek385-multidomain-20260609231841.bin` 
-  * Downloaded amd-cortexa78-mali-common_edf-linux-disk-image (SD wic), unzip and move into `<path-to-design>/yocto_artifacts/`.
-  * Downloaded amd-cortexa78-mali-common_vek385_qemu_prebuilt, unzip and move into `<path-to-design>/yocto_artifacts/`.
-    * For Rev-A board: `amd-cortexa78-mali-common_vek385_qemu_prebuilt.tar.gz`
+```
+[shell]% ./amd-edf-glibc-x86_64-meta-edf-app-sdk-cortexa72-cortexa53-amd-cortexa78-mali-common-toolchain-26.11+development-S10101031.sh 
+AMD Embedded Development Framework Linux distribution SDK installer version 26.11+development-S10101031
+=======================================================================================================
+Enter target directory for SDK (default: /opt/amd-edf/26.11+development-S10101031): <path-to-design>/yocto_artifacts/amd-cortexa72-cortexa53-amd-cortexa78-mali-common_meta-edf-app-sdk/sdk/
+```
 
+  * Downloaded and extract VEK385 QEMU prebuilt image `amd-cortexa78-mali-common_vek385_qemu_prebuilt.tar.gz` and move into `<path-to-design>/yocto_artifacts/`. 
+  * Download and move VEK385 prebuilt EDF image `edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.wic.xz` into `<path-to-design>/yocto_artifacts/versal-vek385-multidomain_edf-platform-disk-image`. 
+  * Download and move VEK385 OSPI boot firmware image `edf-ospi-versal-2ve-2vm-vek385-multidomain.bin` into `<path-to-design>/yocto_artifacts/versal-2ve-2vm-vek385-multidomain_edf-ospi`. This is only required to run the design on hardware, and is not needed for hardware emulation.
+
+### Folder structure
+
+```
+[shell]% cd $YOCTO_ARTIFACTS
+[shell]% tree -L 2 .
+.
+├── amd-cortexa72-cortexa53-amd-cortexa78-mali-common_meta-edf-app-sdk
+|  └── sdk
+|      ├── environment-setup-cortexa72-cortexa53-amd-linux
+|      ├── site-config-cortexa72-cortexa53-amd-linux
+|      ├── sysroots
+|      └── version-cortexa72-cortexa53-amd-linux
+├── amd-cortexa78-mali-common_vek385_qemu_prebuilt
+│   ├── boot.bin -> BOOT-versal-2ve-2vm-vek385-multidomain-20261010103153.bin
+│   ├── BOOT-versal-2ve-2vm-vek385-multidomain-20261010103153.bin
+│   ├── BOOT-versal-2ve-2vm-vek385-multidomain-20261010103153.qemuboot.conf
+│   ├── BOOT-versal-2ve-2vm-vek385-multidomain.bin -> BOOT-versal-2ve-2vm-vek385-multidomain-20261010103153.bin
+│   ├── BOOT-versal-2ve-2vm-vek385-multidomain.qemuboot.conf -> BOOT-versal-2ve-2vm-vek385-multidomain-20261010103153.qemuboot.conf
+│   ├── combined.qemuboot.conf
+│   ├── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs-20261010103153.qemuboot.conf
+│   ├── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs-20261010103153.wic.ufs
+│   ├── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.qemuboot.conf -> edf-platform-disk-image-amd-cortexa78-mali-common.rootfs-20261010103153.qemuboot.conf
+│   ├── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.wic.ufs -> edf-platform-disk-image-amd-cortexa78-mali-common.rootfs-20261010103153.wic.ufs
+│   ├── qemu-hw-devicetrees
+│   ├── qemu-ospi.bin -> qemu-ospi-versal-2ve-2vm-vek385-multidomain-20261010103153.bin
+│   ├── qemu-ospi-versal-2ve-2vm-vek385-multidomain-20261010103153.bin
+│   └── qemu-ospi-versal-2ve-2vm-vek385-multidomain.bin -> qemu-ospi-versal-2ve-2vm-vek385-multidomain-20261010103153.bin
+├── versal-2ve-2vm-vek385-multidomain_edf-ospi
+│   └── edf-ospi-versal-2ve-2vm-vek385-multidomain.bin
+└── versal-vek385-multidomain_edf-platform-disk-image
+    └── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.wic.xz
+```
+    
 ### Hardware Emulation
 
 Build the Radio-ML ConvNet Modulation Classifier design for hardware emulation with the Makefile as follows:
@@ -494,9 +570,9 @@ Build this design for the VEK385 board using the Makefile as follows:
 The build process generates all the design specific files needed to run the design on hardware in the `package` folder.
 
 1. Write the EDF boot firmware (OSPI) to the primary boot device following instructions in [How to Boot a Board Using the Pre-built Images](https://xilinx-wiki.atlassian.net/wiki/spaces/A/pages/3258155011/Discovery+and+Evaluation+AMD+Versal+Device+Portfolio#How-to-Boot-a-Board-Using-the-Pre-built-Images).
-Find the OSPI image in `<path-to-design>/yocto_artifacts`:
-    * For Rev-A board: `edf-ospi-versal-2ve-2vm-vek385-multidomain-20260609231841.bin`
-2. Write `<path-to-design>/yocto_artifacts/edf-platform-disk-image-amd-cortexa78-common.rootfs-20260609231841.wic` to sd_card using your favorite SD imaging tool (Balena Etcher and Win32DiskImager seem to work well).
+Find the OSPI image in `<path-to-design>/yocto_artifacts/versal-2ve-2vm-vek385-multidomain_edf-ospi`:
+    * For Rev-A board: `edf-ospi-versal-2ve-2vm-vek385-multidomain.bin`
+2. Write `<path-to-design>/yocto_artifacts/versal-vek385-multidomain_edf-platform-disk-image/edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.wic.xz` to sd_card using your favorite SD imaging tool (Balena Etcher and Win32DiskImager seem to work well).
 3. Put the sd_card into the board, boot it, and log in. (default username is amd-edf and you are prompted to set a password)
 4. Determine the IP address eth0 on the board with `ip addr show eth0`.
 5. cd `<path-to-design>/package; scp * amd-edf@<ip_address>:~/`
@@ -567,7 +643,7 @@ INFO: Embedded host run completed.
 
 ## Summary
 
-This tutorial has presented the design of a Radio-ML ConvNet Modulation Classifier in AIE-ML v2. The solution has 258,648 parameters and requires ~20 tiles. It achieves a throughput of ~14.4K inferences per second with a latency of ~466 μs.
+This tutorial has presented the design of a Radio-ML ConvNet Modulation Classifier in AIE-ML v2. The solution has 258,648 parameters and requires ~20 tiles. It achieves a throughput of ~14.5K inferences per second with a latency of ~483 μs.
 
 ## References
 

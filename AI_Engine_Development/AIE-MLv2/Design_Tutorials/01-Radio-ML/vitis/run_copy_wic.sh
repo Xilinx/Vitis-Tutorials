@@ -5,7 +5,7 @@
 #
 # Author: Faisal El-Shabani
 unset LD_LIBRARY_PATH
-source ${YOCTO_ARTIFACTS}/amd-cortexa78-mali-common_meta-edf-app-sdk/sdk/environment-setup-cortexa72-cortexa53-amd-linux
+source ${YOCTO_ARTIFACTS}/amd-cortexa72-cortexa53-amd-cortexa78-mali-common_meta-edf-app-sdk/sdk/environment-setup-cortexa72-cortexa53-amd-linux
 echo "sourced"
 wic cp --sector-size=4096 ${EMBD_EXC}                                 ./${QEMU_COMBINED}/${WIC_PARTITION}
 echo "copied embedded_exec.sh"                                 

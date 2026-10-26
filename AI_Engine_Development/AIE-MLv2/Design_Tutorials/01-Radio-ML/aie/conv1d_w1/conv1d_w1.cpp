@@ -37,7 +37,6 @@ void conv1d_w1<NSAMP,NNODES,KERNEL_SIZE,NWEIGHTS,NSPLIT>::run(  input_buffer<TT_
   aie::vector<TT_DATA,64>  data_iq_0;
   aie::vector<TT_DATA,64>  data_iq_1;
   aie::vector<TT_DATA,64>  data_reg;
-  aie::vector<TT_DATA,64>  weights_reg;
 
   auto p_data_o  = aie::begin_restrict_vector<64>(data_o);
 
@@ -66,12 +65,10 @@ void conv1d_w1<NSAMP,NNODES,KERNEL_SIZE,NWEIGHTS,NSPLIT>::run(  input_buffer<TT_
         chess_unroll_loop(*)
       {
         data_reg  = aie::shuffle_down_fill(data_i_0,data_i_1,kk+1);               // Add +1 to kk since we pre-pad 4 0s, but python model only uses 3 0s.
-        weights_reg = aie::broadcast<TT_DATA,64>(weights[kk*NNODES*2+n]);
-        acc = mac_elem_64(data_reg,weights_reg,acc);
+        acc = aie::mac(acc,data_reg,aie::broadcast<TT_DATA,64>(weights[kk*NNODES*2+n]));
       
         data_reg  = aie::shuffle_down_fill(data_q_0,data_q_1,kk+1);               // Add +1 to kk since we pre-pad 4 0s, but python model only uses 3 0s.
-        weights_reg = aie::broadcast<TT_DATA,64>(weights[kk*NNODES*2+n+NNODES]);
-        acc = mac_elem_64(data_reg,weights_reg,acc);
+        acc = aie::mac(acc,data_reg,aie::broadcast<TT_DATA,64>(weights[kk*NNODES*2+n+NNODES]));
       }
       acc = aie::add(acc,biases[n]);
       *p_data_o++ = aie::max(acc.to_vector<TT_DATA>(),TT_DATA(0));

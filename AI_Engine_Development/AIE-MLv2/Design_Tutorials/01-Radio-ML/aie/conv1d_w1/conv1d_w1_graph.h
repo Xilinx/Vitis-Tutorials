@@ -64,6 +64,7 @@ public:
     runtime<ratio>(kk) = 0.9;
     repetition_count(kk) = 1;
     stack_size(kk)       = 2048;
+    chess_pragma(kk) = {"main:backend.mist2.maxfoldk=80"};
     
     single_buffer(kk.in[1]);
     single_buffer(kk.in[2]);

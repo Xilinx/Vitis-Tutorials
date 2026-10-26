@@ -36,7 +36,7 @@ aie::vector<typename dense_w17<NNODES,NWEIGHTS,NBIASES>::TT_DATA,64> dense_w17<N
   auto pos = aie::mul(data,Cpos).to_vector<TT_DATA>();
 
   // Compute 'neg' -- first part is exp(x) approximation
-  auto data_t = (aie::mac(accB,data,exp_S)).to_vector<TT_DATA>();
+  auto data_t = (aie::mac(accB,data,exp_S)).to_vector<float>();
   // Integer values should be in the range [0,16256], find outliers and set to zero:
   aie::vector<int16,64>     exp_i = aie::to_fixed<int16>(data_t,0);
   aie::mask<64>           msk_neg = aie::lt(exp_i,int16(0));

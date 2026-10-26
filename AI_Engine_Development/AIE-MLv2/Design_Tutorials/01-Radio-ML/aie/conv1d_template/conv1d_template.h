@@ -37,13 +37,13 @@ public:
 // Compute Patterns
 // ------------------------------------------------------------
 
-#define COMPUTE_PATTERN(DATA0,DATA1,DATA2,DATA3,DATA4,OFFSET)                      \
-  weights_reg = *p_weights++;                                                      \
-  data_reg0  = aie::shuffle_down_fill(DATA0,DATA1,OFFSET);                         \
-  acc_reg0 = mac_4x8_8x8(data_reg0,weights_reg,acc_reg0);                          \
-  data_reg1  = aie::shuffle_down_fill(DATA1,DATA2,OFFSET);                         \
-  acc_reg1 = mac_4x8_8x8(data_reg1,weights_reg,acc_reg1);                          \
-  data_reg2  = aie::shuffle_down_fill(DATA2,DATA3,OFFSET);                         \
-  acc_reg2 = mac_4x8_8x8(data_reg2,weights_reg,acc_reg2);                          \
-  data_reg3  = aie::shuffle_down_fill(DATA3,DATA4,OFFSET);                         \
-  acc_reg3 = mac_4x8_8x8(data_reg3,weights_reg,acc_reg3);                      
+#define COMPUTE_PATTERN_API(COMPUTE0,COMPUTE1,COMPUTE2,COMPUTE3,DATA0,DATA1,DATA2,DATA3,DATA4,OFFSET) \
+  weights_reg = *p_weights++;                                                                         \
+  data_reg0  = aie::shuffle_down_fill(DATA0,DATA1,OFFSET);                                            \
+  COMPUTE0.mac(data_reg0,weights_reg);                                                                \
+  data_reg1  = aie::shuffle_down_fill(DATA1,DATA2,OFFSET);                                            \
+  COMPUTE1.mac(data_reg1,weights_reg);                                                                \
+  data_reg2  = aie::shuffle_down_fill(DATA2,DATA3,OFFSET);                                            \
+  COMPUTE2.mac(data_reg2,weights_reg);                                                                \
+  data_reg3  = aie::shuffle_down_fill(DATA3,DATA4,OFFSET);                                            \
+  COMPUTE3.mac(data_reg3,weights_reg);
