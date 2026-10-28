@@ -52,8 +52,8 @@ jobs:
         id: version
         run: |
           BRANCH="${{ github.event.pull_request.base.ref || github.ref_name }}"
-          # Extract version prefix: "2025.2_next" -> "2025.2", "2026.1_staging" -> "2026.1"
-          VER=$(echo "$BRANCH" | grep -oP '^\d{4}\.\d+' || echo "2026.1")
+          # Extract version prefix: "2025.2_next" -> "2025.2", "2026.2_staging" -> "2026.2"
+          VER=$(echo "$BRANCH" | grep -oP '^\d{4}\.\d+' || echo "2026.2")
           echo "tool_version=$VER" >> "$GITHUB_OUTPUT"
           echo "Detected tool version: $VER from branch: $BRANCH"
 
@@ -172,6 +172,17 @@ jobs:
           ${{ steps.cfg.outputs.run }} 2>&1 | tee "$_BUILD_LOG"
           echo "{\"duration_s\": $SECONDS}" > "$(dirname "$_BUILD_LOG")/build-meta.json"
 
+      - name: Collect HLS internal logs
+        if: always()
+        working-directory: ${{ matrix.tutorial.path }}
+        run: |
+          _HLS_DIR="${GITHUB_WORKSPACE}/_build-logs/${{ matrix.tutorial.name }}/hls-logs"
+          mkdir -p "$_HLS_DIR"
+          find . -path '*/.autopilot/db/autopilot.flow.log' -o -path '*/runme.log' 2>/dev/null | while read f; do
+            dest="$_HLS_DIR/$(echo "$f" | sed 's|^\./||; s|/|__|g')"
+            cp "$f" "$dest" 2>/dev/null || true
+          done
+
       - uses: actions/upload-artifact@v3
         if: always()
         with:
@@ -179,6 +190,7 @@ jobs:
           path: |
             _build-logs/${{ matrix.tutorial.name }}/build.log
             _build-logs/${{ matrix.tutorial.name }}/build-meta.json
+            _build-logs/${{ matrix.tutorial.name }}/hls-logs/
           retention-days: 20
 
   # ─── Hardware emulation tests ───
@@ -236,6 +248,17 @@ jobs:
           ${{ steps.cfg.outputs.run }} 2>&1 | tee "$_BUILD_LOG"
           echo "{\"duration_s\": $SECONDS}" > "$(dirname "$_BUILD_LOG")/build-meta.json"
 
+      - name: Collect HLS internal logs
+        if: always()
+        working-directory: ${{ matrix.tutorial.path }}
+        run: |
+          _HLS_DIR="${GITHUB_WORKSPACE}/_build-logs/${{ matrix.tutorial.name }}/hls-logs"
+          mkdir -p "$_HLS_DIR"
+          find . -path '*/.autopilot/db/autopilot.flow.log' -o -path '*/runme.log' 2>/dev/null | while read f; do
+            dest="$_HLS_DIR/$(echo "$f" | sed 's|^\./||; s|/|__|g')"
+            cp "$f" "$dest" 2>/dev/null || true
+          done
+
       - uses: actions/upload-artifact@v3
         if: always()
         with:
@@ -243,6 +266,7 @@ jobs:
           path: |
             _build-logs/${{ matrix.tutorial.name }}/build.log
             _build-logs/${{ matrix.tutorial.name }}/build-meta.json
+            _build-logs/${{ matrix.tutorial.name }}/hls-logs/
           retention-days: 20
 
   # ─── Hardware build + board run (merged) ───
@@ -319,6 +343,17 @@ jobs:
         run: |
           echo '{"build":"${{ steps.build.outcome }}","run":"${{ steps.run.outcome }}"}' > "${GITHUB_WORKSPACE}/_build-logs/${{ matrix.tutorial.name }}/step-outcomes.json"
 
+      - name: Collect HLS internal logs
+        if: always()
+        working-directory: ${{ matrix.tutorial.path }}
+        run: |
+          _HLS_DIR="${GITHUB_WORKSPACE}/_build-logs/${{ matrix.tutorial.name }}/hls-logs"
+          mkdir -p "$_HLS_DIR"
+          find . -path '*/.autopilot/db/autopilot.flow.log' -o -path '*/runme.log' 2>/dev/null | while read f; do
+            dest="$_HLS_DIR/$(echo "$f" | sed 's|^\./||; s|/|__|g')"
+            cp "$f" "$dest" 2>/dev/null || true
+          done
+
       - uses: actions/upload-artifact@v3
         if: always()
         with:
@@ -328,6 +363,7 @@ jobs:
             _build-logs/${{ matrix.tutorial.name }}/step-outcomes.json
             _build-logs/${{ matrix.tutorial.name }}/build-meta.json
             _build-logs/${{ matrix.tutorial.name }}/run-meta.json
+            _build-logs/${{ matrix.tutorial.name }}/hls-logs/
           retention-days: 20
 
   # ─── Generate summary (write-free — actual posting done by pr-regression-report.yml via workflow_run) ───
