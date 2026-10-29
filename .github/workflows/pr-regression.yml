@@ -172,25 +172,23 @@ jobs:
           ${{ steps.cfg.outputs.run }} 2>&1 | tee "$_BUILD_LOG"
           echo "{\"duration_s\": $SECONDS}" > "$(dirname "$_BUILD_LOG")/build-meta.json"
 
-      - name: Collect HLS internal logs
+      - name: Collect tool logs
         if: always()
-        working-directory: ${{ matrix.tutorial.path }}
+        env:
+          TUTORIAL_PATH: ${{ matrix.tutorial.path }}
+          TUTORIAL_DEPS: ${{ matrix.tutorial.deps }}
         run: |
-          _HLS_DIR="${GITHUB_WORKSPACE}/_build-logs/${{ matrix.tutorial.name }}/hls-logs"
-          mkdir -p "$_HLS_DIR"
-          find . -path '*/.autopilot/db/autopilot.flow.log' -o -path '*/runme.log' 2>/dev/null | while read f; do
-            dest="$_HLS_DIR/$(echo "$f" | sed 's|^\./||; s|/|__|g')"
-            cp "$f" "$dest" 2>/dev/null || true
-          done
+          mapfile -t _DEPS <<< "$TUTORIAL_DEPS"
+          bash "${GITHUB_WORKSPACE}/_regression/scripts/collect_logs.sh" \
+            "${GITHUB_WORKSPACE}/_build-logs/${{ matrix.tutorial.name }}" \
+            "$TUTORIAL_PATH" "${_DEPS[@]}" || true
 
       - uses: actions/upload-artifact@v3
         if: always()
         with:
           name: logs-sim-${{ matrix.tutorial.name }}
           path: |
-            _build-logs/${{ matrix.tutorial.name }}/build.log
-            _build-logs/${{ matrix.tutorial.name }}/build-meta.json
-            _build-logs/${{ matrix.tutorial.name }}/hls-logs/
+            _build-logs/${{ matrix.tutorial.name }}/
           retention-days: 20
 
   # ─── Hardware emulation tests ───
@@ -248,25 +246,23 @@ jobs:
           ${{ steps.cfg.outputs.run }} 2>&1 | tee "$_BUILD_LOG"
           echo "{\"duration_s\": $SECONDS}" > "$(dirname "$_BUILD_LOG")/build-meta.json"
 
-      - name: Collect HLS internal logs
+      - name: Collect tool logs
         if: always()
-        working-directory: ${{ matrix.tutorial.path }}
+        env:
+          TUTORIAL_PATH: ${{ matrix.tutorial.path }}
+          TUTORIAL_DEPS: ${{ matrix.tutorial.deps }}
         run: |
-          _HLS_DIR="${GITHUB_WORKSPACE}/_build-logs/${{ matrix.tutorial.name }}/hls-logs"
-          mkdir -p "$_HLS_DIR"
-          find . -path '*/.autopilot/db/autopilot.flow.log' -o -path '*/runme.log' 2>/dev/null | while read f; do
-            dest="$_HLS_DIR/$(echo "$f" | sed 's|^\./||; s|/|__|g')"
-            cp "$f" "$dest" 2>/dev/null || true
-          done
+          mapfile -t _DEPS <<< "$TUTORIAL_DEPS"
+          bash "${GITHUB_WORKSPACE}/_regression/scripts/collect_logs.sh" \
+            "${GITHUB_WORKSPACE}/_build-logs/${{ matrix.tutorial.name }}" \
+            "$TUTORIAL_PATH" "${_DEPS[@]}" || true
 
       - uses: actions/upload-artifact@v3
         if: always()
         with:
           name: logs-hw-emu-${{ matrix.tutorial.name }}
           path: |
-            _build-logs/${{ matrix.tutorial.name }}/build.log
-            _build-logs/${{ matrix.tutorial.name }}/build-meta.json
-            _build-logs/${{ matrix.tutorial.name }}/hls-logs/
+            _build-logs/${{ matrix.tutorial.name }}/
           retention-days: 20
 
   # ─── Hardware build + board run (merged) ───
@@ -343,27 +339,23 @@ jobs:
         run: |
           echo '{"build":"${{ steps.build.outcome }}","run":"${{ steps.run.outcome }}"}' > "${GITHUB_WORKSPACE}/_build-logs/${{ matrix.tutorial.name }}/step-outcomes.json"
 
-      - name: Collect HLS internal logs
+      - name: Collect tool logs
         if: always()
-        working-directory: ${{ matrix.tutorial.path }}
+        env:
+          TUTORIAL_PATH: ${{ matrix.tutorial.path }}
+          TUTORIAL_DEPS: ${{ matrix.tutorial.deps }}
         run: |
-          _HLS_DIR="${GITHUB_WORKSPACE}/_build-logs/${{ matrix.tutorial.name }}/hls-logs"
-          mkdir -p "$_HLS_DIR"
-          find . -path '*/.autopilot/db/autopilot.flow.log' -o -path '*/runme.log' 2>/dev/null | while read f; do
-            dest="$_HLS_DIR/$(echo "$f" | sed 's|^\./||; s|/|__|g')"
-            cp "$f" "$dest" 2>/dev/null || true
-          done
+          mapfile -t _DEPS <<< "$TUTORIAL_DEPS"
+          bash "${GITHUB_WORKSPACE}/_regression/scripts/collect_logs.sh" \
+            "${GITHUB_WORKSPACE}/_build-logs/${{ matrix.tutorial.name }}" \
+            "$TUTORIAL_PATH" "${_DEPS[@]}" || true
 
       - uses: actions/upload-artifact@v3
         if: always()
         with:
           name: logs-hw-build-${{ matrix.tutorial.name }}
           path: |
-            _build-logs/${{ matrix.tutorial.name }}/build.log
-            _build-logs/${{ matrix.tutorial.name }}/step-outcomes.json
-            _build-logs/${{ matrix.tutorial.name }}/build-meta.json
-            _build-logs/${{ matrix.tutorial.name }}/run-meta.json
-            _build-logs/${{ matrix.tutorial.name }}/hls-logs/
+            _build-logs/${{ matrix.tutorial.name }}/
           retention-days: 20
 
   # ─── Generate summary (write-free — actual posting done by pr-regression-report.yml via workflow_run) ───
