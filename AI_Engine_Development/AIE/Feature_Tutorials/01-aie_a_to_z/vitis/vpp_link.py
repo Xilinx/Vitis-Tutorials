@@ -15,41 +15,28 @@ client = vitis.create_client()
 client.update_workspace(path="./workspace")
 
 if cmd_args == 1:
-    platform_name="base_pfm_vck190"
+    xsa=app_path+"/../vivado/build/xsa_platform/custom_platform_vck190.xsa"
 else:
-    platform_name=sys.argv[1]
-    if cmd_args == 2:
-        target_sys="hw"
-    else:
-        target_sys=sys.argv[2]
-
-
-platform_path=app_path+"/workspace/"+platform_name+"/export/"+platform_name+"/"+platform_name+".xpfm"
+    xsa=app_path+"/"+sys.argv[1]
 
 #
-#   Create System Project
+#   Create Integration Project
 #
 
 if (not os.path.isdir("./workspace/simple_aie_application_system_project")):
-    proj = client.create_sys_project(name="simple_aie_application_system_project", platform=platform_path, template="empty_accelerated_application")
-    proj = client.get_sys_project(name="simple_aie_application_system_project")
-    status = proj.add_container(name="binary_container_1")
+    container_options = client.create_container_options(container_name="integration_platform",hw_design=xsa,kernels=["mm2s", "s2mm"],aie_component=["simple_aie_application"])
 
-    proj = proj.add_component(name="s2mm", container_name=["binary_container_1"])
-    proj = proj.add_component(name="mm2s", container_name=["binary_container_1"])
-    proj = proj.add_component(name="simple_aie_application", container_name=["binary_container_1"])
+    proj = client.create_integration_project(name="simple_aie_application_integration_project" , build_output_type="xsa" , container_options=container_options)
+    proj = client.get_sys_project(name="simple_aie_application_integration_project")
 
-    cfg = client.get_config_file(proj.project_location+'/hw_link/binary_container_1-link.cfg')
-    cfg.set_value(section='advanced', key='param', value='compiler.addOutputTypes=hw_export')
+    cfg = client.get_config_file(proj.project_location+'/hw_link/integration_platform-link.cfg')
     cfg.add_values(section='connectivity', key='sc', values=['mm2s_1.s:ai_engine_0.mygraph_in'])
     cfg.add_values(section='connectivity', key='sc', values=['ai_engine_0.mygraph_out:s2mm_1.s'])
 else:
-    proj = client.get_sys_project(name="simple_aie_application_system_project")
+    proj = client.get_sys_project(name="simple_aie_application_integration_project")
 
-# To create the PS Application Vitis needs the XSA of HW. Thus when HW emu is select HW target is also built
-if target_sys=="hw_emu":
-    proj.build(target = "hw_emu")
+proj.build_container(target = "hw_emu",build_comps = False, container_name = "integration_platform")
+proj.build_container(target = "hw",build_comps = False, container_name = "integration_platform")
 
-proj.build(target = "hw")
 
 

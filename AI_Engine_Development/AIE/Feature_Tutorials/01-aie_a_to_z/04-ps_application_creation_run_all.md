@@ -23,9 +23,11 @@ In this section of the tutorial, learn how to build a PS bare-metal application 
 
 2. Set the Platform Project Name to **AIE_A-to-Z_pfm_vck190**, and click **Next**.
 
-3. Use the XSA generated in the previous step that you can find in `simple_aie_application_system_project/build/hw/hw_link/binary_container_1.xsa`
+3. Use the XSAs generated in the previous step that you can find in the following locations:
+- `workspace/simple_aie_application_integration_project/build/hw/hw_link/integration_platform.xsa`
+- `workspace/simple_aie_application_integration_project/build/hw_emu/hw_link/integration_platform.xsa`
 
-   ![missing image](images/232_ps_pfm.jpg)
+   ![missing image](images/262_ps_pfm.jpg)
 
 4. Set **standalone** as the **Operating system**, **psv_cortexa72_0** as the **Processor** and **GCC Compiler** as the **Compiler**, and click **Finish**.
 
@@ -33,7 +35,7 @@ In this section of the tutorial, learn how to build a PS bare-metal application 
 
 5. Open the platform configuration file **vitis-comp.json** and go to the Board Support Package section for the standalone_psv_cortexa72_0 domain. Enable the **aiebaremetal** library.
 
-   ![missing image](images/252_bsp.jpg)
+   ![missing image](images/262_bsp.jpg)
 
 6. Build the platform.
 
@@ -49,7 +51,7 @@ In this section of the tutorial, learn how to build a PS bare-metal application 
 
 5. Right-click the `src` folder under the **A-to-Z_app** project, and click ***Import → Files***.
 
-6. Import the `baremetal_metadata_compile.cpp` file from the AI Engine application project (`simple_application/build/hw/Work/baremetal_metadata_compile.cpp`).
+6. Import the `baremetal_metadata_compile.cpp` file from the AI Engine application project (`simple_aie_application/build/hw/Work/baremetal_metadata_compile.cpp`).
 
 7. Import `main.cpp` from the `src` folder from the git repository.
 
@@ -83,17 +85,17 @@ In this section of the tutorial, learn how to build a PS bare-metal application 
 
 ## Step 3: Package the Full System
 
-1. Open the settings file **vitis-sys.json** for the **simple_aie_application_system_project** and click the **package.cfg** config file under **Package Settings**.
+1. Create a new System Project component by clicking ***File > New Component > System Project*** and call it **A-to-Z_system_project**. Select the **AIE_A-to-Z_pfm_vck190** platform as target and click **Finish**
 
-   ![missing image](images/232_package_option_1.jpg)
+2. Open the settings file **vitis-sys.json** for the **A-to-Z_system_project** and add the **simple_aie_application** and **A-to-Z_app** under **Components** using the **Add Existing Component** option.
 
-2. In the **General** Section, in the Bare-metal Elf setting add the following to tell the packager to add the application executable and run it on the A72 processor
+   ![missing image](images/262_sys_proj_components.jpg)
 
-      `../../../../A-to-Z_app/build/A-to-Z_app.elf,a72-0`
+3. Open the settings file **vitis-sys.json** for the **simple_aie_application_system_project** and click the **package.cfg** config file under **Package Settings**.
 
-   ![missing image](images/232_package_option_2.jpg)
+   ![missing image](images/262_package_option_1.jpg)
 
-3. In the **AI Engine section** select the option **Do not enable cores**.
+4. In the **AI Engine section** select the option **Do not enable cores**.
 
    ![missing image](images/232_package_option_3.jpg)
 
@@ -101,21 +103,40 @@ In this section of the tutorial, learn how to build a PS bare-metal application 
 
       If you are looking for a free running graph, turn off this option.
 
-4. Build the **simple_aie_application_system_project** project for Hardware emulation (Click ***Build All*** under **HARDWARE** in the Flow navigator).
+5. Change the view to **Source editor** and add the following line under **[package]**:
+   ```cpp
+   generate_sdcard=true
+   ```
 
-## Step 6A: Run the System in Hardware with SD Boot
+6. Build the **A-to-Z_system_project** project targetting Hardware emulation (Click ***Build All*** under **HARDWARE EMULATION** in the Flow navigator) and targetting Hardware  (Click ***Build All*** under **HARDWARE** in the Flow navigator).
+
+## Step 6: Run the System in Hardware Emulation
+
+1. In the FLOW navigator with the **A-to-Z_system_project** component selected, click on **Start Emulator** under **HARDWARE EMULATION**
+
+2. Open the launch.json file located under setttings in the **A-to-Z_system_project** component and click **New Launch configuration** > **HW Emulation**
+
+3. Wait for the message `Emulator Ready (halted). Use Run or Debug` then click on the Run Icon
+
+   ![missing image](images/262_run_emu.jpg)
+
+4. You should see the PLM then the application output displayed in the console
+
+   ![missing image](images/262_run_emu_2.jpg)
+
+## Step 7A: Run the System in Hardware with SD Boot
 
 Use the SD card to run the application.
 
    1. Set up your board with proper connection of power cable, JTAG USB cable, UART USB cable, and set the BOOT MODE to SD Boot.
 
-   2. Under the  **simple_aie_application_system_project** component expand **Output > hw > package**. In the `package` directory, find the `sd_card.img` file.
+   2. In `workspace/A-to-Z_system_project/build/hw/package/package` find the `container.pdi` file.
 
       ![missing image](images/232_package_sd_card.jpg)
 
-        > **NOTE:** You can find the `sd_card.img` file in **package** and **package_aie_debug** directories. The `sd_card.img` in **package_aie_debug** directory is for hardware debug purpose. It stops AI Engine after loading and waits for the run instruction from the debugger. The one in the **package** directory is for free running. So choose `sd_card.img` in **package** directory for SD card free running.
+        > **NOTE:** You can find the `container.pdi` file in **package** and **package_aie_debug** directories. The `container.pdi` in **package_aie_debug** directory is for hardware debug purpose. It does not contain the .elf for the PS application and it stops AI Engine after loading and waits for the run instruction from the debugger. The one in the **package** directory is for free running. So choose `container.pdi` in **package** directory for SD card free running.
 
-   3. Format your SD card FAT32 partition using the `sd_card.img` file.
+   3. Copy `container.pdi` file to the SD Card and rename it to `BOOT.BIN`.
 
    4. Start a UART terminal connected to the COM ports of the VCK190.
 
@@ -123,45 +144,17 @@ Use the SD card to run the application.
 
          ![missing image](images/232_hw_output.jpg)
 
-## Step 6B: Run or Debug the System in Hardware using JTAG
+## Step 7B: Run or Debug the System in Hardware using JTAG
 
 To run the system in HW using JTAG through the Vitis IDE, create a second system project. As this is a bare-metal system, include only the AI Engine application and the PS application.
 
-   1. Create a new System Project component by clicking ***File > New Component > System Project***
+   1. Open the launch.json file located under setttings in the **A-to-Z_system_project** component and create a **New Launch configuration** > **Hardware*
 
-   2. Call this system component **a-to-z_jtag** and click ***Next***
+   2. Change the target connection based on your setup
 
-   3. In the **Select Platform**, select the `AIE_A-to-Z_pfm_vck190`
+   3. Start a UART terminal connected to the COM ports of the VCK190.
 
-   4. Skip the **Embedded Component Paths** page (click ***Next***). This page is used for system running Linux. This system uses bare-metal. Click ***Finish***.
-
-   5. Open the settings file called **vitis-sys.json** under **a-to-z_jtag > Settings** and click ***Add Existing Components*** in the **Components** section at the bottom of the file. Click ***Application*** and select the ***A-to-Z_app*** components.
-
-   6. Click ***Add Existing Components*** in the **Components** section at the bottom of the file. Click ***AI Engine*** and select the **simple_aie_application*** components.
-
-   7. Still in **a-to-z_jtag**, under **Package Settings**, add the path to the v++ link generated XSA Vitis Worspace/simple_aie_application_system_project/build/hw/hw_link/binary_container_1.xsa
-
-         ![missing image](images/242_jtap_package_update.jpg)
-
-   8. In the package settings, **package.cfg**, disable **Enable debug**
-
-      ![missing image](images/242_debug.jpg)
-
-   9. In the Flow Navigator, select **a-to-z_jtag** and click ***Build All***.
-
-         ![missing image](images/242_jtag_build_all.jpg)
-
-   10. In the Flow Navigator, click the wheel next to the run.
-
-         ![missing image](images/242_run_settings.jpg)
-
-   11. In the **launch.json** page, click **New Launch configuration**.
-
-   12. If you have a remote connection, set the correct **Target Connection**
-
-   13. Start a UART terminal connected to the COM ports of the VCK190.
-
-   14. Run the application through the `launch.json` page. The console shows the application running successfully with no error.
+   4. Run the application through the `launch.json` page. The console shows the application running successfully with no error.
 
 ## Summary
 

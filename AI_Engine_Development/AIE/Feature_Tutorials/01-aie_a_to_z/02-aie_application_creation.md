@@ -19,7 +19,7 @@ In this section of the tutorial, learn how to create a new AI Engine application
 
 ## Step 1: Create a new AI Engine Application Project
 
-1. Open the Vitis Unified IDE if you have closed it. You can use the same workspace as the previous stage or create a new one.
+1. Open the Vitis Unified IDE.
 
 2. Click ***View > Examples*** to view the application examples installed with the Vitis IDE.
 
@@ -37,11 +37,11 @@ In this section of the tutorial, learn how to create a new AI Engine application
 
       ![missing image](images/232_aie_app_pg1.jpg)
 
-6. On the platform page, select the platform you have created  following step 1, by selecting the **base_pfm_vck190** platform. If you do not use the same workspace from last step, click **Add**, and select the folder `base_pfm_vck190/export` to add the platform into this workspace.
+6. On the hardware selection page, select HW Desing and use the xsa generated following step 1
 
-      ![missing image](images/232_aie_app_pg2.jpg)
+      ![missing image](images/262_aie_app_pg2.jpg)
 
-      >**NOTE:** In the Vitis Unified IDE you can also select the device directly (xcvc1902) and link the platform later in the flow
+      >**NOTE:** You can also select the device directly (xcvc1902) and link the platform later in the flow
 
 7. Click ***Finish***.
 

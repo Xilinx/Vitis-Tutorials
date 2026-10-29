@@ -16,12 +16,6 @@ part="xcvc1902-vsva2197-2MP-e-S"
 client = vitis.create_client()
 client.update_workspace(path="./workspace")
 
-if cmd_args == 1:
-    platform_name="base_pfm_vck190"
-else:
-    platform_name=sys.argv[1]
-
-platform_path=app_path+"/workspace/"+platform_name+"/export/"+platform_name+"/"+platform_name+".xpfm"
 hls_src_loc=app_path+"/../src/"
 
 #

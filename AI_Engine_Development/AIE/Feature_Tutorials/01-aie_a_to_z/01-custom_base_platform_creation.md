@@ -69,37 +69,8 @@ This tutorial targets the VCK190 board (refer to <https://www.xilinx.com/product
 
 8. Close the Vivado project after platform export process finishes.
 
-      >**Note**:  You can automate the Vivado platform creation by running "make vivado_platform"
+ >**Note**:  You can automate the Vivado platform creation by running "make vivado_platform"
 
-### Step 2: Build the Platform in the Vitis Software Platform
-
-1. Open the Vitis Unified IDE, and select a workspace.
-
-2. On the Welcome Page, select ***Create Platform Component***, or select ***File → New Component →  Platform***.
-
-3. Set the platform component name to ***base_pfm_vck190*** and click ***Next***.
-
-      ![missing image](images/232_create_platform_pg1.jpg)
-
-4. Select ***Hardware Design*** and use the XSA generated during the previous step and click ***Next***
-
-     ![missing image](images/232_create_platform_pg2.jpg)
-
-5. Set the Operating System to  ***aie_runtime*** and the Processor to ***ai_engine***. Click ***Next***. Then click ***Finish*** to create the platform component.
-
-      ![missing image](images/232_create_platform_pg3.jpg)
-
-6. Build the platform by clicking ***Build*** in the flow navigator with the `base_pfm_vck190` component selected.
-
-      ![missing image](images/232_build_platform.jpg)
-
-      >**NOTE**: If you modify the XSA file later, go to `vitis-comp.json` located in the Settings folder of the platform component and click ***switch xsa***.
-
-7. You can find the generated platform in `base_pfm_vck190/export`.
-
-In this step, you created the platform starting with building the hardware platform in the Vivado Design Suite. Then, you built the platform in the Vitis software platform, based on the exported XSA file.
-
->**Note**:  The Vivado platform creation can be automated by running "make vitis_platform".
 
 In the next step, build an AI Engine application using this platform.
 
