@@ -1,4 +1,4 @@
-name: AIE-ML_F_06-gemm--ssr
+name: AIE-ML_F_06-gemm-aie-ml-ssr
 category: canary
 platform: [xilinx_vek280_base]
 flow: versal
