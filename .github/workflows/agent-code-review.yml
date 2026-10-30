@@ -6,10 +6,10 @@ on:
 
 permissions:
   contents: read
-  pull-requests: write
 
 env:
   REGRESSION_REPO: swm/VT-Regression-Infra
+  MARKER: "## AI Code Review"
 
 jobs:
   review:
@@ -24,17 +24,38 @@ jobs:
           repository: ${{ env.REGRESSION_REPO }}
           path: _regression
 
-      - name: Review PR
+      - name: Prepare review inputs
         env:
-          AGENT_PROMPT: >-
-            Review PR #${{ github.event.pull_request.number }}
-            in repo ${{ github.repository }}.
-            The PR branch is checked out in the current directory.
-            The base branch is ${{ github.event.pull_request.base.ref }}.
-            Follow your system prompt instructions.
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          R="${RUNNER_TEMP}/review"
+          mkdir -p "$R"
+          git diff "origin/${BASE_REF}...HEAD" -- . ':(exclude)_regression' > "$R/pr.diff"
+          git diff --stat "origin/${BASE_REF}...HEAD" -- . ':(exclude)_regression' > "$R/pr_stat.txt"
+          { echo "# ${PR_TITLE}"; echo; echo "Head commit: ${HEAD_SHA}"; echo; echo "${PR_BODY}"; } > "$R/pr_description.md"
+          uvx --with pyyaml python3 _regression/scripts/check_test_config.py \
+            --repo . --base "origin/${BASE_REF}" --head HEAD --out "$R/test_config.md"
+
+      - name: Review PR
+        continue-on-error: true
         run: |
           _regression/scripts/agent_wrapper.sh \
             --system-prompt _regression/agents/code-reviewer.md \
+            --allowed-tools "Read,Glob,Grep,Write" \
+            --add-dir "${RUNNER_TEMP}/review" \
             --max-turns 30 \
             --max-budget-usd 3 \
-            "$AGENT_PROMPT"
+            "Review PR #${{ github.event.pull_request.number }}. The PR head is checked out in the current directory. Review inputs are in ${RUNNER_TEMP}/review (pr.diff, pr_stat.txt, pr_description.md, test_config.md). Write the review to ${RUNNER_TEMP}/review/review.md."
+
+      - name: Post review
+        run: |
+          R="${RUNNER_TEMP}/review"
+          if [ ! -s "$R/review.md" ]; then
+            echo "::warning::AI review produced no output; nothing posted."
+            exit 0
+          fi
+          _regression/scripts/post_pr_comment.sh \
+            "${{ github.repository }}" "${{ github.event.pull_request.number }}" "$MARKER" "$R/review.md"

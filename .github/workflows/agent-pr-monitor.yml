@@ -8,33 +8,56 @@ on:
 permissions:
   contents: read
   actions: read
-  pull-requests: write
 
 env:
   REGRESSION_REPO: swm/VT-Regression-Infra
+  MARKER: "## PR Regression Results"
 
 jobs:
   monitor:
     runs-on: [self-hosted]
     steps:
+      - name: Skip cancelled attempt
+        if: github.event.workflow_run.conclusion == 'cancelled'
+        run: echo "Run ${{ github.event.workflow_run.id }} attempt ${{ github.event.workflow_run.run_attempt }} was cancelled; leaving the PR comment unchanged."
+
       - uses: actions/checkout@v4
+        if: github.event.workflow_run.conclusion != 'cancelled'
         with:
           repository: ${{ env.REGRESSION_REPO }}
           path: _regression
 
-      - name: Post results to PR
-        env:
-          AGENT_PROMPT: >-
-            A PR regression pipeline just completed.
-            Run ID: ${{ github.event.workflow_run.id }},
-            repo: ${{ github.repository }},
-            conclusion: ${{ github.event.workflow_run.conclusion }},
-            branch: ${{ github.event.workflow_run.head_branch }}.
-            Follow your system prompt instructions to fetch results
-            and post them to the associated PR.
+      - name: Gather diagnostics
+        id: diag
+        if: github.event.workflow_run.conclusion != 'cancelled'
         run: |
-          _regression/scripts/agent_wrapper.sh \
-            --system-prompt _regression/agents/pr-monitor.md \
-            --max-turns 20 \
+          DIAG="${RUNNER_TEMP}/pr-diag"
+          uvx --with pyyaml python3 _regression/scripts/gather_pr_diagnostics.py \
+            --repo "${{ github.repository }}" --run "${{ github.event.workflow_run.id }}" --out "$DIAG"
+          echo "dir=$DIAG" >> "$GITHUB_OUTPUT"
+          echo "pr=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["pr"] or "")' "$DIAG/meta.json")" >> "$GITHUB_OUTPUT"
+
+      - name: Diagnose failures
+        if: steps.diag.outputs.pr != ''
+        continue-on-error: true
+        working-directory: ${{ steps.diag.outputs.dir }}
+        run: |
+          "${GITHUB_WORKSPACE}/_regression/scripts/agent_wrapper.sh" \
+            --system-prompt "${GITHUB_WORKSPACE}/_regression/agents/pr-monitor.md" \
+            --allowed-tools "Read,Glob,Grep,Write" \
+            --max-turns 40 \
             --max-budget-usd 5 \
-            "$AGENT_PROMPT"
+            "Diagnose the failed PR regression run. All inputs are in the current directory; start with summary.md. Write the PR comment to comment.md."
+
+      - name: Post results to PR
+        if: steps.diag.outputs.pr != ''
+        working-directory: ${{ steps.diag.outputs.dir }}
+        run: |
+          if [ ! -s comment.md ]; then
+            echo "::warning::AI diagnosis produced no comment; posting the collected summary instead."
+            { echo "$MARKER"; echo
+              echo "_AI diagnosis unavailable for this run; collected diagnostics below._"; echo
+              tail -n +2 summary.md; } > comment.md
+          fi
+          "${GITHUB_WORKSPACE}/_regression/scripts/post_pr_comment.sh" \
+            "${{ github.repository }}" "${{ steps.diag.outputs.pr }}" "$MARKER" comment.md
