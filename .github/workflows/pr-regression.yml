@@ -169,7 +169,10 @@ jobs:
           mkdir -p "$(dirname "$_BUILD_LOG")"
           source "${{ github.workspace }}/_regression/env/${{ needs.load-matrices.outputs.tool-version }}/${{ steps.cfg.outputs.env_script }}"
           source "${{ github.workspace }}/_regression/env/resolve_platform.sh" "${{ steps.cfg.outputs.platform }}"
-          ${{ steps.cfg.outputs.run }} 2>&1 | tee "$_BUILD_LOG"
+          # Group so tee captures the whole command even if it contains ';'
+          {
+          ${{ steps.cfg.outputs.run }}
+          } 2>&1 | tee "$_BUILD_LOG"
           echo "{\"duration_s\": $SECONDS}" > "$(dirname "$_BUILD_LOG")/build-meta.json"
 
       - name: Collect tool logs
@@ -243,7 +246,10 @@ jobs:
           mkdir -p "$(dirname "$_BUILD_LOG")"
           source "${{ github.workspace }}/_regression/env/${{ needs.load-matrices.outputs.tool-version }}/${{ steps.cfg.outputs.env_script }}"
           source "${{ github.workspace }}/_regression/env/resolve_platform.sh" "${{ steps.cfg.outputs.platform }}"
-          ${{ steps.cfg.outputs.run }} 2>&1 | tee "$_BUILD_LOG"
+          # Group so tee captures the whole command even if it contains ';'
+          {
+          ${{ steps.cfg.outputs.run }}
+          } 2>&1 | tee "$_BUILD_LOG"
           echo "{\"duration_s\": $SECONDS}" > "$(dirname "$_BUILD_LOG")/build-meta.json"
 
       - name: Collect tool logs
@@ -318,7 +324,10 @@ jobs:
           mkdir -p "$(dirname "$_BUILD_LOG")"
           source "${{ github.workspace }}/_regression/env/${{ needs.load-matrices.outputs.tool-version }}/${{ steps.cfg.outputs.env_script }}"
           source "${{ github.workspace }}/_regression/env/resolve_platform.sh" "${{ steps.cfg.outputs.platform }}"
-          ${{ steps.cfg.outputs.run }} 2>&1 | tee "$_BUILD_LOG"
+          # Group so tee captures the whole command even if it contains ';'
+          {
+          ${{ steps.cfg.outputs.run }}
+          } 2>&1 | tee "$_BUILD_LOG"
           echo "{\"duration_s\": $SECONDS}" > "$(dirname "$_BUILD_LOG")/build-meta.json"
 
       - name: "Run on board: ${{ matrix.tutorial.name }} [${{ steps.cfg.outputs.platform }}]"
@@ -331,7 +340,9 @@ jobs:
           _LOG_DIR="${GITHUB_WORKSPACE}/_build-logs/${{ matrix.tutorial.name }}"
           source "${{ github.workspace }}/_regression/env/${{ needs.load-matrices.outputs.tool-version }}/${{ steps.cfg.outputs.run_env_script || steps.cfg.outputs.env_script }}"
           source "${{ github.workspace }}/_regression/env/resolve_platform.sh" "${{ steps.cfg.outputs.platform }}"
-          ${{ steps.cfg.outputs.run_cmd }} 2>&1 | tee "$_LOG_DIR/run.log"
+          {
+          ${{ steps.cfg.outputs.run_cmd }}
+          } 2>&1 | tee "$_LOG_DIR/run.log"
           echo "{\"duration_s\": $SECONDS}" > "$_LOG_DIR/run-meta.json"
 
       - name: Record step outcomes
@@ -369,6 +380,10 @@ jobs:
           repository: ${{ env.REGRESSION_REPO }}
           path: _regression
 
+      # Self-hosted runners reuse the workspace: clear stale downloads from
+      # earlier runs BEFORE downloading this run's artifacts.
+      - name: Clean stale report inputs
+        run: rm -rf all-logs _matrix-data
 
       - uses: actions/download-artifact@v3
         continue-on-error: true
@@ -383,13 +398,14 @@ jobs:
 
       - name: Generate report
         run: |
-          rm -rf all-logs && mkdir all-logs
+          mkdir -p all-logs
           SKIP_FLAG=""
           if [ -f _matrix-data/skip-summary.json ]; then
             SKIP_FLAG="--skip-summary _matrix-data/skip-summary.json"
           fi
           uvx --with pyyaml --with jinja2 python3 _regression/scripts/generate_report.py \
             --logs all-logs \
+            --matrix-dir _matrix-data \
             --output report.html \
             --check check.json \
             --title "PR #${{ github.event.pull_request.number }} Regression" \
