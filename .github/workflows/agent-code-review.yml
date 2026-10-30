@@ -19,6 +19,18 @@ jobs:
         with:
           fetch-depth: 0
 
+      # Reused self-hosted workspaces keep core.sparseCheckout=true from earlier
+      # sparse jobs; checkout@v4 disables it only in config.worktree, then drops
+      # extensions.worktreeConfig, so the tree stays partial. Disable it for real.
+      - name: Ensure full checkout
+        run: |
+          git sparse-checkout disable
+          hidden=$(git ls-files -v | grep -c '^S' || true)
+          if [ "$hidden" -ne 0 ]; then
+            echo "::error::$hidden files are still excluded by sparse-checkout"
+            exit 1
+          fi
+
       - uses: actions/checkout@v4
         with:
           repository: ${{ env.REGRESSION_REPO }}
