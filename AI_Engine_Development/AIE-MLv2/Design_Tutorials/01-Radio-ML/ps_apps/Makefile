@@ -14,7 +14,7 @@ APP_SRC_CTRL     := ./../aie/radioml_top/Work/ps/c_rts/aie_control_xrt.cpp
 
 # Use the cross-compiler that ships with the EDF SDK, not the one bundled with
 # Vitis.
-EDF_SDK          := ${YOCTO_ARTIFACTS}/amd-cortexa72-cortexa53-amd-cortexa78-mali-common_meta-edf-app-sdk/sdk
+EDF_SDK          := ${YOCTO_ARTIFACTS}/amd-cortexa78-mali-common_meta-edf-app-sdk/sdk
 
 SYSROOT          := ${EDF_SDK}/sysroots/cortexa72-cortexa53-amd-linux
 CXX              := ${EDF_SDK}/sysroots/x86_64-amdedfsdk-linux/usr/bin/aarch64-amd-linux/aarch64-amd-linux-g++

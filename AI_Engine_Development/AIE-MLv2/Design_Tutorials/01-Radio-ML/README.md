@@ -471,7 +471,7 @@ IMPORTANT: This tutorial uses the EDF flow. Before building the tutorial, verify
 [shell]% export YOCTO_ARTIFACTS=<path-to-design>/yocto_artifacts
 ```
 * From [AMD Embedded Development Framework Documentation downloads page](https://edf.docs.amd.com/en/latest/downloads-and-release-notes.html):
-  * Downloaded `amd-edf-glibc-x86_64-meta-edf-app-sdk-cortexa72-cortexa53-amd-cortexa78-mali-common-toolchain`, run script on terminal and set path output to `<path-to-design>/yocto_artifacts/amd-cortexa72-cortexa53-amd-cortexa78-mali-common_meta-edf-app-sdk/sdk`.
+  * Downloaded `amd-edf-glibc-x86_64-meta-edf-app-sdk-cortexa72-cortexa53-amd-cortexa78-mali-common-toolchain`, run script on terminal and set path output to `<path-to-design>/yocto_artifacts/amd-cortexa78-mali-common_meta-edf-app-sdk/sdk`.
   
 
 
@@ -479,7 +479,7 @@ IMPORTANT: This tutorial uses the EDF flow. Before building the tutorial, verify
 [shell]% ./amd-edf-glibc-x86_64-meta-edf-app-sdk-cortexa72-cortexa53-amd-cortexa78-mali-common-toolchain-26.11+development-S10101031.sh 
 AMD Embedded Development Framework Linux distribution SDK installer version 26.11+development-S10101031
 =======================================================================================================
-Enter target directory for SDK (default: /opt/amd-edf/26.11+development-S10101031): <path-to-design>/yocto_artifacts/amd-cortexa72-cortexa53-amd-cortexa78-mali-common_meta-edf-app-sdk/sdk/
+Enter target directory for SDK (default: /opt/amd-edf/26.11+development-S10101031): <path-to-design>/yocto_artifacts/amd-cortexa78-mali-common_meta-edf-app-sdk/sdk/
 ```
 
   * Downloaded and extract VEK385 QEMU prebuilt image `amd-cortexa78-mali-common_vek385_qemu_prebuilt.tar.gz` and move into `<path-to-design>/yocto_artifacts/`. 
@@ -492,7 +492,7 @@ Enter target directory for SDK (default: /opt/amd-edf/26.11+development-S1010103
 [shell]% cd $YOCTO_ARTIFACTS
 [shell]% tree -L 2 .
 .
-├── amd-cortexa72-cortexa53-amd-cortexa78-mali-common_meta-edf-app-sdk
+├── amd-cortexa78-mali-common_meta-edf-app-sdk
 |  └── sdk
 |      ├── environment-setup-cortexa72-cortexa53-amd-linux
 |      ├── site-config-cortexa72-cortexa53-amd-linux

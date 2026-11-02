@@ -6,7 +6,7 @@
 #
 
 export TARGET          ?= hw_emu
-export SYSROOT          = ${YOCTO_ARTIFACTS}/amd-cortexa72-cortexa53-amd-cortexa78-mali-common_meta-edf-app-sdk/sdk/sysroots/cortexa72-cortexa53-amd-linux
+export SYSROOT          = ${YOCTO_ARTIFACTS}/amd-cortexa78-mali-common_meta-edf-app-sdk/sdk/sysroots/cortexa72-cortexa53-amd-linux
 
 export PLATFORM         = ${PLATFORM_REPO_PATHS}/vek385_base_reva/vek385_base_reva.xpfm
 
