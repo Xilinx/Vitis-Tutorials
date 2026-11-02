@@ -15,7 +15,7 @@
 
 # Back-Projection for Synthetic Aperture Radar on AI Engines
 
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
 ## Abstract
 
