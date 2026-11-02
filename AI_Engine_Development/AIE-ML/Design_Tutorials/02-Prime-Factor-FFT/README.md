@@ -15,7 +15,7 @@
 
 # Prime Factor FFT-1008 on AIE-ML
 
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
 ## Table of Contents
 
@@ -156,29 +156,62 @@ The following figure summarizes the PL resources required to implement the desig
 
 ### Setup and Initialization
 
->**IMPORTANT:** Before beginning the tutorial, install the Vitis 2026.1 software platform. Also, download the Common Images for Embedded Vitis Platforms from [this link](https://www.xilinx.com/support/download/index.html/content/xilinx/en/downloadNav/embedded-platforms.html).
+>**IMPORTANT:** This tutorial uses the EDF flow. Before building the tutorial, verify you have:
 
-Set the environment variable ```COMMON_IMAGE_VERSAL``` to the full path where you have downloaded the Common Images. Then set the environment variable ```PLATFORM_REPO_PATHS``` to the value ```$XILINX_VITIS/base_platforms```. You can find additional information on this process [here](../../../AIE#environment-settings).
+* Installed AMD Vitis™ 2026.2 software and set `PLATFORM_REPO_PATHS` to the value `<Vitis_tools>/base_platforms`.
+* Created a directory `<path-to-design>/yocto_artifacts` and set the environment variable `YOCTO_ARTIFACTS` to that path:
+```
+[shell]% export YOCTO_ARTIFACTS=<path-to-design>/yocto_artifacts
+```
+* From the [AMD Embedded Development Framework Documentation downloads page](https://edf.docs.amd.com/en/latest/downloads-and-release-notes.html):
+  * Downloaded `amd-edf-glibc-x86_64-meta-edf-app-sdk-cortexa72-cortexa53-amd-cortexa72-common-toolchain`, run the script on a terminal and set the output path to `<path-to-design>/yocto_artifacts/amd-cortexa72-common_meta-edf-app-sdk/sdk`.
+
+```
+[shell]% ./amd-edf-glibc-x86_64-meta-edf-app-sdk-cortexa72-cortexa53-amd-cortexa72-common-toolchain-26.11+development-S09300005.sh
+AMD Embedded Development Framework Linux distribution SDK installer version 26.11+development-S09300005
+===================================================================================================
+Enter target directory for SDK (default: /opt/amd-edf/26.11+development-S09300005): <path-to-design>/yocto_artifacts/amd-cortexa72-common_meta-edf-app-sdk/sdk/
+```
+
+  * Downloaded and extracted the VEK280 QEMU prebuilt image `amd-cortexa72-common_vek280_qemu_prebuilt.tar.gz` into `<path-to-design>/yocto_artifacts/`.
+  * Downloaded the VEK280 prebuilt EDF image `edf-platform-disk-image-amd-cortexa72-common+versal-vek280-multidomain.rootfs.wic.xz` into `<path-to-design>/yocto_artifacts/versal-vek280-multidomain_edf-platform-disk-image`.
+
+### Folder Structure
+
+```
+[shell]% cd $YOCTO_ARTIFACTS
+[shell]% tree -L 3 . | grep -v ' -> '
+.
+├── amd-cortexa72-common_meta-edf-app-sdk
+│   └── sdk
+│       ├── environment-setup-cortexa72-cortexa53-amd-linux
+│       ├── site-config-cortexa72-cortexa53-amd-linux
+│       ├── sysroots
+│       └── version-cortexa72-cortexa53-amd-linux
+├── amd-cortexa72-common_vek280_qemu_prebuilt
+│   ├── BOOT-versal-vek280-multidomain-20260930204203.bin
+│   ├── BOOT-versal-vek280-multidomain-20260930204203.qemuboot.conf
+│   ├── combined.qemuboot.conf
+│   ├── edf-platform-disk-image-amd-cortexa72-common.rootfs-20260930204203.qemuboot.conf
+│   ├── edf-platform-disk-image-amd-cortexa72-common.rootfs-20260930204203.wic.qemu-sd
+│   ├── qemu-hw-devicetrees
+│   ├── qemu-ospi-versal-vek280-multidomain-20260930204203.bin
+└── versal-vek280-multidomain_edf-platform-disk-image
+    └── edf-platform-disk-image-amd-cortexa72-common+versal-vek280-multidomain.rootfs.wic.xz
+```
 
 The remaining environment variables are configured in the top level Makefile ```<path-to-design>/02-Prime-Factor-FFT/Makefile``` file.
 
 ```makefile
-RELEASE=2026.1
-BOARD=vek280
-BASE_NUM=202610_1
+RELEASE=2026.2
 
 # Platform Selection...
-VERSAL_VITIS_PLATFORM      = xilinx_${BOARD}\_base_${BASE_NUM}
+VERSAL_VITIS_PLATFORM      = vek280_base
 VITIS_PLATFORM_DIR         = ${PLATFORM_REPO_PATHS}/${VERSAL_VITIS_PLATFORM}
 export VITIS_PLATFORM_XPFM = ${VITIS_PLATFORM_DIR}/${VERSAL_VITIS_PLATFORM}.xpfm
 
-# Set SysRoot, RootFS and Image
-export VITIS_SYSROOTS   = ${COMMON_IMAGE_VERSAL}/sysroots/cortexa72-cortexa53-amd-linux
-export KERNEL_IMAGE     = ${COMMON_IMAGE_VERSAL}/Image
-export ROOTFS           = ${COMMON_IMAGE_VERSAL}/rootfs.ext4
-export XLNX_VERSAL      = ${COMMON_IMAGE_VERSAL}
 export PLATFORM         = ${VITIS_PLATFORM_XPFM}
-export SYSROOT          = ${VITIS_SYSROOT}
+export SYSROOT          = ${YOCTO_ARTIFACTS}/amd-cortexa72-common_meta-edf-app-sdk/sdk/sysroots/cortexa72-cortexa53-amd-linux
 ```
 
 ### Hardware Emulation
@@ -195,11 +228,21 @@ This takes about 90 minutes to run the first time as the build performs C/RTL ve
 [shell]% make all TARGET=hw_emu DO_COSIM=false
 ```
 
-The build process generates a directory ```02-Prime-Factor-FFT/package``` containing all the files required for hardware emulation. You can run this as shown below. You can apply an optional `-g` flag to the ```launch_hw_emu.sh``` command to launch the Vivado waveform GUI to observe the top-level AXI signal ports in the design.
+The build process generates the ```02-Prime-Factor-FFT/package``` directory and the ```02-Prime-Factor-FFT/vitis/edf_qemu_images``` directory containing all the files required for hardware emulation. You can run this as shown below.
 
 ```bash
-[shell]% cd <path-to-design>/02-Prime-Factor-FFT/package
-[shell]% ./launch_hw_emu.sh -run-app embedded_exec.sh
+[shell]% cd <path-to-design>/02-Prime-Factor-FFT
+[shell]% make run_emu -C vitis TARGET=hw_emu
+```
+
+An optional graphical run launches the Vivado waveform GUI to observe the top-level AXI signal ports in the design.
+
+```bash
+[shell]% cd <path-to-design>/02-Prime-Factor-FFT
+[shell]% make run_emu_graphic -C vitis TARGET=hw_emu
+amd-edf:/home/amd-edf# mount /dev/mmcblk0p2 /media
+amd-edf:/home/amd-edf# cd /media
+amd-edf:/media# ./embedded_exec.sh
 ```
 
 ### Hardware
@@ -211,7 +254,16 @@ Build the design for the VEK280 board using the Makefile as follows:
 [shell]% make all TARGET=hw
 ```
 
-The build process generates the SD card image in the ```<path-to-design>/02-Prime-Factor-FFT/package/sd_card``` directory.
+The build process generates the wic image in the ```<path-to-design>/02-Prime-Factor-FFT/vitis/edf_sd_card_images``` directory.
+
+Flash the wic image to the SD card using balenaEtcher, insert the SD card into the VEK280 board and power ON the board. Log in with user `amd-edf` and password `amd-edf`, then run:
+
+```
+amd-edf:~$ sudo -i
+root@amd-edf:~# mount /dev/mmcblk0p2 /media
+root@amd-edf:~# cd /media
+root@amd-edf:/media# ./embedded_exec.sh
+```
 
 ## References
 

@@ -223,7 +223,7 @@ int main(int argc, char** argv)
     if (app->device == nullptr)
 		throw std::runtime_error("No valid device handle found. Make sure using right xclOpen index.");
 
-    app->xclbin_uuid = app->device.load_xclbin(app->xclbin_file);
+    app->xclbin_uuid = app->device.load_xclbin(std::string(app->xclbin_file));
 
     pl_dma_init(app, "mm2s:{mm2s_1}", INPUT_BUF_SIZE,
         DMA_WORD_BYTES, &app->mm2s_1);

@@ -9,13 +9,14 @@ ECHO             := @echo
 APP_NAME         := main
 APP_EXE          := host_app
 APP_SRC          := ${APP_NAME}.cpp \
-                    circular_buffer.cpp circular_buffer.hpp \
-	            serial_frame.cpp serial_frame.hpp \
-                    serial_processor.cpp serial_processor.hpp \
-                    server.cpp server.hpp
+                    circular_buffer.cpp \
+	            serial_frame.cpp \
+                    serial_processor.cpp \
+                    server.cpp
+APP_SRC_HDR      := circular_buffer.hpp serial_frame.hpp serial_processor.hpp server.hpp
 APP_SRC_CTRL     := ../aie/Work/ps/c_rts/aie_control_xrt.cpp
 
-CXX              ?= ${XILINX_VITIS}/gnu/aarch64/lin/aarch64-linux/bin/aarch64-linux-gnu-g++
+override CXX     := ${YOCTO_ARTIFACTS}/amd-cortexa72-common_meta-edf-app-sdk/sdk/sysroots/x86_64-amdedfsdk-linux/usr/bin/aarch64-amd-linux/aarch64-amd-linux-g++
 
 GCC_INCLUDES     := -I${SYSROOT}/usr/include \
                     -I${SYSROOT}/usr/include/xrt \
@@ -51,7 +52,7 @@ help::
 
 all: $(APP_EXE)
 
-$(APP_EXE): $(APP_SRC_CTRL) ${SYSROOT}
+$(APP_EXE): $(APP_SRC) $(APP_SRC_HDR) $(APP_SRC_CTRL) ${SYSROOT}
 	${CXX} ${GCC_C_FLAGS} $(APP_SRC) $(APP_SRC_CTRL) ${GCC_INCLUDES} $(GCC_L_FLAGS) -o $(APP_EXE)
 
 clean:

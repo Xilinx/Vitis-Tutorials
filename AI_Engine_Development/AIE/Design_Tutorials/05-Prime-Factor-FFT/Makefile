@@ -7,17 +7,14 @@
 ECHO                               = @echo
 export TARGET                      ?= hw
 
-RELEASE=2026.1
+RELEASE=2026.2
 
 TOP_DIR                   ?= $(shell readlink -f .)
-PLATFORM_NAME              = xilinx_vck190_base_202620_1
+PLATFORM_NAME              = vck190_base
 PLATFORM_PATH              = ${PLATFORM_REPO_PATHS}
 
 export PLATFORM            = ${PLATFORM_PATH}/${PLATFORM_NAME}/${PLATFORM_NAME}.xpfm
-export SYSROOT             = ${COMMON_IMAGE_VERSAL}/sysroots/cortexa72-cortexa53-amd-linux
-export KERNEL_IMAGE        = ${COMMON_IMAGE_VERSAL}/Image
-export ROOTFS              = ${COMMON_IMAGE_VERSAL}/rootfs.ext4
-export PREBUILT_LINUX_PATH = ${COMMON_IMAGE_VERSAL}
+export SYSROOT             = ${YOCTO_ARTIFACTS}/amd-cortexa72-common_meta-edf-app-sdk/sdk/sysroots/cortexa72-cortexa53-amd-linux
 
 ##############
 # Build Flow #

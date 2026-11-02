@@ -15,7 +15,7 @@
 
 # Signal Processing on AI Engine Using Vitis DSP Libraries and Vitis Model Composer
 
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
 ## Introduction
 
@@ -26,9 +26,9 @@ This tutorial guides you to design a Finite Impulse Response (FIR) filter with a
 Download and install the following tools:
 
 - **[MathWorks MATLAB® and Simulink® (R2025a or R2025b or R2026a)](https://www.mathworks.com/products/get-matlab.html?s_tid=gn_getml)**
-- **[AMD Vitis™ software platform 2026.1](https://www.xilinx.com/support/download.html)**
+- **[AMD Vitis™ software platform 2026.2](https://www.xilinx.com/support/download.html)**
 
-> IMPORTANT: Before beginning the tutorial, use the Vitis Software Platform Release Notes (v2026.1) to set up the software and install the VCK190 base platform.
+> IMPORTANT: Before beginning the tutorial, use the Vitis Software Platform Release Notes (v2026.2) to set up the software and install the VCK190 base platform.
 
 ## Overview
 
@@ -136,7 +136,7 @@ Follow these steps to change the project path:
 Enter the following command to source the Vitis tool:
 
 ```bash
-source /<TOOL_INSTALL_PATH>/Vitis/2026.1/settings.sh
+source /<TOOL_INSTALL_PATH>/Vitis/2026.2/settings.sh
 ```
 
 #### Setting the DSP Library Path
@@ -452,7 +452,7 @@ Follow these steps to add the design files:
 
 Follow these steps to select the platform:
 
-1. Select the platform as *xilinx_vck190_base_202610_1*.
+1. Select the platform as *vck190_base*.
 2. Click **Next** and review the Summary and then select **Finish**.
 
 After closing the summary, you can see the Vitis Unified IDE. Review the following:

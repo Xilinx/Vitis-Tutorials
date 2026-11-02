@@ -15,7 +15,7 @@
 
 # MUltiple SIgnal Classification (MUSIC) Algorithm on AI Engine
 
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
 ## Table of Contents
 
@@ -291,28 +291,57 @@ You can achieve timing closure of the top-level device automatically with the st
 
 ### Setup and Initialization
 
-IMPORTANT: Install Vitis™ 2026.1 software before beginning the tutorial. Download the Common Images for Embedded Vitis Platforms from [this link](https://www.xilinx.com/support/download/index.html/content/xilinx/en/downloadNav/embedded-platforms.html).
+IMPORTANT: This tutorial uses the EDF flow. Before building the tutorial, verify you have:
 
-Set the environment variable ```COMMON_IMAGE_VERSAL``` to the full path where you have downloaded the Common Images. Then set the environment variable ```PLATFORM_REPO_PATHS``` to the value ```$XILINX_VITIS/base_platforms```. Additional information on this process may be found [here](../../../AIE#environment-settings).
+* Installed AMD Vitis™ 2026.2 software and set `PLATFORM_REPO_PATHS` to the value `<Vitis_tools>/base_platforms`. Additional information on this process may be found [here](../../../AIE#environment-settings).
+* Created a directory `<path-to-design>/yocto_artifacts` and set the environment variable `YOCTO_ARTIFACTS` to that path:
+```
+[shell]% export YOCTO_ARTIFACTS=<path-to-design>/yocto_artifacts
+```
+* From the [AMD Embedded Development Framework Documentation downloads page](https://edf.docs.amd.com/en/latest/downloads-and-release-notes.html):
+  * Downloaded `amd-edf-glibc-x86_64-meta-edf-app-sdk-cortexa72-cortexa53-amd-cortexa72-common-toolchain`, run the script on a terminal and set the output path to `<path-to-design>/yocto_artifacts/amd-cortexa72-common_meta-edf-app-sdk/sdk`.
+
+```
+[shell]% ./amd-edf-glibc-x86_64-meta-edf-app-sdk-cortexa72-cortexa53-amd-cortexa72-common-toolchain-26.11+development-S09300005.sh
+AMD Embedded Development Framework Linux distribution SDK installer version 26.11+development-S09300005
+===================================================================================================
+Enter target directory for SDK (default: /opt/amd-edf/26.11+development-S09300005): <path-to-design>/yocto_artifacts/amd-cortexa72-common_meta-edf-app-sdk/sdk/
+```
+
+  * Downloaded the VCK190 prebuilt EDF image `edf-platform-disk-image-amd-cortexa72-common+versal-vck190-multidomain.rootfs.wic.xz` into `<path-to-design>/yocto_artifacts/versal-vck190-multidomain_edf-platform-disk-image`.
+
+### Folder Structure
+
+```
+[shell]% cd $YOCTO_ARTIFACTS
+[shell]% tree -L 3 .
+.
+├── amd-cortexa72-common_meta-edf-app-sdk
+│   └── sdk
+│       ├── environment-setup-cortexa72-cortexa53-amd-linux
+│       ├── site-config-cortexa72-cortexa53-amd-linux
+│       ├── sysroots
+│       └── version-cortexa72-cortexa53-amd-linux
+└── versal-vck190-multidomain_edf-platform-disk-image
+    └── edf-platform-disk-image-amd-cortexa72-common+versal-vck190-multidomain.rootfs.wic.xz
+```
 
 The remaining environment variables are configured in the top-level Makefile ```<path-to-design>/18-MUSIC-Algorithm/Makefile``` file.
 
 ```
-RELEASE=2026.1
+RELEASE=2026.2
 
-PLATFORM_NAME              = xilinx_vck190_base_202610_1
-PLATFORM_PATH              = ${PLATFORM_REPO_PATHS}
+VERSAL_VITIS_PLATFORM      = vck190_base
+VITIS_PLATFORM_DIR         = ${PLATFORM_REPO_PATHS}/${VERSAL_VITIS_PLATFORM}
+export VITIS_PLATFORM_XPFM = ${VITIS_PLATFORM_DIR}/${VERSAL_VITIS_PLATFORM}.xpfm
 
-export PLATFORM            = ${PLATFORM_PATH}/${PLATFORM_NAME}/${PLATFORM_NAME}.xpfm
-export SYSROOT             = ${COMMON_IMAGE_VERSAL}/sysroots/cortexa72-cortexa53-amd-linux
-export KERNEL_IMAGE        = ${COMMON_IMAGE_VERSAL}/Image
-export ROOTFS              = ${COMMON_IMAGE_VERSAL}/rootfs.ext4
-export PREBUILT_LINUX_PATH = ${COMMON_IMAGE_VERSAL}
+export PLATFORM            = ${VITIS_PLATFORM_XPFM}
+export SYSROOT             = ${YOCTO_ARTIFACTS}/amd-cortexa72-common_meta-edf-app-sdk/sdk/sysroots/cortexa72-cortexa53-amd-linux
 ```
 
 ### Hardware Emulation
 
-This tutorial is not set up to run hardware emulation as it contains a full "Hardware-in-the-Loop" demonstrator outlined as follows. It is only necessary to build the top-level design for hardware to generate an SD card to run on the VCK190 evaluation board.
+This tutorial is not set up to run hardware emulation as it contains a full "Hardware-in-the-Loop" demonstrator outlined as follows. It is only necessary to build the top-level design for hardware to generate a wic image to run on the VCK190 evaluation board.
 
 ### Hardware
 
@@ -323,7 +352,7 @@ You can build the design for the VCK190 evaluation board using the `Makefile` as
 [shell]% make all TARGET=hw
 ```
 
-The build process generates the SD card image in the `<path-to-repo>/package/sd_card` folder.
+The build process generates the wic image in the `<path-to-repo>/vitis/edf_sd_card_images` folder.
 
 ## Hardware-in-the-Loop Demo
 
@@ -480,13 +509,12 @@ This tutorial presented a high-performance AI Engine implementation of the popul
 
 ### Deploying the SD Card Image
 
-Use the following steps to deploy the SD card image to the VCK190 board:
+Use the following steps to deploy the wic image to the VCK190 board:
 
 1. Install the following tools (for Windows):
-   * SD Card formatter: (https://www.sdcard.org/downloads/formatter/sd-memory-card-formatter-for-windows-download)
-   * Win32 Disk Imager: (https://win32diskimager.org)
+   * balenaEtcher: (https://etcher.balena.io)
    * Putty serial terminal: (https://www.putty.org)
-2. Obtain the latest SD card image from the build process outlined previously.
+2. Obtain the latest wic image from the build process outlined previously (`<path-to-repo>/vitis/edf_sd_card_images`).
 
    Refer to the following figure for the following steps:
 
@@ -494,12 +522,8 @@ Use the following steps to deploy the SD card image to the VCK190 board:
 4. Power down the board (switch 30) and eject the microSD card from slot 10.
 5. Insert the micro SD card into your computer.
 6. Dismiss any Windows Explorer pop-up prompts regarding formatting the card.
-7. Run the SD card formatter tool, select the card disk letter from a drop-down list and perform a quick format (if the card shows up as several logical disks -- select the first disk letter).
-8. Run the Win32DiskImager tool and specify:
-   * Image file: path to the SD card image
-   * Device: the formatted card disk letter
-   * Click write button and wait for the process to complete
-9. Eject the card from your computer and insert it into slot 10 on the VCK190 board.
+7. Run balenaEtcher, select the wic image as the source, select the microSD card as the target, and flash the image.
+8. Eject the card from your computer and insert it into slot 10 on the VCK190 board.
 
 ![figure](images/appendix-vck190.png)
 
@@ -524,11 +548,9 @@ Connect the VCK190 board serial console to your computer (USBC port 8):
 
 7. Power up the board using switch 30 and observe the Linux boot prompt on the serial console.
 
-![figure](images/appendix-petalinux.png)
+![figure](images/appendix-edf.png)
 
-8. Log in as `petalinux`.
-
-9. If logging in for the first time, the system prompts you to set a new password. Follow the prompts.
+8. Log in with user `amd-edf` and password `amd-edf`.
 
 ### Simple Ethernet Configuration
 
@@ -576,14 +598,14 @@ For remote testing through a corporate VPN connection, configure your network to
 Use the following steps to test the Fidus MUSIC algorithm with MATLAB:
 
 * Run the host application on VCK190 board:
-  * `sudo su`
-  * `cd /run/media/mmcblk0p1/`
-  * `./host_app -c binary_container_1.xclbin -p 8888`
-   * -c specifies the platform configuration binary
-   * -p specifies the TCP port the application is going to listen to
+  * `sudo -i`
+  * `mount /dev/mmcblk0p2 /media`
+  * `cd /media`
+  * `./embedded_exec.sh 8888`
+   * 8888 is the port number on which the application will listen to
 * The application will load the platform configuration and start a TCP server on the given port:
 
-![figure](images/appendix-host-app-connecting.png)
+![figure](images/appendix-app-run.png)
 
 ### Testing with MATLAB
 

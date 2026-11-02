@@ -22,6 +22,7 @@
 #   ./embedded_exec.sh 9000      # listen on port 9000
 
 export XILINX_XRT=/usr
+export XCL_EMULATION_MODE=hw_emu
 
 PORT=${1:-8888}
 XCLBIN=binary_container_1.xclbin

@@ -3,7 +3,7 @@ category: canary
 platform: [xilinx_vck190_base]
 flow: versal
 env:
-  build: env_setup_versal.sh
+  build: env_setup_yocto_edf.sh
 targets:
   vitis_hw_build:
     timeout: 300m

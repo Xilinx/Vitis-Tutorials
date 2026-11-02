@@ -24,7 +24,7 @@ void Server::start()
     acceptor_.bind(endpoint_);
 
     // Listen for incoming connection requests
-    acceptor_.listen(boost::asio::socket_base::max_connections);
+    acceptor_.listen(boost::asio::socket_base::max_listen_connections);
 
     start_accept();
 }

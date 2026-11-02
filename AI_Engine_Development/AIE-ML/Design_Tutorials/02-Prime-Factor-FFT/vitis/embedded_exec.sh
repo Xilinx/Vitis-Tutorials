@@ -6,5 +6,6 @@
 # Author: Mark Rollins
 
 export XILINX_XRT=/usr
+export XCL_EMULATION_MODE=hw_emu
 
 ./host.exe a.xclbin
