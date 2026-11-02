@@ -64,12 +64,15 @@ try:
         for row in reader:
             output_port = row['Output']
             input_port = row['Input']
-            first_latency_ps = float(row['First Latency (ps)'])
-            last_latency_ps = float(row['Last Latency (ps)'])
-            avg_latency_ps = float(row['Average Latency (ps)'])
-            
+
             # Only keep PLIO or mat* ports (top-level ports)
             if 'PLIO' in output_port or 'mat' in output_port:
+                try:
+                    first_latency_ps = float(row['First Latency (ps)'].strip())
+                    last_latency_ps = float(row['Last Latency (ps)'].strip())
+                    avg_latency_ps = float(row['Average Latency (ps)'].strip())
+                except ValueError:
+                    continue
                 # Convert ps to microseconds
                 first_latency_us = first_latency_ps / 1e6
                 avg_latency_us = avg_latency_ps / 1e6
