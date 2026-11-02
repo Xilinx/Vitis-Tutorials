@@ -12,15 +12,13 @@ args=str(sys.argv)
 
 
 
-platform_name=sys.argv[1]
+xsa=sys.argv[1]
 design_part=sys.argv[2]
-
-platform_path=app_path+"/workspace_"+design_part+"/"+platform_name+"/export/"+platform_name+"/"+platform_name+".xpfm"
 
 client = vitis.create_client()
 client.set_workspace(path="./workspace_"+design_part)
 
-comp = client.create_aie_component(name="simple_aie_app", platform = platform_path, template = "empty_aie_component")
+comp = client.create_aie_component(name="simple_aie_app", platform = "../Vivado/build/xsa_platform/"+xsa, template = "empty_aie_component")
 
 comp = client.get_component(name="simple_aie_app")
 

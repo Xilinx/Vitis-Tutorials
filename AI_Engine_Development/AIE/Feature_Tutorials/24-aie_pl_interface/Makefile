@@ -6,7 +6,7 @@
 ################################################################################
 # Variables needed for AMD tools version checking, PLEASE DO NOT MODIFY #
 ################################################################################
-REQUIRED_VERSION                  := 2026.1
+REQUIRED_VERSION                  := 2026.2
 VIVADO_VERSION                    := $(shell vivado -version 2>/dev/null | grep "vivado ")
 VITIS_VERSION                     := $(shell vitis -version 2>/dev/null | grep "Vitis " | sed 's/\*//g')
 
@@ -15,10 +15,6 @@ help::
 	$(ECHO) "  make vivado_platform"
 	$(ECHO) "      Builds a Vivado custom base HW platform using Pre-Synth flow"
 	$(ECHO) "      To run full implementation platform, override using environment variable"
-	$(ECHO) ""
-	$(ECHO) "  make vitis_platform"
-	$(ECHO) "      Builds the Vitis platform"
-	$(ECHO) "      * Depends on vivado_platform rule to be completed"
 	$(ECHO) ""
 	$(ECHO) "  make vitis_project"
 	$(ECHO) "      Generates the full Vitis project which can be opened in Vitis IDE"
@@ -31,9 +27,6 @@ help::
 
 vivado_platform:
 	$(MAKE) platform -C Vivado
-
-vitis_platform:
-	$(MAKE) pfm -C Vitis
 
 vitis_project:
 	$(MAKE) all -C Vitis

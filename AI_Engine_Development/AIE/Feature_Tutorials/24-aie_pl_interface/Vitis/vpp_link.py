@@ -11,39 +11,30 @@ app_path= os.getcwd()
 
 client = vitis.create_client()
 
-platform_name=sys.argv[1]
+xsa=sys.argv[1]
 design_part=sys.argv[2]
 target_sys=sys.argv[3]
 
 client.set_workspace(path="./workspace_"+design_part)
 
-platform_path=app_path+"/workspace_"+design_part+"/"+platform_name+"/export/"+platform_name+"/"+platform_name+".xpfm"
 
 #
 #   Create System Project
 #
-proj = client.create_sys_project(name="system_project", platform=platform_path, template="empty_accelerated_application", packaging_mode="petalinux")
-proj = client.get_sys_project(name="system_project")
-status = proj.add_container(name="binary_container_1")
-proj = proj.add_component(name="simple_aie_app", container_name=['binary_container_1'])
+
+container_options = client.create_container_options(container_name="integration_platform",hw_design=app_path+"/../Vivado/build/xsa_platform/"+xsa,aie_component=["simple_aie_app"])
+proj = client.create_integration_project(name="integration_project" , build_output_type="xsa" , container_options=container_options)
 
 #
 #   Edit linker configuration
 #
-cfg = client.get_config_file(proj.project_location+'/hw_link/binary_container_1-link.cfg')
+cfg = client.get_config_file(proj.project_location+'/hw_link/integration_platform-link.cfg')
 cfg.add_values(section='connectivity', key='sc', values=['master_axi_1:ai_engine_0.PLIO_i_0'])
 cfg.add_values(section='connectivity', key='sc', values=['ai_engine_0.PLIO_o_0:slave_axi_1'])
 
 if (design_part=="4"):
     cfg.add_values(section='debug', key='aie.chipscope', values=['PLIO_i_0'])
     cfg.add_values(section='debug', key='aie.chipscope', values=['PLIO_o_0'])
-#
-#   Edit Packager configuration
-#
-cfg = client.get_config_file(proj.project_location+'/package/package.cfg')
-
-#if (target_sys=="hw"):
-#    cfg.set_value(section='package', key='enable_aie_debug', value='false')
 
 proj.build(target = target_sys)
 

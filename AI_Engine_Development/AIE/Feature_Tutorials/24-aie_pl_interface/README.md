@@ -15,7 +15,7 @@
 
 # RTL / AI Engine interfacing Examples 
 
-***Version: Vivado / Vitis 2026.1***
+**Version: Vivado / Vitis 2026.2**
 
 ## Introduction
 
@@ -86,44 +86,11 @@ The Vitis project can be generated using the following make command:
 make vitis_project
 ```
 
-If you open the generated Vivado project, which is located under Vitis/workspace_1/system_project/build/hw_emu/hw_link/binary_container_1/binary_container_1/vivado/vpl/prj/, you can see that the RTL AXI4-Stream interfaces have been connected to the AI Engine.
+If you open the generated Vivado project, which is located under Vitis/workspace_1/integration_project/build/hw_emu/hw_link/integration_platform/integration_platform/vivado/vpl/prj/, you can see that the RTL AXI4-Stream interfaces have been connected to the AI Engine.
 
 ![VPP Link Result](./images/261_vpp_link_phase_1.jpg)
 
 While you can run this application on Hardware, there is no way to verify the good behaviour of the design. In the following part 3, the platform is modified to add ILAs to the custom RTL AXI4-Stream interfaces so you are able to monitor the activity on the streams in Hardware.
-
-### Hardware Emulation
-
-Another way to verify the good behaviour of the design is to run through Hardware emulation and looking at the waveforms.
-To run the Hardware Emulation and visualize the waveforms of the AXI4-Stream interfaces, go through the following steps:
-1. Open the workspace_1 in Vitis IDE.
-```
-vitis -w Vitis/workspace_1/
-```
-
-2. In the flow navigator, make sure the component system project is selected and click on *Start Emulator* under *Harware Emulation*.
-
-![Start Emulator](./images/start_emu.jpg)
-
-3. In the pop-up window, enable *Show Waveform* and click *Start*. This starts the emulator and launch the Vivado tool to visualize the simulation waveforms.
-
-![Enable waveforms](./images/start_emu_2.jpg)
-
-4. In the Vivado window, add the M00_AXIS interface from the AXI4S_Counter_0 IP and the S00_AXIS from the dummy_sink_0 IP to the waveform window
-
-![Waveforms](./images/26.1_hw_emu.jpg)
-
-5. Run the simulation for at least 30us.
-
-![Waveforms](./images/26.1_hw_emu_2.jpg)
-
-6. In the Vitis IDE, click Run in the flow navigator to start the AI Engine
-
-![Waveforms](./images/26.1_hw_emu_3.jpg)
-
-5. After ~15us of simulation time, you see transactions on the AXI4-Stream interfaces from and to the AI Engine demonstrating the good behaviour of the design.
-
-![Waveforms](./images/26.1_hw_emu_4.jpg)
 
 ---
 ## Part 2 - Connecting RTL AXI4-Stream interfaces (NOT included in Block Design) to the AI Engine
@@ -158,32 +125,6 @@ make vitis_project RTL_OUT_BD=1
 If you open the generated Vivado project, which is located under `Vitis/workspace_2/system_project/build/hw_emu/hw_link/binary_container_1/binary_container_1/vivado/vpl/prj/`,  you can see that the RTL AXI4-Stream interfaces have been connected to the AI Engine.
 
 ![VPP Link Result](./images/261_BD_linked_design_RTL_out.jpg)
-
-### Hardware Emulation
-
-You can verify the good behaviour of the design running through Hardware emulation and looking at the waveforms, using the same steps as in **Part 1**.
-To run the Hardware Emulation and visualize the waveforms of the AXI4-Stream interfaces, go through the following steps:
-
-1. Open the workspace_2 in Vitis IDE.
-```
-vitis -w Vitis/workspace_2/
-```
-
-2. In the flow navigator, make sure the component system project is selected and click on **Start Emulator** under **Harware Emulation**.
-
-![Start Emulator](./images/start_emu.jpg)
-
-3. In the pop-up window, enable **Show Waveform** and click **Start**. This starts the emulator and launch the Vivado tool to visualize the simulation waveforms.
-
-![Enable waveforms](./images/start_emu_2.jpg)
-
-4. Add the AXIS interface signals (tready, tvalid, tdata) from the AXI4S_Counter_0 IP and the S00_AXIS from the dummy_sink_0 IP to the waveform window and run the simulation for 30us.
-
-5. In the Vitis IDE, click Run in the flow navigator to start the AI Engine
-
-![Waveforms](./images/26.1_hw_emu_3.jpg)
-
-6. After ~10us of simulation time, you see transactions on the AXI4-Stream interfaces from and to the AI Engine demonstrating the good behaviour of the design.
 
 ---
 ## Part 3 - Connecting Monitored RTL Interfaces to AI Engine
@@ -282,28 +223,6 @@ To build the full project including the Vivado HW design and the Vitis project, 
 ```
 make all AXI4S_BROADCAST=1
 ```
-
-### Hardware Emulation
-
-You can verify the good behaviour of the design running through Hardware emulation and looking at the waveforms, using the same steps as in **Part 1**.
-To run the Hardware Emulation and visualize the waveforms of the AXI4-Stream interfaces, go through the following steps:
-
-1. Open the workspace_5 in Vitis IDE.
-```
-vitis -w Vitis/workspace_5/
-```
-
-2. In the flow navigator, make sure the component system project is selected and click on **Start Emulator** under **Hardware Emulation**.
-
-3. In the pop-up window, enable **Show Waveform** and click **Start**. This starts the emulator and launches the Vivado tool to visualize the simulation waveforms.
-
-4. Add the AXIS interface signals (tready, tvalid, tdata) from the AXI4S_Counter_0 IP and the S00_AXIS from the dummy_sink_0 IP to the waveform window and run the simulation for 30us.
-
-5. In the Vitis IDE, click Run in the flow navigator to start the AI Engine
-
-6. You see transactions on the AXI4-Stream interfaces from the AXI4-Stream broadcaster to the AI Engine, the AXI4-Stream broadcaster to the PL and from the AI Engine to the PL demonstrating the good behaviour of the design.
-
-![HW emulation waveforms](./images/261_hw_emu_AXIS_broadcast.jpg)
 
 <hr class="sphinxhide"></hr>
 
