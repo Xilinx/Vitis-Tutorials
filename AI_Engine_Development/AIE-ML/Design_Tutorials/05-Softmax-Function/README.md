@@ -338,6 +338,31 @@ $ make aiesim
 $ make check_aiesim
 ```
 
+```
+MATCH: Test vector 1
+MATCH: Test vector 2
+MATCH: Test vector 3
+MATCH: Test vector 4
+MATCH: Test vector 5
+MATCH: Test vector 6
+MATCH: Test vector 7
+MATCH: Test vector 8
+MATCH: Test vector 9
+MATCH: Test vector 10
+
+Comparing to gold reference (double precision)
+Vec 1: softmax sum = 9.989670651e-01, max_diff = 9.253464525e-03, smax(bfloat16) = 7.617187500e-02, smax(gold) = 6.691841048e-02
+Vec 2: softmax sum = 1.000000087e+00, max_diff = 4.496100941e-03, smax(bfloat16) = 2.734375000e-01, smax(gold) = 2.689413991e-01
+Vec 3: softmax sum = 1.000000001e+00, max_diff = 1.335354716e-09, smax(bfloat16) = 1.000000000e+00, smax(gold) = 9.999999987e-01
+Vec 4: softmax sum = 9.997559181e-01, max_diff = 6.566207979e-04, smax(bfloat16) = 9.843750000e-01, smax(gold) = 9.850316208e-01
+Vec 5: softmax sum = 9.939002995e-01, max_diff = 3.069959249e-03, smax(bfloat16) = 9.453125000e-01, smax(gold) = 9.483824592e-01
+Vec 6: softmax sum = 1.000034516e+00, max_diff = 4.505297978e-03, smax(bfloat16) = 2.734375000e-01, smax(gold) = 2.689322020e-01
+Vec 7: softmax sum = 9.998947978e-01, max_diff = 2.602796354e-03, smax(bfloat16) = 1.538085938e-02, smax(gold) = 1.798365573e-02
+Vec 8: softmax sum = 1.007169341e+00, max_diff = 1.872856319e-02, smax(bfloat16) = 8.046875000e-01, smax(gold) = 7.859589368e-01
+Vec 9: softmax sum = 1.000151417e+00, max_diff = 4.900744470e-04, smax(bfloat16) = 9.921875000e-01, smax(gold) = 9.916974256e-01
+Vec 10: softmax sum = 1.002062693e+00, max_diff = 9.924298335e-03, smax(bfloat16) = 8.906250000e-01, smax(gold) = 8.807007017e-01
+```
+
 The first command compiles graph code for the SystemC simulator. The second command runs the simulation. The final command invokes MATLAB to compare simulation output with test vectors. To generate trace and profile data during simulation, use the sequence:
 
 ```bash
@@ -374,7 +399,7 @@ The following figure contains information from the Profile view. The highlighted
 
 *Figure 8 - Vitis Analyzer Profile View*
 
-The following figure shows part of the Vitis Analyzer trace view. The cursors show that the time between the end of one kernel invocation to the end of the next is 10.164 $\mu s$. The additional overhead causes softmax computation rate to decrease to ~98,386 computations per second in higher speed grade devices. To improve processing rate, investigate using buffer kernel inputs instead of streams. This loads kernel data from the wider memory interfaces. You can also analyze the generated microcode to determine how to further optimize computation.
+The following figure shows part of the Vitis Analyzer trace view. The cursors show that the time between the end of one kernel invocation to the end of the next is 9.973 $\mu s$. The additional overhead causes softmax computation rate to decrease to ~98,386 computations per second in higher speed grade devices. To improve processing rate, investigate using buffer kernel inputs instead of streams. This loads kernel data from the wider memory interfaces. You can also analyze the generated microcode to determine how to further optimize computation.
 
 ![figure9](images/va_sm_trace_aieml.png)
 
