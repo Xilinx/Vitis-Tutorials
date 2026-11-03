@@ -5,18 +5,12 @@
 #SPDX-License-Identifier:MIT
 #*/
 
-# The Linux DT loaded by the PLM during boot does not contain a
-# `xlnx,zocl-versal` compatible node (only the PL/AIE-ML region nodes).
-# Without zocl registering a device, XRT's xrt::device(0) throws
-# "No such device". We apply the auto-generated zocl overlay at runtime via
-# fpgautil so zocl can bind and create the device node before the host
-# application runs.
-if [ -f vek280.dtbo ]; then
-    echo "INFO: Applying zocl device-tree overlay via fpgautil..."
-    fpgautil -o vek280.dtbo || echo "WARNING: fpgautil overlay apply failed (rc=$?)"
-else
-    echo "WARNING: vek280.dtbo not present; XRT may fail to find device."
-fi
+# if [ -f vek280.dtbo ]; then
+#     echo "INFO: Applying zocl device-tree overlay via fpgautil..."
+#     fpgautil -o vek280.dtbo || echo "WARNING: fpgautil overlay apply failed (rc=$?)"
+# else
+#     echo "WARNING: vek280.dtbo not present; XRT may fail to find device."
+# fi
 
 export XCL_EMULATION_MODE=hw_emu
 
