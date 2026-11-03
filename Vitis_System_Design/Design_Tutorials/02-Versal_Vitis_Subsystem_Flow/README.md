@@ -14,9 +14,11 @@
 
 # Versal Custom Platform Integration using Vitis Subsystem
 
-***Version: Vivado and Vitis 2026.1***
+***Version: Vivado and Vitis 2026.2***
 
-This tutorial demonstrates key features in AMD® 2026.1 tools for designing and verifying AI Engine and HLS based DSP subsystem and deploy it on a custom platform.
+This tutorial demonstrates key features in AMD® 2026.2 tools for designing and verifying AI Engine and HLS based signal processing subsystem. To put the design in a system context and test it on hardware, the tutorial shows how to integrate a custom hardware platform, add an embedded software system, and exercise the design with a simple host application.
+By using the Vivado and Vitis platform strategy, the tutorial also demonstrate share and reuse across multiple AMD development boards like VCK190, VEK280, VEK385, and VRK160.
+The strategy is applicable to other boards or custom designs. For devices without AI Engine support, the tutorial can be trimmed to omit AI Engine related blocks and provide a reusable system build template.
 
 To show the design, verification and integration activities, the tutorial use simple building blocks to make it easy to track the design results and processing data with visual inspection.
 The example blocks are verified with basic test benches to demonstrate using the verification features, and it's advised that user complement with more advanced tests to reach acceptable coverage.
@@ -40,7 +42,7 @@ The tutorial follow the Vitis subsystem flow to completely build to hardware. Th
 | AIE Development   | AIE Kernel programming using AIE API        | [Datamover examples and 16 tap FIR filter with sliding mul ops](./vss/ip/aie/README.md)     | [AI Engine Kernel and Graph Programming Guide (UG1079)](https://docs.amd.com/r/en-US/ug1079-ai-engine-kernel-coding/Multiple-Lanes-Multiplication-sliding_mul)
 | AIE Development   | Optimizing loops for AIE Kernel             | [AIE Optimizations](./vss/ip/aie/README_AIE_OPTIMIZATIONS.md)     | [AI Engine Kernel and Graph Programming Guide (UG1079)](https://docs.amd.com/r/en-US/ug1079-ai-engine-kernel-coding/Multiple-Lanes-Multiplication-sliding_mul)
 | AIE Development   | AIE Graph programming with subgraphs        | [Graph with subgraphs](./vss/ip/aie/src/graphs/mygraph2.h)        | [AI Engine Kernel and Graph Programming Guide (UG1079)](https://docs.amd.com/r/en-US/ug1079-ai-engine-kernel-coding/Introduction-to-Graph-Programming)
-| Vitis Application | Vitis Functional Simulation in Matlab       | [Simulate AIE graph in Matlab](./vss/matlab/README.md)     | [Vitis Functional Simulation User Guide (UG1684)](https://docs.amd.com/r/en-US/ug1864-vitis-functional-simulation)
+| Vitis Application | Vitis Functional Simulation in MATLAB       | [Simulate AIE graph in MATLAB](./vss/matlab/README.md)     | [Vitis Functional Simulation User Guide (UG1684)](https://docs.amd.com/r/en-US/ug1864-vitis-functional-simulation)
 | Vitis Application | Vitis Functional Simulation in Python       | [Simulate HLS kernel in Python](./vss/python/README.md)     | [Vitis Functional Simulation User Guide (UG1684)](https://docs.amd.com/r/en-US/ug1864-vitis-functional-simulation)
 | Vitis Application | AIE Kernel performance with Vitis Analyzer  | [Checking datamovers with AIE simulation](./vss/ip/aie/README_AIESIM.md)     |  [Vitis Reference Guide (UG1702)](https://docs.amd.com/r/en-US/ug1702-vitis-accelerated-reference/Working-with-the-Analysis-View-Vitis-Analyzer)
 | VSS Linking       | Creating a Vitis Subsystem                  | [Design and compile a VSS component](./vss/README.md)     | [Linking a VSS component with Vitis (UG1701)](https://docs.amd.com/r/en-US/ug1701-vitis-accelerated-embedded/Linking-a-VSS-Component)
@@ -57,17 +59,19 @@ The tutorial follow the Vitis subsystem flow to completely build to hardware. Th
 
 #### Embedded development - Adding custom Linux, devicetree overlays, and cross-compile host application
 
-***Important! This tutorial use Yocto/EDF by default. Petalinux option has not yet been aligned to the changes to accommodate the EDF!***
+***Important! This tutorial use Yocto/EDF by default. PetaLinux option has not yet been aligned to the changes to accommodate the EDF!***
+
+***Update!*** Bare-metal design is now available in this tutorial. It shares the same hardware design from steps above, but use a separate host application supported by Vitis SW platform component for BSP and driver header descriptions.
 
 | Category | Feature    | Example in this tutorial                      | User guide reference
 | -------- | -----------|-----------------------------------------------|-------------------------------------------------
-| HW/SW Handoff         | Create System Device Tree handoffs with SDTGen/Lopper | [Generating device tree from implemented hardware design](./linux/sdtgen/README.md)     |  [SDTGen README](https://github.com/Xilinx/system-device-tree-xlnx/blob/xlnx_rel_v2026.1/README.md)
+| HW/SW Handoff         | Create System Device Tree handoffs with SDTGen/Lopper | [Generating device tree from implemented hardware design](./linux/sdtgen/README.md)     |  [SDTGen README](https://github.com/Xilinx/system-device-tree-xlnx/blob/xlnx_rel_v2026.2/README.md)
 | Generate Machine Config | Prepare custom machine for Yocto/EDF                | [EDF Development Flows](./linux/yocto/README.md)     |  [EDF Running gen-machine-conf](https://edf.docs.amd.com/en/latest/shel/running-gen-machine-conf.html#running-gen-machine-conf)
 | Prepare OS            | Add custom layers for EDF                             | [Introduction to development flows with EDF](./linux/yocto/README.md)     |  [Building Components From Source](https://edf.docs.amd.com/en/latest/yocto/building-components-from-source.html)
 | Prepare OS            | Prepare and build custom Linux with Yocto/EDF         | [Introduction to development flows with EDF](./linux/yocto/README.md)     |  [](https://edf.docs.amd.com/en/latest/development-flows-how-it-all-works.html#custom-hardware-development)
-| Prepare OS            | Prepare and build custom Linux with Petalinux         | [Preparing a custom Linux environment](./linux/README.md)     |  [PetaLinux reference guide (UG1144)](https://docs.amd.com/r/en-US/ug1144-petalinux-tools-reference-guide)
-| Vitis SW Platform     | Create Vitis platform component including devicetree overlay **(ONLY for Petalinux or Baremetal!)** | [Vitis platform component](./vitis/README.md)     |  [Create a platform component from XSA](https://docs.amd.com/r/en-US/ug1400-vitis-embedded/Creating-a-Platform-Component-from-XSA)
-| Vitis SW Application  | Create host application                       | [Create and crosscompile host applications](./ps_apps/README.md)     |  [Host application development overview (UG1701)](https://docs.amd.com/r/en-US/ug1701-vitis-accelerated-embedded/Host-Application-Development)
+| Prepare OS            | Prepare and build custom Linux with PetaLinux         | [Preparing a custom Linux environment](./linux/README.md)     |  [PetaLinux reference guide (UG1144)](https://docs.amd.com/r/en-US/ug1144-petalinux-tools-reference-guide)
+| Vitis SW Platform     | Create Vitis platform component including devicetree overlay **(ONLY for PetaLinux or Bare-metal!)** | [Vitis platform component](./vitis/README.md)     |  [Create a platform component from XSA](https://docs.amd.com/r/en-US/ug1400-vitis-embedded/Creating-a-Platform-Component-from-XSA)
+| Vitis SW Application  | Create host application for Linux or Bare-metal        | [Create and cross-compile host applications](./ps_apps/README.md)     |  [Host application development overview (UG1701)](https://docs.amd.com/r/en-US/ug1701-vitis-accelerated-embedded/Host-Application-Development)
 | Vitis Package         | Integrate the system and package to SD cards  | [Package the design with Vitis](./vitis/Package.md)     |  [Integrating the System (UG1701)](https://docs.amd.com/r/en-US/ug1701-vitis-accelerated-embedded/Integrating-the-System)
 | Prepare SD card       | Copy files to SD card image                   | [Update the SD card files with wic](./linux/yocto/README.md#Update-SD-card)     |  [Inspecting and modifying the wic image](https://edf.docs.amd.com/en/latest/ref/disk-image-layout.html#inspecting-and-modifying-the-wic-image)
 
@@ -82,26 +86,26 @@ To complete the design, we follow the Vitis Export to Vivado Flow, which enables
 The example design will go through the steps of creating a small AMD® Versal™ System Example Design consisting of:
  - Preparing a VSS Component
    - Adding AIE, HLS and RTL components
-     - Showcase AIE+HLS functional verification with Matlab VFS.
-     - Showcase HLS kernel functional verification with Python VFS.
+     - Showcase AIE+HLS functional verification with MATLAB VFS
+     - Showcase HLS kernel functional verification with Python VFS
  - Preparing a Custom Vivado Platform and export an extensible XSA demonstrated as build alternatives
-    - Flat (non-BDC) examples targeting VCK190 and VEK280.
-    - Segmented configuration examples targeting VCK190 (vck190seg) and VEK385. ***Note:*** VRK160 is early access, contact FAE for details.
+    - Flat (non-BDC) examples targeting VCK190 and VEK280
+    - Segmented configuration examples targeting VCK190 (vck190seg) and VEK385. ***Note:*** VRK160 is early access, contact FAE for details
  - Integrate the VSS Component and additional HLS Kernels using Vitis Linker
  - Exporting an AIE/PL VMA Subsystem
  - Import AIE/PL VMA Subsystem to Vivado
-   - Run synthesis and implementation.
-   - Generate a fixed XSA.
+   - Run synthesis and implementation
+   - Generate a fixed XSA
  - Configure and build embedded Linux sysroot, image and boot artifacts
-   - Use Yocto to generate Linux. (Optional: Use Petalinux to generate custom Linux.)
+   - Use Yocto to generate Linux (Optional: Use PetaLinux to generate custom Linux)
  - Prepare Vitis Software platform
-   - Use Vitis Python CLI for automation.
-   - Apply devicetree overlays.
-   - Configure Baremetal BSP and low level driver. (Preparation for future updates).
+   - Use Vitis Python CLI for automation
+   - Apply devicetree overlays
+   - Configure Bare-metal BSP and low level driver. (Preparation for future updates)
  - Create host applications
-   - Crosscompile and link Linux userspace application executable.
+   - Crosscompile and link Linux userspace application executable
  - Package to a SD Card
-   - Adds boot files, image, root filesystem, and user apps to a bootable SD card.
+   - Adds boot files, image, root filesystem, and user apps to a bootable SD card
 
 ## Conceptual description of the design and workflow arrangement used in the tutorial
 To demonstrate how a system of RTL, HLS and AIE kernels can be arranged and integrated using Vitis, the tutorial use a few easy to understand building blocks. To highlight the differences between Vitis Subsystem component and Vitis kernels, the system have intentionally been decomposed for this.
@@ -151,6 +155,11 @@ If BOARD_NAME is omitted, the build default to vck190.
 If VITIS_FLOW is omitted, the build use vma = Vitis Export to Vivado.
 All other values to `VITIS_FLOW` will pick Vitis Integrated flow which use v++ link to implement the fixed XSA.
 
+For bare-metal use the `all_bare` rule:
+```
+make all_bare XILINX_VITIS=<Vitis_Install_Path> BOARD_NAME=<vck190 | vek280 | vck190seg | vek385 > VITIS_FLOW=<vma | vitis>
+```
+***Note:*** If the hardware design is already completed, the rule will reuse the previous run and just build the bare-metal related rules.
 
 Alternatively run step by step, by choosing from the following:
 ```
@@ -189,14 +198,14 @@ The user is encouraged to modify/change/replace parts after first running throug
 ## Testing the design on a board
 
 ### Run on hardware
-***Note:*** This example assumes vck190 board was used
+***Note:*** This example assumes vck190 board and EDF was used
 
   1. Write the image from `[project-root]/linux/my-vck190-versal/images/linux/my-vck190-versal/edf-linux-disk-image-my-vck190-versal.rootfs.wic.xz` to an SD-card
-  2. Put the SD-card in the board's Versal SD-card slot (board's top SD-card slot closest to the bracket).
+  2. Put the SD-card in the board's Versal SD-card slot (board's top SD-card slot closest to the bracket)
   3. Connect the included USB-cable between the board (Middle bottom of the bracket) and a computer:
      - Usually you will see 3 serial ports in your device manager:
-       - One for the system controller device.
-       - Two for Versal; however only one of the Versal serial ports are in use.
+       - One for the system controller device
+       - Two for Versal; however only one of the Versal serial ports are in use
        - To see the serial ports, the board does not need to be powered-ON, the physical USB connection should be enough!
      - Connect to the serial port(s) by using a terminal emulator like Putty (Windows) with the following settings:
        - 115200 baud
@@ -204,11 +213,11 @@ The user is encouraged to modify/change/replace parts after first running throug
        - 1 stop bit
        - Parity none
        - Flow control XON/XOFF
-     - If unsure which port to use, open all 3 serial ports to see which one is the correct Versal serial port where you can follow the Versal-boot and interact later on.
+     - If unsure which port to use, open all 3 serial ports to see which one is the correct Versal serial port where you can follow the Versal-boot and interact later on
   4. Power-UP:
      - It will first boot-up up the system controller, next it will start the Versal boot. 
-     - Only one of the Versal serial ports will give you the Linux login prompt after booting.
-  5. Continue to "Execution & Results".
+     - Only one of the Versal serial ports will give you the Linux login prompt after booting
+  5. Continue to "Execution & Results"
 
 ### Execution & Results
 The boot process first launch U-Boot to scan for storage devices and brings up a U-Boot menu. It default to mmc 0, which refers to the Versal SD Card, with 5 second timeout.
@@ -413,25 +422,25 @@ When buffer API is used, the buffer size affects the delay. In the tutorial the 
 
 ## Troubleshooting and common issues
 This tutorial will stress test that the design environment is correctly setup. To enable both Vivado/Vitis and Yocto/EDF shell environment, the `Makefile` automatically manages which environment is to be loaded. For this to work, the shell calling the `Makefile` need have as clean setup as possible.
-Performing a clean build from fresh clone is most likely to succeed. When iterating builds, there are several ways to speed up the build process, however not all these shortcuts have been fully tested, so there are few situations where old artifacts interfer with the makefile build recipies and require manual tweaks.
+Performing a clean build from fresh clone is most likely to succeed. When iterating builds, there are several ways to speed up the build process, however not all these shortcuts have been fully tested, so there are few situations where old artifacts interfere with the makefile build recipies and require manual tweaks.
 The intent with the tutorial is to serve as a learning platform and act as inspiration. Improvement suggestions are welcome and will be used if it does not divert the design from the intent and workflow robustness.
 
 Typical root causes to failed builds are:
  - Missing Vitis/Vivado installation components
-    - Device definitons missing (caused by selective install or attempting to run EA devices). Check the install and ensure beta devices are enabled.
+    - Device definitions missing (caused by selective install or attempting to run EA devices). Check the install and ensure beta devices are enabled
     - Library dependencies missing. Check [Installing the Vitis Software Platform (UG1742)](https://docs.amd.com/r/en-US/ug1742-vitis-release-notes/Installing-the-Vitis-Software-Platform)
     - License missing. Check [Licensing (UG1742)](https://docs.amd.com/r/en-US/ug1742-vitis-release-notes/Licensing)
  - Issues caused by insufficient temporary storage space
     - Wrong place for temporary Yocto build artifacts
-      - Attempting to use a NFS mounted drive for Yocto will cause issues. Use local mounts like `/tmp` or `/scratch` instead, preferrably using fast drives like SSD. Refer to the `TMP_DIR` variable to control the location.
+      - Attempting to use a NFS mounted drive for Yocto will cause issues. Use local mounts like `/tmp` or `/scratch` instead, preferably using fast drives like SSD. Refer to the `TMP_DIR` variable to control the location.
     - Yocto reports `OSError: [Errno 9] Bad file descriptor`:
-      - Check if `/var` is full. Though not used directly, temporary logs are stored in `/var` and when full it cause hard to root cause issues.
+      - Check if `/var` is full. Though not used directly, temporary logs are stored in `/var` and when full it cause hard to root cause issues
  - Other environment setup and tools
     - Several steps involve specific Python versions and Python packages being installed. Using Python virtual environment provide a neat method to try out packages without involving admin privileges to install. See [Creation of virtual environments](https://docs.python.org/3/library/venv.html) for ideas.
-    - The `wic` tool require mtools package to manipulate fat32 partitions, if missing this error is produced: `ERROR: Can't find executable 'mcopy'`. Install or load the mtools to the environment prior to building the tutorial.
+    - The `wic` tool require mtools package to manipulate fat32 partitions, if missing this error is produced: `ERROR: Can't find executable 'mcopy'`. Install or load the mtools to the environment prior to building the tutorial
  - Analyzing the logs
-    - Due to the setup of the `Makefile` recipes and temporary folders created by the various tools, the log files are sometimes buried in directory structure. Pay attention to the error messages and logs to find the location of important outputs.
-    - If `make all` option is used, check which steps completes ok and when rebuilding, use the rules one by one up to the failing step. It's possible to do a new clone and add the last known good outputs and inject to the cloned design to do deeper analysis and focus on the logs for the failing step.
+    - Due to the setup of the `Makefile` recipes and temporary folders created by the various tools, the log files are sometimes buried in directory structure. Pay attention to the error messages and logs to find the location of important outputs
+    - If `make all` option is used, check which steps completes ok and when rebuilding, use the rules one by one up to the failing step. It's possible to do a new clone and add the last known good outputs and inject to the cloned design to do deeper analysis and focus on the logs for the failing step
 
 
 ## References

@@ -27,21 +27,27 @@ SEG_CONF                  ?= false
 ifeq (${BOARD_NAME}, vck190)
   SOC_FAMILY                         := versal
   GEN_MACHINE_OPT                    :=
+  LINUX_COMMON_MACHINE               := amd-cortexa72-common
 else ifeq (${BOARD_NAME}, vek280)
   SOC_FAMILY                         := versal
   GEN_MACHINE_OPT                    :=
+  LINUX_COMMON_MACHINE               := amd-cortexa72-common
 else ifeq (${BOARD_NAME}, vck190seg)
   SOC_FAMILY                         := versal
   GEN_MACHINE_OPT                    := -g full
+  LINUX_COMMON_MACHINE               := amd-cortexa72-common
 else ifeq (${BOARD_NAME}, vek280)
   SOC_FAMILY                         := versal
   GEN_MACHINE_OPT                    :=
+  LINUX_COMMON_MACHINE               := amd-cortexa72-common
 else ifeq (${BOARD_NAME}, vek385)
   SOC_FAMILY                         := versal-2ve-2vm
   GEN_MACHINE_OPT                    := -g full
+  LINUX_COMMON_MACHINE               := amd-cortexa78-mali-common
 else ifeq (${BOARD_NAME}, vrk160)
   SOC_FAMILY                         := versal
   GEN_MACHINE_OPT                    := -g full
+  LINUX_COMMON_MACHINE               := amd-cortexa72-common
 endif
 
 ifeq (${YOCTO_FLOW}, edf)
@@ -50,11 +56,11 @@ ifeq (${YOCTO_FLOW}, edf)
   RECIPE_SYSROOT          := meta-edf-app-sdk
   IMAGE                   := edf-linux-disk-image
   BOOTBIN                 := xilinx-bootbin
-else ifeq (${YOCTO_FLOW}, edf_core)
+else ifeq (${YOCTO_FLOW}, edf_cmdline)
   YOCTO_MANIFEST          := default-edf.xml
   YOCTO_ENV_SETUP         := edf-init-build-env
   RECIPE_SYSROOT          := meta-edf-app-sdk
-  IMAGE                   := core-image-minimal
+  IMAGE                   := edf-linux-full-cmdline
   BOOTBIN                 := xilinx-bootbin
 else
   YOCTO_MANIFEST          := default.xml
@@ -67,13 +73,13 @@ endif
 
 #LINUX_YOCTO_ROOT          ?= ${CURR_DIR}/${YOCTO_FLOW}
 LINUX_YOCTO_ROOT          ?= $(abspath ${LINUX_TMP_DIR}/../${YOCTO_FLOW})
-POKY_ENV_SETUP            := ${LINUX_YOCTO_ROOT}/sources/poky/buildtools/environment-setup-x86_64-pokysdk-linux
-WIC_CMD                   := ${LINUX_YOCTO_ROOT}/sources/poky/scripts/wic
+POKY_ENV_SETUP            := ${LINUX_YOCTO_ROOT}/sources/openembedded-core/buildtools/environment-setup-x86_64-pokysdk-linux
+WIC_CMD                   := ${LINUX_YOCTO_ROOT}/sources/openembedded-core/scripts/wic
 
 META_DIR                  := ${CURR_DIR}/../${LINUX_MACHINE}-meta
 SYSROOT_DIR               := ${CURR_DIR}/../sysroot
 SYSROOT_ENV               := ${SYSROOT_DIR}/environment-setup-cortexa72-cortexa53-amd-linux
-NATIVE_SYSROOT            :=  ${LINUX_YOCTO_ROOT}/sources/poky/buildtools/sysroots/x86_64-pokysdk-linux/
+NATIVE_SYSROOT            :=  ${LINUX_YOCTO_ROOT}/sources/openembedded-core/buildtools/sysroots/x86_64-pokysdk-linux/
 
 AUTO_CONF_SRC             := ./src/conf/auto.conf
 LOCAL_CONF                := ${LINUX_YOCTO_ROOT}/build/conf/local.conf
@@ -94,7 +100,7 @@ SRC_DIR_AUTOMOUNT_MMC     := ../src/${BOARD_NAME}/recipes-core/base-files
 
 #BUILD_BOOTBINS_DIR        := ${PROJ_DIR}/images/linux
 BOOTBIN_EXT               := boot.bin-extracted
-ZOCL                      := zocl.dtsi
+ZOCL                      := zocl.bma
 ZOCL_ABS                  := $(abspath ${XSA_DIR}/${ZOCL})
 ZOCL_SRC                  := $(abspath ../src/${BOARD_NAME}/package_zocl)
 DOMAIN_YAML               := $(abspath ../src/${BOARD_NAME}/package_zocl/domain.yaml)
@@ -110,10 +116,12 @@ ifeq (${SEG_CONF}, true)
 endif
 USER_FILES_GUARD          := $(addsuffix .guard, $(USER_FILES))
 
-.PHONY: add_layers machineconf poky_env yocto_env
 
 .PHONY: all
 all: add_layers machineconf update_build update_sysroot update_zocl
+
+.PHONY: all_common
+all_common: add_layers machineconf update_bootbin update_build update_sysroot update_zocl
 
 
 .PHONY: help
@@ -132,7 +140,8 @@ ${LINUX_YOCTO_ROOT}/${YOCTO_ENV_SETUP}: ${REPO}
 	cd ${LINUX_YOCTO_ROOT} && ${REPO} sync
 
 ${POKY_ENV_SETUP}: ${LINUX_YOCTO_ROOT}/${YOCTO_ENV_SETUP}
-	cd ${LINUX_YOCTO_ROOT} && ./sources/poky/scripts/install-buildtools
+	cd ${LINUX_YOCTO_ROOT} && ./sources/openembedded-core/scripts/install-buildtools
+
 
 ${LOCAL_CONF}: ${LINUX_YOCTO_ROOT}/${YOCTO_ENV_SETUP}
 	cd ${LINUX_YOCTO_ROOT} && . ${LINUX_YOCTO_ROOT}/${YOCTO_ENV_SETUP}
@@ -140,22 +149,24 @@ ${LOCAL_CONF}: ${LINUX_YOCTO_ROOT}/${YOCTO_ENV_SETUP}
 	echo -e "CONFIG_YOCTO_MACHINE_NAME = \"${LINUX_MACHINE}\""            >> ${LOCAL_CONF}
 	echo -e "TMPDIR                    = \"${LINUX_TMP_DIR}\""            >> ${LOCAL_CONF}
 	echo -e "DEPLOY_DIR_BOOTBIN        = \"${DEPLOY_DIR}\""               >> ${LOCAL_CONF}
+	echo -e "INHERIT                   += \"rm_work\""                    >> ${LOCAL_CONF}
 
 ${META_DIR}: ${LOCAL_CONF}
 	cd ${LINUX_YOCTO_ROOT} && . ${LINUX_YOCTO_ROOT}/${YOCTO_ENV_SETUP} && bitbake-layers create-layer ${META_DIR}
 	cd ${LINUX_YOCTO_ROOT} && . ${LINUX_YOCTO_ROOT}/${YOCTO_ENV_SETUP} && bitbake-layers add-layer ${META_DIR}
 
+.PHONY: yocto_env
 yocto_env: ${LINUX_YOCTO_ROOT}/${YOCTO_ENV_SETUP}
 
+.PHONY: poky_env
 poky_env: ${POKY_ENV_SETUP}
 
+.PHONY: add_layers
 add_layers: ${META_DIR}
 
+.PHONY: machineconf
 machineconf: ${POKY_ENV_SETUP}
 	cd ${LINUX_YOCTO_ROOT} && . ${LINUX_YOCTO_ROOT}/${YOCTO_ENV_SETUP} && . ${POKY_ENV_SETUP} && gen-machine-conf parse-sdt --domain-file ${DOMAIN_YAML} --soc-family ${SOC_FAMILY} --hw-description ${CURR_DIR}/../sdtgen/build/ ${GEN_MACHINE_OPT} -c conf --machine-name ${LINUX_MACHINE} -O ${LINUX_MACHINE} --native-sysroot ${NATIVE_SYSROOT}
-
-# Replace if needed with custom layer or machine yaml include	@echo "Temporary fix, adding aie and efi to MACHINE_FEATURES in ${LINUX_MACHINE}.conf"
-# Replace if needed with custom layer or machine yaml include	sed -i 's/MACHINE_FEATURES += "vdu"/MACHINE_FEATURES += "vdu fpga-overlay aie efi"/g' ${LINUX_YOCTO_ROOT}/build/conf/machine/${LINUX_MACHINE}.conf
 
 .PHONY: update_eth
 update_eth:
@@ -246,7 +257,6 @@ else
 	. ${SYSROOT_ENV} && \
     wic cp ${PACKAGE_OUTPUT_DIR}/BOOT.bin `readlink -f ${LINUX_TMP_DIR}/deploy/images/${LINUX_MACHINE}/${IMAGE}-${LINUX_MACHINE}.rootfs.wic`:1/BOOT.bin
 endif
-
 
 .PHONY: update_wic_apps
 update_wic_apps: $(USER_FILES_GUARD)

@@ -49,10 +49,14 @@ LIBADF                := $(wildcard ../vss/${IP_DIR}/aie/*_libadf.a)
 
 PS_APPS_LINUX_DIR     := ../ps_apps/linux
 PS_LINUX_EXE          := $(wildcard ${PS_APPS_LINUX_DIR}/exe/*.exe)
+PS_APPS_BARE_DIR      := ../ps_apps/bare
+PS_BARE_ELF           := $(wildcard ${PS_APPS_BARE_DIR}/elf/*.elf)
 
 SD_CARD_LINUX         := ../package_linux_${TARGET}
+SD_CARD_BARE          := ../package_baremetal_${TARGET}
+BARE_CPU_CORE         ?= a72-0
 BUILD_DIR             := build_${TARGET}
-ZOCL                  := zocl.dtsi
+ZOCL                  := zocl.bma
 ZOCL_ABS              := $(abspath ${BUILD_DIR}/${ZOCL})
 ZOCL_SRC              := ../linux/src/${BOARD_NAME}/package_zocl
 USER_DTS              := $(abspath ../linux/src/${BOARD_NAME}/recipes-bsp/device-tree/files/system-user.dtsi)
@@ -72,7 +76,7 @@ else
     SYSTEM_CFG := ./src/system.cfg
 endif
 
-.PHONY: clean all vitis_ip platform
+.PHONY: clean all
 
 .PHONY: help
 help::
@@ -101,11 +105,17 @@ help::
 ${BUILD_DIR}:
 	mkdir ${BUILD_DIR}
 
+.PHONY: vitis_ip
 vitis_ip:
 	$(MAKE) all -C ${IP_DIR}
 
+.PHONY: platform
 platform:
 	vitis -s vitis_platform.py 2>&1 | tee vitis_pfm.log
+
+.PHONY: platform_bare
+platform_bare:
+	vitis -s bare_platform.py 2>&1 | tee vitis_pfm_bare.log
 
 .PHONY: link
 link: ${BUILD_DIR} ${XSA_FIXED}
@@ -139,6 +149,18 @@ ${XSA_FIXED}: ${XO} ${VSSFILE} ${SYSTEM_CFG}
 .PHONY: package_linux
 package_linux: ${SD_CARD_LINUX}
 
+.PHONY: package_bare
+package_bare: ${BUILD_DIR}
+	cd ${BUILD_DIR} && \
+		v++ --package --debug --save-temps \
+			--target ${TARGET} \
+			--platform ../${XSA_FIXED} \
+			--package.os baremetal \
+			$(addprefix --package.ps_elf=../, ${PS_BARE_ELF}),${BARE_CPU_CORE} \
+			--package.out_dir $(addprefix ../,${SD_CARD_BARE}) \
+			$(addprefix ../, ${LIBADF}) \
+			2>&1 | tee vpp_pack_bare.log
+
 ${BUILD_DIR}/${ZOCL}: ${BUILD_DIR} ${LINUX_DEPLOY}/${BOOTBIN_EXT}
 	cd ${BUILD_DIR} && \
 	(cd ${LINUX_DEPLOY} && zip -r ${ZOCL_ABS} ${BOOTBIN_EXT}) && \
@@ -152,8 +174,8 @@ package_zocl: ${BUILD_DIR} ${BUILD_DIR}/${ZOCL}
 			--platform ../${XSA_FIXED} \
 			--package.defer_aie_run \
 			--package.out_dir $(addprefix ../,${SD_CARD_LINUX}) \
-			--advanced.param package.apuLinuxEdfMetadata=${ZOCL} \
-			--advanced.param package.userDtsPath=${USER_DTS} \
+			--package.bma=${ZOCL} \
+			--package.user_dts=${USER_DTS} \
 			$(addprefix ../, ${LIBADF}) \
 			-o ${XCLBIN} \
 			2>&1 | tee vpp_pack_sd.log
@@ -170,14 +192,14 @@ package_edf: ${BUILD_DIR}
 			2>&1 | tee vpp_pack_sd.log
 
 .PHONY: package_seg
-package_seg: ${BUILD_DIR}
+package_seg: ${BUILD_DIR} ${BUILD_DIR}/${ZOCL}
 	cd ${BUILD_DIR} && \
 		v++ --package --debug --save-temps \
 			--target ${TARGET} \
 			--platform ../${XSA_FIXED} \
 			--package.out_dir $(addprefix ../,${SD_CARD_LINUX}) \
-			--advanced.param package.apuLinuxEdfMetadata=${ZOCL} \
-			--advanced.param package.userDtsPath=${USER_DTS} \
+			--package.bma=${ZOCL} \
+			--package.user_dts=${USER_DTS} \
 			$(addprefix ../, ${LIBADF}) \
 			-o ${XCLBIN} \
 			2>&1 | tee vpp_pack_sd.log

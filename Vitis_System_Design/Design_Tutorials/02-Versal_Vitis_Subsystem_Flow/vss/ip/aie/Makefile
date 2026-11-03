@@ -28,8 +28,6 @@ SIM_OUTPUT        = ${AIE_WS}/aiesimulator_output
 WORK_DIR          = ${AIE_WS}/Work
 LOG_FILE          = ${AIE_WS}/aiecompiler.log
 SIM_LOG_FILE      = ${AIE_WS}/aiesimulator.log
-#AIE_OPTS          += --use-phy-shim=true
-#AIE_OPTS          += --platform=${XPFM}
 AIE_OPTS          :=  --part=${PART}
 AIE_OPTS          +=  --target=${TARGET}
 AIE_OPTS          +=  --aie.workdir=${WORK_DIR}
@@ -37,29 +35,17 @@ AIE_OPTS          +=  --aie.output-archive ${AIE_OUTPUT}
 AIE_OPTS          +=  --aie.constraints=${CONSTRAINT_FILE}
 #AIE_OPTS          +=  --aie.event-trace=runtime
 #AIE_OPTS          +=  --freqhz=${FREQHZ}
-#AIE_DSPLIB        := -include=$(DSPLIB_ROOT)/L1/include/aie
-#AIE_DSPLIB        += -include=$(DSPLIB_ROOT)/L1/src/aie
-#AIE_DSPLIB        += -include=$(DSPLIB_ROOT)/L2/include/aie
-AIE_INCLUDE       := -include=${AIE_SRC}
-AIE_INCLUDE       += -include=${AIE_GRAPHS}
-AIE_INCLUDE       += -include=${AIE_KERNELS}
+#AIE_DSPLIB        := --include=$(DSPLIB_ROOT)/L1/include/aie
+#AIE_DSPLIB        += --include=$(DSPLIB_ROOT)/L1/src/aie
+#AIE_DSPLIB        += --include=$(DSPLIB_ROOT)/L2/include/aie
+AIE_INCLUDE       := --include=${AIE_SRC}
+AIE_INCLUDE       += --include=${AIE_GRAPHS}
+AIE_INCLUDE       += --include=${AIE_KERNELS}
 
-# Use to pass arguments to preprocessing # AIE_XFLAGS        := --Xpreproc="-DNB_FFT=${NB_FFT}"
-
-# added to aie_common.cfg # OTHER_OPTS        := verbose=true
-# added to aie_common.cfg # OTHER_OPTS        += kernel-linting=true
-# added to aie_common.cfg # #OTHER_OPTS        += -Xchess="-std=c++17"
-# added to aie_common.cfg # OTHER_OPTS        += xlopt=1
-# added to aie_common.cfg # OTHER_OPTS        += Xmapper=BufferOptLevel7
-# added to aie_common.cfg # OTHER_OPTS        += pl-register-threshold=125
-# added to aie_common.cfg # OTHER_OPTS        += log-level=5
-# added to aie_common.cfg # OTHER_OPTS        += test-iterations=-1
-# added to aie_common.cfg # OTHER_OPTS        += pl-axi-lite=false
+# Use to pass arguments to preprocessing # AIE_XFLAGS        := --aie.Xpreproc="-DNB_FFT=${NB_FFT}"
 
 
 TIME_LOG          = ${AIE_WS}/timelog
-
-#AIE_OUTPUT        := libadf.a
 
 .PHONY: help clean all
 
@@ -81,34 +67,9 @@ all          : ${AIE_OUTPUT}
 .PHONY: allx86
 allx86       : clean x86compile x86sim
 
-#${AIE_OUTPUT}: ${AIE_SRC}/* ${AIE_GRAPHS}/* ${AIE_KERNELS}/*
-#	$(MAKE) clean
-#	aiecompiler -target=hw -v --use-phy-shim=${FLAG} --constraints=${CONSTRAINT_FILE} -include=${AIE_SRC} -include=${AIE_GRAPHS} -include=${AIE_KERNELS}  ${TEST_BENCH} ${OTHER_OPTS} -Xmapper=${MAP_OPT} --platform=${XPFM} -workdir=${WORK_DIR} ${PL_FREQ} 2>&1 | tee ${LOG_FILE}
-
 ${AIE_WS}:
 	mkdir ${AIE_WS}
 
-#${AIE_CFG}: ${AIE_SRC}/* ${AIE_GRAPHS}/* ${AIE_WS}
-#	$(ECHO) "# Auto generated from Makefile" > $@
-#	$(ECHO) "# Override settings from command line with <PARAM>=<value>" >> $@
-#	$(ECHO) $(addprefix include=, ${AIE_SRC}) >> $@
-#	$(ECHO) $(addprefix include=, ${AIE_GRAPHS}) >> $@
-#	$(ECHO) $(addprefix include=, ${AIE_KERNELS}) >> $@
-#	$(ECHO) "target=${TARGET}" >> $@
-#	$(ECHO) "part=${PART}" >> $@
-#	$(ECHO) "freqhz=${FREQHZ}" >> $@
-#	$(ECHO) "" >> $@
-#	$(ECHO) "[aie]" >> $@
-#	$(ECHO) "verbose=true" >> $@
-#	$(ECHO) "workdir=${WORK_DIR}" >> $@
-#	$(ECHO) "constraints=${CONSTRAINT_FILE}" >> $@
-#	$(ECHO) "kernel-linting=true" >> $@
-#	$(ECHO) "xlopt=1" >> $@
-#	$(ECHO) "Xmapper=BufferOptLevel7" >> $@
-#	$(ECHO) "pl-register-threshold=125" >> $@
-#	$(ECHO) "log-level=5" >> $@
-#	$(ECHO) "test-iterations=-1" >> $@
-#	$(ECHO) "pl-axi-lite=false" >> $@
 
 
 ${AIE_OUTPUT}: ${AIE_WS} ${AIE_SRC}/* ${AIE_GRAPHS}/* ${AIE_KERNELS}/*

@@ -15,7 +15,7 @@
 # Develop Custom Vivado Extensible Platform
 
 This section focus on the creation process of a Vivado Extensible Platform.
-The target is a AMD Versal™ VCK190 board, but the principles can be applied to any Versal AI Edge or Core board.
+The target demonstrate a AMD Versal™ VCK190 board, but the principles can be applied to any Versal AI Edge or Core board.
 Focus areas for this part of the example is to
 - Use a custom Block Design (Flat) based platform
 - Add RTL Modules to BD
@@ -38,8 +38,9 @@ The common features they have to make them Extensible by Vitis is the Block Desi
   ![](../documentation/readme_files/base_platform_bd.png)
 
 ### Refining the example Extensible Platform and adding RTL modules
-Observing the example platform, the associated resets for each clock was only partially added. Vitis is capable of inferring missing clocks and resets, but in this case we ensure clocks and reset are properly setup before exporting the platform to Vitis. After this, two RTL modules are imported and the platform properties setup.
-When Vitis extends a design, it will require access to AIE, NoC, Clock/Resets and AXI SmartConnect/Interrupt Controller.
+Observing the example platform, the associated resets for each clock was only partially added. Vitis is capable of inferring missing clocks and resets if needed by the kernels. In this tutorial the prepared clocks and reset already match the required kernel clocks.
+Additional RTL modules can be imported and added to the platform, but these will not be covered by XRT managed driver API.
+When Vitis extend a design, it require access to AIE, NoC, Clock/Resets and AXI SmartConnect/Interrupt Controller. IPs and blocks added through Vitis can benefit from XRT driver API.
 
 ## Instructions
 To give more time to interact with analyzing the Vivado Platform, the provided scripts will generate the Vivado, add RTL Modules, and setup the platform properties.
@@ -49,7 +50,7 @@ If this was done with the prebuild instruction, skip to Inspecting the Vivado Pl
 The user is encouraged to modify/change/replace parts after first running through these steps once.
 
 ```
-make vivado_platform
+make vivado_platform XILINX_VITIS=<path_to_vitis> BOARD_NAME=<vck190|vck190seg|vek280|vek385|vrk160>
 ```
 #### File structure related to the Vivado project
 
@@ -95,7 +96,7 @@ This figure show how the platform ports are listed in Vivado IPI blockdesign.
 
   
 ##### Setup of AXI Stream Ports
-  ***This tutorial currently does not use any RTL in the extensible platform.***<br>
+  ***This tutorial currently does not use any RTL modules in the extensible platform.***<br>
   ***The figure below show how it would be setup if the RTL counter and subtractor is put in the extensible BD.***<br>
   **Important** Note the Corresponding names for **SPTAG. These will be used when connecting the RTL with Vitis Subsystem!**
   ![](./doc_files/pfm_axis.png)

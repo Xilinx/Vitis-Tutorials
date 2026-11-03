@@ -17,8 +17,9 @@ endif
 
 ################################################################################
 # Variables needed for AMD tools version checking, PLEASE DO NOT MODIFY #
+# Intentionally fixed to a version
 ################################################################################
-REQUIRED_VERSION                   := $(shell basename $(dir $(XILINX_VITIS)))
+REQUIRED_VERSION                   := 2026.2
 
 ###############################################
 # Variables that may be changed to your needs #
@@ -29,14 +30,9 @@ export TARGET                     := hw
 # Vitis Flow
 export VITIS_FLOW                 := vma
 
-# SW_BUILD_TOOL = petalinux or yocto (auto-detect from platform)
-ifneq (,$(findstring _edf,$(DEVICE)))
-  export SW_BUILD_TOOL            := yocto
-  export YOCTO_FLOW               := edf
-else
-  export SW_BUILD_TOOL            := petalinux
-  export YOCTO_FLOW               :=
-endif
+# SW_BUILD_TOOL = petalinux or yocto
+export SW_BUILD_TOOL              := yocto
+export YOCTO_FLOW                 := edf
 
 # PREBUILD_EMBEDDED = true or false
 # Prebuild embedded to reduce Yocto iterations by preparing a custom base platform
@@ -80,24 +76,36 @@ ifeq (${BOARD_NAME}, vck190)
   export DEVICE_NAME                := xcvc1902-vsva2197-2MP-e-S
   export PLATFORM_PRE_BUILD         := xilinx_vck190_base_202410_1
   export SEG_CONF                   := false
+  export PS_DOMAIN                  := psv_cortexa72_0
+  export BARE_CPU_CORE              := a72-0
 else ifeq (${BOARD_NAME}, vck190seg)
   export DEVICE_NAME                := xcvc1902-vsva2197-2MP-e-S
   export PLATFORM_PRE_BUILD         := xilinx_vck190_base_202410_1
   export SEG_CONF                   := true
+  export PS_DOMAIN                  := psv_cortexa72_0
+  export BARE_CPU_CORE              := a72-0
 else ifeq (${BOARD_NAME}, vek280)
   export DEVICE_NAME                := xcve2802-vsvh1760-2MP-e-S
   export PLATFORM_PRE_BUILD         := xilinx_vek280_base_202410_1
   export SEG_CONF                   := false
+  export PS_DOMAIN                  := psv_cortexa72_0
+  export BARE_CPU_CORE              := a72-0
 else ifeq (${BOARD_NAME}, vek385)
   export DEVICE_NAME                := xc2ve3858-ssva2112-2MP-e-S
   export SEG_CONF                   := true
+  export PS_DOMAIN                  := cortexa78_0
+  export BARE_CPU_CORE              := a78-0
 else ifeq (${BOARD_NAME}, vrk160)
   export DEVICE_NAME                := xcvr1602-vsva2488-2MP-e-S-es1
   export SEG_CONF                   := true
+  export PS_DOMAIN                  := psv_cortexa72_0
+  export BARE_CPU_CORE              := a72-0
 else
   export DEVICE_NAME                := xcvc1902-vsva2197-2MP-e-S
   export PLATFORM_PRE_BUILD         := xilinx_vck190_base_202410_1
   export SEG_CONF                   := false
+  export PS_DOMAIN                  := psv_cortexa72_0
+  export BARE_CPU_CORE              := a72-0
 endif
 export PART                       := $(DEVICE_NAME)
 
@@ -108,8 +116,8 @@ XSA_FILE                          := ${XSA_DIR}/${PLATFORM_CUSTOM}.xsa
 ##############
 # Build Flow #
 ##############
-.PHONY: clean help all vss vivado_platform vitis_ip vma_export vivado_fixed sdtgen linux ps_apps package sdcard_image
 
+.PHONY: help
 help::
 	$(ECHO) "Makefile Usage:"
 	$(ECHO) "  make all"
@@ -179,6 +187,7 @@ help::
 	$(ECHO) "      Command to remove all the generated files."
 
 
+.PHONY: all
 all:
 	$(MAKE) vss
 ifeq (${PREBUILD_EMBEDDED}, true)
@@ -203,6 +212,22 @@ endif
 	$(MAKE) sdcard_image
 
 
+.PHONY: all_bare
+all_bare:
+	$(MAKE) vss
+	$(MAKE) vivado_platform
+ifeq (${VITIS_FLOW}, vma)
+	$(MAKE) vma_export
+	$(MAKE) vivado_fixed
+else
+	$(MAKE) vitis_flow_impl
+endif
+	$(MAKE) sdtgen
+	$(MAKE) platform_bare
+	$(MAKE) ps_bare
+	$(MAKE) package_bare
+
+
 .PHONY: all_targets
 all_targets:
 	$(MAKE) all TARGET=hw
@@ -214,15 +239,15 @@ ifndef XILINX_VITIS
 	$(error Environment variable XILINX_VITIS not declared, please set to Vitis install directory)
 else
 ifeq (,$(findstring $(REQUIRED_VERSION), $(shell . ${VITIS_SETUP}; vivado -version 2>/dev/null | grep "vivado ")))
-	$(ECHO) "[ERROR] Vivado $(REQUIRED_VERSION) NOT found, please setup Vivado correctly!"; exit 1
+	$(ECHO) "[ERROR] Vivado $(REQUIRED_VERSION) NOT found, please check that XILINX_VITIS is set to Vitis install directory!"; exit 1
 endif
 ifeq (,$(findstring $(REQUIRED_VERSION), $(shell . ${VITIS_SETUP}; vitis -version 2>/dev/null | grep "Vitis " | sed 's/\*//g')))
-	$(ECHO) "[ERROR] Vitis $(REQUIRED_VERSION) NOT found, please setup Vitis correctly!"; exit 1
+	$(ECHO) "[ERROR] Vitis $(REQUIRED_VERSION) NOT found, please check that XILINX_VITIS is set to Vitis install directory!"; exit 1
 endif
 endif
 ifeq (${SW_BUILD_TOOL}, petalinux)
 ifndef PETALINUX
-	$(error Environment variable PETALINUX not declared, please set to Petalinux install directory)
+	$(error Environment variable PETALINUX not declared, please set to PetaLinux install directory)
 endif
 endif
 	$(ECHO) "AMD TOOLS & VERSION CHECK SUCCESSFUL"
@@ -231,9 +256,11 @@ endif
 vivado_base:
 	. $(VITIS_SETUP) && $(MAKE) platform_base -C vivado
 
+.PHONY: vivado_platform
 vivado_platform:
 	. $(VITIS_SETUP) && $(MAKE) platform_classic -C vivado
 
+.PHONY: linux
 linux:
 ifeq (${SW_BUILD_TOOL}, petalinux)
 	. $(PETALINUX_SETUP) && \
@@ -242,19 +269,17 @@ else
 	$(MAKE) all -C linux/${SW_BUILD_TOOL}
 endif
 
-.PHONY: update_zocl
-update_zocl:
-	$(MAKE) update_zocl -C linux/${SW_BUILD_TOOL}
-
+.PHONY: sdtgen
 sdtgen:
 	. $(VITIS_SETUP) && \
   $(MAKE) all -C linux/sdtgen
 
-.PHONY: vitis_platform
-vitis_platform:
+.PHONY: platform_bare
+platform_bare:
 	. $(VITIS_SETUP) && \
-  $(MAKE) platform -C vitis
+  $(MAKE) platform_bare -C vitis
 
+.PHONY: vss
 vss:
 	. $(VITIS_SETUP) && \
   $(MAKE) vss_ip -C vss && \
@@ -265,13 +290,20 @@ vss_cosim:
 	. $(VITIS_SETUP) && \
   $(MAKE) vss_cosim -C vss
 
+.PHONY: vitis_ip
 vitis_ip:
 	. $(VITIS_SETUP) && \
   $(MAKE) vitis_ip -C vitis
 
+.PHONY: ps_apps
 ps_apps:
 	$(MAKE) all -C ps_apps/linux
 
+.PHONY: ps_bare
+ps_bare:
+	$(MAKE) all -C ps_apps/bare
+
+.PHONY: vma_export
 vma_export:
 	. $(VITIS_SETUP) && \
   $(MAKE) vitis_ip -C vitis && \
@@ -283,9 +315,11 @@ vitis_flow_impl:
   $(MAKE) vitis_ip -C vitis && \
   $(MAKE) link -C vitis
 
+.PHONY: vivado_fixed
 vivado_fixed:
 	. $(VITIS_SETUP) && $(MAKE) vivado_fixed -C vivado
 
+.PHONY: package
 package:
 ifeq (${SW_BUILD_TOOL}, petalinux)
 	. $(VITIS_SETUP) && \
@@ -301,9 +335,38 @@ else
   endif
 endif
 
+.PHONY: package_bare
+package_bare:
+	. $(VITIS_SETUP) && $(MAKE) package_bare -C vitis
+
+.PHONY: sdcard_image
+sdcard_image:
+ifeq (${SW_BUILD_TOOL}, petalinux)
+	$(ECHO) "Skipping, already completed by v++ package."
+else
+	$(MAKE) sdcard_image -C linux/yocto
+endif
+
+################################################################
+## Individual rules for testing or debugging individual steps
+################################################################
+# vitis_platform rule is unused, kept as reference to compare with old petalinux flow
+.PHONY: vitis_platform
+vitis_platform:
+	. $(VITIS_SETUP) && \
+  $(MAKE) platform -C vitis
+
 .PHONY: package_edf
 package_edf:
 	. $(VITIS_SETUP) && $(MAKE) package_edf -C vitis
+
+.PHONY: update_zocl
+update_zocl:
+	$(MAKE) update_zocl -C linux/${SW_BUILD_TOOL}
+
+.PHONY: launch_vitis
+launch_vitis:
+	. $(VITIS_SETUP) && vitis -w dummy_ws
 
 .PHONY: edf_sysroot
 edf_sysroot:
@@ -313,12 +376,13 @@ edf_sysroot:
 edf_bootbin:
 	$(MAKE) update_bootbin -C linux/yocto
 
-sdcard_image:
-ifeq (${SW_BUILD_TOOL}, petalinux)
-	$(ECHO) "Skipping, already completed by v++ package."
-else
-	$(MAKE) sdcard_image -C linux/yocto
-endif
+.PHONY: edf_build
+edf_build:
+	$(MAKE) update_build -C linux/yocto
+
+.PHONY: machineconf
+machineconf:
+	$(MAKE) machineconf -C linux/yocto
 
 .PHONY: sdcard_app
 sdcard_app:
@@ -328,6 +392,9 @@ sdcard_app:
 update_bmap:
 	$(MAKE) update_bmap -C linux/yocto
 
+################################################################
+## Cleanup rules
+################################################################
 .PHONY: clean_vitis
 clean_vitis:
 	$(MAKE) clean -C ps_apps/linux
@@ -338,6 +405,7 @@ ultraclean_vitis:
 	$(MAKE) clean_vitis TARGET=hw
 	$(MAKE) clean_vitis TARGET=hw_emu
 
+.PHONY: clean
 clean:
 	$(MAKE) clean -C vss
 	$(MAKE) clean -C vitis

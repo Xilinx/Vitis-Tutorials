@@ -14,18 +14,15 @@
 
 # Verifying the VSS using simulation in Xsim
 
-***Attention!*** This feature is Early Access and may be subject to change. It is provided as is with the purpose of collecting user feedback.
-Please report feedback or issues using the GitHub Issue reporting tool.<br>
+This part shows how to cosimulate AI Engine and PL components integrated as a Vitis Subsystem.
 
-This part demonstrate how to cosimulate AI Engine and PL components integrated as a Vitis Subsystem.
-
-The simulation is enabled by first preparing the AI Engine simulator to load the AIE Graph and activate simulation to a given RTL simulator.
-Currently only Xsim is supported.
+The simulation is enabled by first preparing the AI Engine simulator to load the AIE Graph and then activate simulation to a given RTL simulator.
+This tutorial demonstrate how to cosimulate with Xsim.
 
 The second step is to create a RTL simulation environment by using a Vivado simulation project where we can import the VSS.
-This action create a dummy BD that is used to generate a RTL wrapper that in turn can be instantiated in the RTL simulation testbench.
+A dummy BD is used to generate a RTL wrapper that in turn is instantiated in the RTL simulation testbench.
 
-With the simulation project, we can control and run the design under test and use waveforms to inspect and check the results.
+With the simulation project, we can control and run the design under test and use waveforms to inspect and check the result.
 
 
 In addition to the simulation testbench, this example adds basic AXI Stream driver and monitor to exercise data through the design under test.
@@ -70,12 +67,12 @@ cd <AIE_WORK_DIR>/ps/c_rts/systemC
 make -f Makefile.xsim
 ```
 
-The makefile used in this lab will automatically take care of locating and compiling this as a prerequisite.
+The makefile used in this lab will automatically take care of locating and compiling the C_RTS.
 
 
 ## VSS testbench description
-The testbench and the supportive driver and monitor modules does not provide a full testing coverage, but showcase typical verification components to inspire setting up a proper verification environment.
-For now, we only cover using Xsim.
+The testbench and the supportive driver and monitor modules do not provide a full test coverage. It's the responsibility of the user to create typical verification components to inspire setting up a proper verification environment.
+For now, the tutorial only cover using Xsim as simulator.
 
 Makefiles are provided to build everything from the lab top folder. It will automatically compile all required RTL, AIE and HLS components as required.
 
@@ -91,7 +88,7 @@ Revisiting the lab figure, the testbench instantiate the VSS as Design Under Tes
 
 
 The Vivado simulation project script then configure the simulation, opens a waveform window example and launch the simulation.
-As the AIE datamover graphs get AXI Stream data from the counter, you can follow the data propagating through the design by inspecting the waveform at various locations.
+As the AIE datamover graphs get AXI Stream data from the counter, you can follow the data through the design by inspecting the waveform at various locations.
 
 For the AIE FIR filters, an impulse response is injected, allowing for identifying the filter coefficients used by the filter.
 
@@ -159,7 +156,7 @@ The response of the two FIR filters:
 
 ![](./doc_files/vitis_analyzer_fir_output.png)
 
-**Note:** The stream datamover timeline for `my_stream_dm` show the steady state with 4 AI Engine clock cycles processing data and 1 stall clock cycle.
+**Note:** The stream datamover timeline for `my_stream_dm` shows the steady state with 4 AI Engine clock cycles processing data and 1 stall clock cycle.
 This match the expected PLIO throughput of 1000 Msps.
 
 ### Modifying the FIR filter coefficients

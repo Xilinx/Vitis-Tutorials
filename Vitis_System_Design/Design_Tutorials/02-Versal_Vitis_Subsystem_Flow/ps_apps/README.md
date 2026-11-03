@@ -14,15 +14,24 @@
 
 # Compile and build host applications executables
 
-The host applications are organized per domain. Currently only Linux user space host application is available.
-A similar structure can be setup for bare metal applications, with the `exe` folder being replaced by an `elf` folder.
+The host applications are organized per domain. Examples of Linux user space host applications are available in the [linux](./linux) folder and a bare-metal application is available in the [bare](./bare) folder.
+The examples share similar structure except for the outputs, where Linux applications are created in an `exe` folder and bare-metal application in an `elf` folder.
+
+***Note:*** Currently the tutorial only uses a single bare-metal application on apu core 0. To use multiple cores, modify the package_bare recipe in [../vitis/Makefile](../vitis/Makefile) or run the package command manually.
+
+
+## Linux host applications
 
 To compile and build linux executables, call Makefile from top folder:
 ```
-make ps_apps
+make ps_apps XILINX_VITIS=<path to Vitis install>
 ```
 
-## Description of generated Vitis platform component folders
+The command assumes the host application SDK (sysroot) has been built and installed to `../linux/sysroot`. See [Setup SDK](../linux/yocto/README.md#Install-host-application-SDK) how to build and install sysroot.
+To use a prebuilt sysroot locate and override the SYSROOT and SYSROOT_SETUP variables in [linux/aie_dly_test/Makefile](./linux/aie_dly_test/Makefile).
+
+
+### Description of files and folders for Linux host application
 Each application is self-contained per folder to make it easy to transfer and reused in other designs.
 
 
@@ -32,12 +41,43 @@ Each application is self-contained per folder to make it easy to transfer and re
 | linux/exe                                                     | Generated | Destination of all application executables. This folder is searched by packager to automatically add them to the sd card.
 | [linux/aie_dly_test/](./linux/aie_dly_test/)                  | Workspace | Test application for a small AI Engine + PL system.
 | [linux/aie_dly_test/src](./linux/aie_dly_test/src)            | Source | Application source code folder.
-| [linux/aie_dly_test/Makefile](./linux/aie_dly_test/Makefile)  | Source | Application source code.
+| [linux/aie_dly_test/Makefile](./linux/aie_dly_test/Makefile)  | Source | Application cross compile recipe using sysroot compiler.
 
+
+## Bare-metal host application
+
+To compile and build bare-metal elf, call Makefile from top folder:
+```
+make ps_bare XILINX_VITIS=<path to Vitis install>
+```
+
+### Prerequisites
+The bare-metal host application require a BSP configured and built using [Vitis platform component](../vitis/Platform.md) for details.
+
+
+## Description of files and folders for Linux host application
+Following the same philosophy as the linux application, each application is self-contained per folder to make it easy to transfer and reused in other designs.
+A bare-metal application require a linker script to set stack and heap sizes, plus declaring memory tables.
+Basic example is provided per board. To regenerate new examples, it is recommended to use the Vitis IDE Host application which automatically extracts the memory table from the custom platform (fixed XSA).
+
+***Note:*** Stack and heap size depend on the application and may require modifying per use case.
+
+
+| Folder                           | Type   | Description
+| ---------------------------------|--------|-------------------------------------------------
+| [bare/Makefile](./bare/Makefile)            | Source | Generalized recipe to find and compile all application folders.
+| [bare/src](./bare/src)                      | Source | Linker scripts to set stack, heap and memory tables.
+| bare/elf                                    | Generated | Destination of all application executables. This folder is searched by packager to automatically add them to the sd card.
+| [bare/main/](./bare/main/)                  | Workspace | Test application for a small AI Engine + PL system.
+| [bare/main/src](./bare/main/src)            | Source | Application source code folder.
+| [bare/main/Makefile](./bare/main/Makefile)  | Source | Cross compile recipe using compiler from Vitis install.
+
+***Note:*** This tutorial only supports one bare-metal application per core. If multiple elf files are built, tune the `v++ package` recipe to select only one elf.
 
 ## Navigation helper
  - [Next step - Package the design](../vitis/Package.md)
  - [Previous step - Setup SDK](../linux/yocto/README.md#Install-host-application-SDK)
+ - [Previous step - Bare-metal BSP](../vitis/Platform.md)
  - [Return to top](../README.md)
 
 

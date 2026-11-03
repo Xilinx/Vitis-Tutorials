@@ -29,9 +29,9 @@ To add a new component, it's easiest to copy one of the below examples and add t
 Components used for the Vitis region:
 | Component                        | Type   | Description
 | ---------------------------------|--------|-------------------------------------------------
-| [subtractor](./subtractor/README.md)| RTL    | A subtractor acting as endpoint of the counter values passed through AIE datamover kernels. Only two channels are uses via AIE, the others are connected directly to the counter.
-| mm2s                                | HLS    | Converts data from DDR memory buffer to the FIR DSP via the AXI Stream data duplicator. The PS application can be used to create the stimuli buffer.
-| s2mm                                | HLS    | Converts the AXI Stream output from the vadd_s to DDR memory. Allows the PS application to analyze the output.
+| [subtractor](./subtractor/README.md)| RTL    | A subtractor acting as endpoint of the counter values passed through AIE datamover kernels
+| mm2s                                | HLS    | Converts data from DDR memory buffer to the FIR DSP via the AXI Stream data duplicator. The PS application can be used to create the stimuli buffer
+| s2mm                                | HLS    | Converts the AXI Stream output from the vadd_s to DDR memory. Allows the PS application to analyze the output
 
 
 [Continue with Vitis integration](../README.md)

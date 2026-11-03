@@ -15,15 +15,13 @@
 # Board specific settings and device tree overrides
 
 This folder contains board related settings and device tree overrides. They are collected from 
-[System Device Tree - Board DTSI](https://github.com/Xilinx/system-device-tree-xlnx/tree/xlnx_rel_v2026.1/device_tree/data/kernel_dtsi/2026.1)
+[System Device Tree - Board DTSI](https://github.com/Xilinx/system-device-tree-xlnx/tree/xlnx_rel_v2026.2/device_tree/data/kernel_dtsi/BOARD/linux)
  and placed here to allow user modifications and custom adaptions for demonstration purpose.
 
 
+Each supported board have a package_zocl folder which is arranged with files needed to create the `zocl.bma` zip file used either for creating prebuilt EDF artifacts or used with `v++ package` to setup correct BOOT.bin and devicetree overlays.
 
-
-Each supported board have a package_zocl folder which is arranged with files needed to create the `zocl.dtsi` zip file used either for creating prebuilt EDF artifacts or used with `v++ package` to setup correct BOOT.bin and devicetree overlays.
-
-
+For info on the BMA, see [UG1701, chapter Packaging with Vitis and EDF](https://docs.amd.com/r/en-US/ug1701-vitis-accelerated-embedded/Extensible-XSA).
 
 
 ### Description of files in package_zocl folder
@@ -31,11 +29,11 @@ The files listed represents the vck190 board example. See [./vck190/package_zocl
 
 | Folder                           | Type   | Description
 | ---------------------------------|--------|-------------------------------------------------
-| domain.yaml                      | Source | Description of processor domains and memory reservations.
-| zocl-template.dtsi               | Source | Template for zyxclmm_drm node declarations.
-| versal-vck190-reva.dtsi          | Source | Board DTSI. Only one DTSI file may exist here, any extra dtsi needs to be in the include folder.
+| bma.json                         | Source | Declare paths to DTSI, APU linux and domain yaml files, and select Vitis region hierarchical name
+| domain.yaml                      | Source | Description of processor domains and memory reservations
+| versal-vck190-reva.dtsi          | Source | Board DTSI. Only one DTSI file may exist here, any extra dtsi needs to be in the include folder
 | include/versal-vmk180-reva.dtsi  | Source | Common DTSI settings included by `versal-vck190-reva.dtsi`
-| include/gpio/gpio.h              | Source | Include for GPIO masks.
+| include/gpio/gpio.h              | Source | Include for GPIO masks
 
 ## Navigation helper
  - [Return to Creating a Linux image with custom machine](../README.md)

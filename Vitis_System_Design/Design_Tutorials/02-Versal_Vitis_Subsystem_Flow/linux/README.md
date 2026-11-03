@@ -14,28 +14,27 @@
 
 # Creating a Linux image with custom machine
 
-This section setup and builds a Linux environment using the fixed XSA from:
+This section setups and builds a Linux environment using the fixed XSA from:
 [4. Import VMA and finalize the design in Vivado](../vivado/Finalize_Vivado.md)
 
 ## Principles for building Linux
 The makefile is prepared to step by step download and configure the linux environment.
 
  - Generate devicetree overlays with SDTGen and extract a processor domain with Lopper using the fixed XSA.
- - Create a Linux project for Versal using either Yocto/EDF or Petalinux, downloading the tools to temporary drive.
+ - Create a Linux project for Versal using either Yocto/EDF or PetaLinux, downloading the tools to temporary drive.
  - Create a custom machine based on the device hardware description from SDTGen/Lopper.
  - Copy custom user overlay for device tree to the project specification.
  - Enable/Disable which drivers and libraries to use.
  - If static IP address is used, copy the ethernet settings to the project specification, otherwise use DHCP assigned IP addresses.
  - Build the Linux project.
- - **Petalinux only:** Create boot artifacts using Petalinux package.
+ - **PetaLinux only:** Create boot artifacts using PetaLinux package.
  - Download and configure SDK for host applications, then install it to `sysroot` folder.
 
-***Note:*** The tutorial is currently setup to use EDF as default option.
-The legacy Petalinux build option has not yet been aligned with the SDTGen/Lopper stand alone approach.
-It uses Vitis Platform component to do that, but with EDF and custom machine it fits better to use SDTGen/Lopper from command line.
+***Note:*** The tutorial is currently use EDF as default option.
+The legacy PetaLinux build option has not yet been aligned with the command line SDTGen/Lopper approach. To get the processor domains and prepare software platform for PetaLinux flow, use the [Vitis platform component](../vitis/Platform.md).
 
 
-### Choosing optional packages for Petalinux
+### Choosing optional packages for PetaLinux
 By updating the configuration, a user can pick and choose which drivers and packages to install to the linux file system.
 See the [petalinux/Makefile](./petalinux/Makefile) rule `update_config` which ones are added.
 
@@ -46,7 +45,7 @@ See the [petalinux/Makefile](./petalinux/Makefile) rule `update_config` which on
 | Folder                           | Type   | Description
 | ---------------------------------|--------|-------------------------------------------------
 | [sdtgen](./sdtgen/)              | Source | System Devicetree and Lopper tools.
-| [petalinux](./petalinux/)        | Source | Recipe and build scripts for Petalinux flow.
+| [petalinux](./petalinux/)        | Source | Recipe and build scripts for PetaLinux flow.
 | [src](./src/)                    | Source | Custom user overlays organized per board. (bif, bsp, and core recipes)
 | [yocto](./yocto/)                | Source | Recipe and build scripts for Yocto/EDF flow.
 | my-<board_name>-versal                 | Generated | Image deploy folder containing rootfs and boot files.

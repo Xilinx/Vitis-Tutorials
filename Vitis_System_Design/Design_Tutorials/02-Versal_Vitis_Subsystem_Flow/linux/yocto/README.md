@@ -26,12 +26,12 @@ To further speed-up the compile process a local temporary drive is preferred.
 The temporary location can be redirected by setting `TMP_DIR` as environment or variable to top Makefile
 
 ## Shell environments used by Yocto
-The Yocto environment support various roles and activities, which have different demands in tool setup.
+The Yocto environment involves various roles and activities, of which each have different demands in tool setup.
 To avoid having to install these tools with root/sudo, they are downloaded and setup locally.
 
 ### Shell 1 / Yocto
-The setup for this shell enables basic activities like downloading the environment and setting up a Yocto Linux project, adding custom layers to the project and running the EDF image recipe.
-The Makefiles will configure/load `edf-init-build-env` which creates a project in missing and setup the environment for bitbake.
+The setup for this shell enables basic activities like downloading the environment and setting up a Yocto Linux project, adding custom layers to the project and running the EDF image recipes.
+The Makefiles will configure/load `edf-init-build-env` which creates a project if missing and sets up the environment for bitbake.
 
 ### Shell 2 / Yocto + buildtools
 This shell extends the Yocto setting with buildtools needed by gen-machine-conf.
@@ -43,7 +43,7 @@ From shell 2 run:
 cd linux/yocto
 make add_layers
 ```
-This will install repo tool in `linux/yocto/bin/repo` and use it to download EDF (version rel-v2026.1).
+This will install repo tool in `linux/yocto/bin/repo` and use it to download EDF.
 To speed up deletion of files, both the edf sources, build folder and yocto work/sstate cache, etc, are placed on `/tmp/<user_name>/<board>/`.
 | Item | Path |
 |----|----|
@@ -54,11 +54,19 @@ To speed up deletion of files, both the edf sources, build folder and yocto work
 
 The paths can be overridden by using variables in the [Makefile](./Makefile).
 
-The mechanism to set the Yocto TMP folder is to add to `build/conf/local.conf`.
+The mechanism to set the Yocto TMP folder is to modify the `TMPDIR` value in `build/conf/local.conf`.
 
 ## Generate custom machine configuration
 This use shell 2 to run gen-machine-conf using the system device tree to create a custom linux machine.
 
+### Comparing custom machine and common machine
+This project use a single step bitbake build by using the custom linux machine directly with `edf-linux-disk-image` recipe.
+The recipe creates wic image for SD card with boot (fat32), storage (fat32) and root file system (ext4) partitions.
+
+
+The EDF documentation show a two step process, with custom machine for boot artifacts and a common machine for rootfs.
+The two step process is beneficial for reusing the rootfs with multiple projects sharing the same processor family.
+For details on the two step process, refer to [Customizing the kernel in your yocto build](https://edf.docs.amd.com/en/latest/osdev/operating-system-integration-and-development.html#customizing-the-kernel-in-your-yocto-build).
 
 ## Build EDF Linux disk image
 With the updated custom machine configuration, this steps runs `bitbake` with the image `edf-linux-disk-image`
@@ -77,8 +85,10 @@ This part is covered in [Package files for EDF](../../vitis/Package.md#Package-f
 This step copies the updated BOOT.bin to primary partition of the EDF wic image and adds the `xclbin` files and host applications to `/home/amd-edf` folder on the root filesystem on partition 3 of the wic image.
 To speed up the process, the wic manipulation is done on the `TMP_DIR` drive and copied to `../<custom-machine-name>/images/linux` when the wic image is compressed with `xz`.
 
-***Note:*** If transferring the wic to windows laptop, use the zipped `xz` to speed up the download.
+***Tip:*** If transferring the wic to another computer, use the zipped `xz` to speed up the download.
 
+
+There are several methods to deploy the wic image to a SD card. The tutorial is tested using `RPI Imager` and `bmaptool copy` methods as described in [AMD EDF documentation](https://edf.docs.amd.com/en/latest/discovery/discovery-and-evaluation.html#writing-the-edf-linux-disk-images-wic-to-the-secondary-boot-media-sd-card)
 
 ### Description of file structure
 

@@ -13,24 +13,24 @@ USER_DTS                           := ../src/${BOARD_NAME}/recipes-bsp/device-tr
 
 ifeq (${BOARD_NAME}, vck190)
   BOARD_DTS                          := versal-vck190-rev1.1
-  PS_DOMAIN                          := psv_cortexa72_0
+  PS_DOMAIN                          ?= psv_cortexa72_0
   LOP_FILE                           := lop-a72-imux.dts
 else ifeq (${BOARD_NAME}, vck190seg)
   BOARD_DTS                          := versal-vck190-rev1.1
   USER_DTS                           := ../src/vck190/recipes-bsp/device-tree/files/system-user.dtsi
-  PS_DOMAIN                          := psv_cortexa72_0
+  PS_DOMAIN                          ?= psv_cortexa72_0
   LOP_FILE                           := lop-a72-imux.dts
 else ifeq (${BOARD_NAME}, vek280)
   BOARD_DTS                          := versal-vek280-revb
-  PS_DOMAIN                          := psv_cortexa72_0
+  PS_DOMAIN                          ?= psv_cortexa72_0
   LOP_FILE                           := lop-a72-imux.dts
 else ifeq (${BOARD_NAME}, vek385)
   BOARD_DTS                          := versal2-vek385-reva
-  PS_DOMAIN                          := cortexa78_0
+  PS_DOMAIN                          ?= cortexa78_0
   LOP_FILE                           := lop-a78-imux.dts
 else ifeq (${BOARD_NAME}, vrk160)
   BOARD_DTS                          := versal-vrk160-reva
-  PS_DOMAIN                          := psv_cortexa72_0
+  PS_DOMAIN                          ?= psv_cortexa72_0
   LOP_FILE                           := lop-a72-imux.dts
 endif
 

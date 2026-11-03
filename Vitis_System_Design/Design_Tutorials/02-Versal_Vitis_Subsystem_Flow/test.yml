@@ -1,11 +1,39 @@
 name: VSD_D_02-VSS
 category: canary
-platform: [xilinx_vck190_base, xilinx_vek280_base]
+platform:
 flow: versal
 env:
-  build: env_setup_petalinux.sh
+  build: echo "export XILINX_VITIS=<path_to_Vitis>"
 targets:
-  vitis_hw_build:
+  vss_test:
+    timeout: 15m
+    memory: 64GB
+    run: make vss BOARD_NAME=vck190 TMP_DIR=tmp/yocto-$USER
+  vitis_export_to_vivado:
+    timeout: 30m
+    memory: 64GB
+    run: make vss vivado_platform vma_export vivado_fixed BOARD_NAME=vck190 TMP_DIR=tmp/yocto-$USER
+  vitis_flow:
+    timeout: 30m
+    memory: 64GB
+    run: make vss vivado_platform vitis_flow_impl BOARD_NAME=vck190 TMP_DIR=tmp/yocto-$USER
+  vck190_build:
     timeout: 180m
     memory: 64GB
-    run: make all TARGET=hw GCC=${XILINX_VITIS}/gnu/aarch64/lin/aarch64-linux/bin/aarch64-linux-gnu-g++
+    run: make all BOARD_NAME=vck190 TMP_DIR=tmp/yocto-$USER
+  vck190seg_build:
+    timeout: 180m
+    memory: 64GB
+    run: make all BOARD_NAME=vck190seg TMP_DIR=tmp/yocto-$USER
+  vek280_build:
+    timeout: 180m
+    memory: 64GB
+    run: make all BOARD_NAME=vek280 TMP_DIR=tmp/yocto-$USER
+  vek385_build:
+    timeout: 180m
+    memory: 64GB
+    run: make all BOARD_NAME=vek385 TMP_DIR=tmp/yocto-$USER
+  vrk160_build:
+    timeout: 180m
+    memory: 64GB
+    run: make all BOARD_NAME=vrk160 TMP_DIR=tmp/yocto-$USER

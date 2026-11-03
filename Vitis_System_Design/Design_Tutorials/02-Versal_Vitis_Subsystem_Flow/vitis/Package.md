@@ -12,7 +12,7 @@
 </table>
 
 # Packaging the design with Vitis
-Here `v++ package` is used to pull together PDIs and CDOs for PL and AIE and organize boot artifacts to create a `BOOT.bin`.
+Here `v++ package` is used to pull together PDIs and CDOs for PL and AIE and organize boot artifacts to create a `BOOT.bin` and for segmented config, a PDI and Devicetree blob overlay.
 
 To package the design, call Makefile from top folder:
 ```
@@ -21,12 +21,12 @@ make package
 
 The command will change directory to `build_hw` to keep all logs and outputs in a separate folder.
 
-**Note** The Linux image, file system and boot artifacts is picked primarily from the generated outputs from Petalinux or Yocto. This is to allow for user to setup reusable linux artifacts to speed up build time.
+**Note** The Linux image, file system, and boot artifacts are picked primarily from the generated outputs from PetaLinux or Yocto. This is to allow setting up reusable linux artifacts which improve build time.
 
 
 ## Package files for EDF
 
-Example of the command:
+Example of the command for flat design:
 ```
 cd build_hw && \
 v++ --package --debug --save-temps \
@@ -34,19 +34,45 @@ v++ --package --debug --save-temps \
   --platform ../../vivado/build/xsa_platform/vck190_thin_fixed.xsa \
   --package.defer_aie_run \
   --package.out_dir ../../package_linux_hw \
-  --advanced.param package.apuLinuxEdfMetadata=zocl.dtsi \
-  --advanced.param package.userDtsPath=../../linux/src/<BOARD_NAME>/recipes-bsp/device-tree/files/system-user.dtsi \
+  --package.bma=zocl.bma \
+  --package.user_dts=../../linux/src/<BOARD_NAME>/recipes-bsp/device-tree/files/system-user.dtsi \
   ../../vss/./ip/aie/datamove_app_libadf.a \
   -o my.xclbin \
   2>&1 | tee vpp_pack_sd.log
 ```
+
+The package results depends on the choice of flat or segmented config. A flat design loads the PL at boot time so the PL PDI is conveniently added to BOOT.bin by v++ package.
+For segmented configs v++ package outputs a `my.pdi` and `my.dtbo` for the PL/AIE PDI which is loaded by user with `fpga_util`.
 
 ***Note:*** EDF uses wic images to prepare SD cards, therefore the outputs from `v++ package` needs to be copied into the `<IMAGE_NAME>.wic`
 
 The wic tools are available with the build tools for EDF, so the finalizing of the SD card image is performed in:
 [Update SD card](../linux/yocto/README.md#Update-SD-Card)
 
-## Package the design and generate a SD card for Linux with Petalinux flow
+
+## Package the design for Baremetal
+Packaging for baremetal differs in that it creates a single PDI which includes the boot artifacts and the ps host application.
+In this example the host application `main.elf` is loaded to APU core 0.
+
+Example of the command:
+```
+cd build_hw && \
+v++ --package --debug --save-temps \
+  --target hw \
+  --platform ../../vivado/build/xsa_platform/vck190_thin_fixed.xsa \
+  --package.os baremetal \
+  --package.ps_elf=../../ps_apps/bare/elf/main.elf,0 \
+  --package.out_dir ../../package_baremetal_hw \
+  ../../vss/./ip/aie/datamove_app_libadf.a \
+  2>&1 | tee vpp_pack_bare.log
+```
+
+To run the baremetal design, download the PDI to the board using JTAG with `xsdb` or copy the PDI to a fat32 formatted SD card primary partition and rename to `BOOT.bin`.
+The host application is launched directly at boot.
+
+## Package the design and generate a SD card for Linux with PetaLinux flow
+
+***This part is kept as reference to previous PetaLinux flow!***
 
 The packaging step prepares and assembles boot artifacts, linux image and file system, and host applications and deploy them to a SD card image or folder.
 For convenience with Windows OS, the formatting is set to FAT32 so the SD card can be accessed natively by Windows.

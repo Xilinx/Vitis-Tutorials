@@ -20,8 +20,8 @@ set script_folder [_tcl::get_script_folder]
 ################################################################
 # Check if script is running in correct Vivado version.
 ################################################################
-set scripts_vivado_version 2026.1
-set current_vivado_version [version -short]
+#set scripts_vivado_version 2026.2
+#set current_vivado_version [version -short]
 
 if { [string first $scripts_vivado_version $current_vivado_version] == -1 } {
    puts ""
@@ -133,7 +133,7 @@ if { $bCheckIPs == 1 } {
    set list_check_ips "\ 
 xilinx.com:ip:versal_cips:3.4\
 xilinx.com:ip:axi_intc:4.1\
-xilinx.com:ip:clk_wizard:1.0\
+xilinx.com:ip:clk_wizard:2.0\
 xilinx.com:ip:axi_noc:1.1\
 xilinx.com:ip:proc_sys_reset:5.0\
 xilinx.com:ip:smartconnect:1.0\
@@ -317,7 +317,7 @@ proc create_root_design { parentCell } {
 
 
   # Create instance: clk_wizard_0, and set properties
-  set clk_wizard_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:clk_wizard:1.0 clk_wizard_0 ]
+  set clk_wizard_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:clk_wizard:2.0 clk_wizard_0 ]
   set_property -dict [list \
     CONFIG.CE_TYPE {HARDSYNC} \
     CONFIG.CLKOUT_DRIVES {MBUFGCE,BUFG,BUFG,BUFG,BUFG,BUFG,BUFG} \

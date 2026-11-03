@@ -15,13 +15,13 @@
 
 In this lab, we will show how to functionally verify HLS Kernel using the new Python x86sim features.
 
-Python VFS provide same value add as Matlab VFS, and can be used for AIE graphs, HLS kernel, and subsystems containing both.
-This is for users prefer using rich Python libraries like NumPy, SciPy, etc. to model and verify their designs.
+Python VFS provide similar value add as MATLAB VFS to functionally verify AIE graphs, HLS kernels, or subsystems containing both.
+This is for users who prefers using Python libraries like NumPy, SciPy, etc. to model and verify their designs.
 
 
 ## Setting up Python virtual environment
 
-VFS supports Python versions 3.9 - 3.12. To make it easier to install libraries like NumPy, it's recommended to setup a virtual Python environment.
+VFS supports Python versions 3.9 - 3.12. To make it easier to install libraries like NumPy, it's recommended to use a virtual Python environment.
 This instruction is for using Python 3.11, but same principle should be applicable to the other supported versions.
 
 [How to configure and setup Python virtual environment](https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments/#create-and-use-virtual-environments)

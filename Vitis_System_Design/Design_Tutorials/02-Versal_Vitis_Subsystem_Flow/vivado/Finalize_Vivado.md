@@ -56,7 +56,7 @@ vivado build/vck190_thin_vivado/vck190_thin.xpr
   - **Important!** If your modifications require new SPTAG, i.e. for new RTL IPs, It's required to re-export the platform as when [adding RTL Source code to BD](Vivado.md)
 
 #### 5. **Optional** Modify the BD.
- - Add a AXI4-Stream Register Slice into BD. Configure Register Pipeline type to `fully registered`.
+ - Add an AXI4-Stream Register Slice into BD. Configure Register Pipeline type to `fully registered`.
  - Disconnect any of the highlighted AXIS wire **outside** of VitisRegion and rewire it via the added AXIS Register Slice `S_AXIS` port and `M_AXIS` port.
  - Connect `aclk` and `areset` to same clock and reset respectively used by `counter_0`.
 

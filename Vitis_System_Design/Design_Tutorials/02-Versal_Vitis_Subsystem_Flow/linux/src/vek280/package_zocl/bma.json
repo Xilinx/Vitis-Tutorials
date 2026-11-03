@@ -1,0 +1,7 @@
+{
+  "main_board_dtsi": "versal-vek280-revb.dtsi",
+  "apu_linux_yamls": [
+    "domain.yaml"
+  ],
+  "domain_yaml": "domain.yaml"
+}
