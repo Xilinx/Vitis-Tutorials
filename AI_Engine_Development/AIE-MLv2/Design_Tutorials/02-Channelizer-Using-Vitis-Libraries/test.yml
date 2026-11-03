@@ -1,0 +1,18 @@
+name: AIE-MLv2_D_02-Channelizer-Using-Vitis-Libraries
+category: canary
+platform: [vek385_base]
+flow: versal
+env:
+  build: env_setup_yocto_edf.sh
+  board: env_setup_yocto_edf.sh
+targets:
+  vitis_hw_emu:
+    timeout: 180m
+    memory: 64GB
+    run: make all TARGET=hw_emu && make run_emu -C vitis TARGET=hw_emu
+  vitis_hw_build:
+    timeout: 300m
+    memory: 64GB
+    run: make all TARGET=hw
+skip:
+  vitis_hw_run: "no run_test target in Makefile; board run not integrated in CI yet"

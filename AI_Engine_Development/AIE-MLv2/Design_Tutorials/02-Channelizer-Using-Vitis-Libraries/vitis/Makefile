@@ -89,6 +89,9 @@ endif
 	@echo 'echo "INFO: Load the pdi and dtbo using fpgautil"'                                  >> ${EMBD_EXC}
 	@echo "fpgautil -b ${DUT}.pdi -o ${DUT}.dtbo"                                              >> ${EMBD_EXC}
 	@echo ""                                                                                   >> ${EMBD_EXC}
+	@echo '# Let the overlay settle before XRT enumerates the device.'                         >> ${EMBD_EXC}
+	@echo 'sleep 10'                                                                           >> ${EMBD_EXC}
+	@echo ""                                                                                   >> ${EMBD_EXC}
 	@echo "./host.exe ${DUT}.xclbin"                                                           >> ${EMBD_EXC}
 	@echo 'return_code=$$?'                                                                    >> ${EMBD_EXC}
 	@echo 'if [ $$return_code -ne 0 ]; then'                                                   >> ${EMBD_EXC}

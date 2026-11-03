@@ -19,7 +19,7 @@ Author: Faisal El-Shabani
 
 # Porting of Channelizer to Versal AI Edge Series Gen 2 (AIE-ML v2) leveraging Vitis Libraries
 
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
 ## Table of Contents
 
@@ -39,6 +39,7 @@ Author: Faisal El-Shabani
   - [Design Resources](#design-resources)
   - [Build and Run the Design](#build-and-run-the-design)
     - [Setup and Initialization](#setup-and-initialization)
+    - [Folder structure](#folder-structure)
     - [Hardware Emulation](#hardware-emulation)
     - [Hardware](#hardware)
   - [Summary and Lessons Learned](#summary-and-lessons-learned)
@@ -52,7 +53,7 @@ Author: Faisal El-Shabani
 
 ## Introduction
 
-The purpose of this tutorial is to demonstrate how to port an AIE-ML [reference design](https://github.com/Xilinx/Vitis-Tutorials/tree/2026.1/AI_Engine_Development/AIE-ML/Design_Tutorials/07-Channelizer-Using-Vitis-Libraries) to AIE-ML v2 with minimal code changes. You do this by leveraging [Vitis Libraries](https://docs.amd.com/r/en-US/Vitis_Libraries) which contain templatized DSP IPs that allow you to target all AI Engine variants.
+The purpose of this tutorial is to demonstrate how to port an AIE-ML [reference design](https://github.com/Xilinx/Vitis-Tutorials/tree/2026.2/AI_Engine_Development/AIE-ML/Design_Tutorials/07-Channelizer-Using-Vitis-Libraries) to AIE-ML v2 with minimal code changes. You do this by leveraging [Vitis Libraries](https://docs.amd.com/r/en-US/Vitis_Libraries) which contain templatized DSP IPs that allow you to target all AI Engine variants.
 
 The tutorial targets the same System Requirements as the original tutorial, and highlights the changes required to build this design.
 
@@ -200,22 +201,67 @@ Compared to the original design on VEK280, this design achieves better performan
 You can build the polyphase channelizer design from the command line.
 
 ### Setup and Initialization
+
 > [!NOTE]
 > This tutorial has only been tested and verified on a **Rev-A VEK385** board.
-> Other board revisions may require different image files or adjustments to these steps. 
+> Other board revisions may require different image files or adjustments to these steps.
 
-IMPORTANT: Before beginning the tutorial, ensure you have completed the following:
+IMPORTANT: This tutorial uses the EDF flow. Before building the tutorial, verify you have:
 
-- Installed AMD Vitis™ 2026.1 software and set `PLATFORM_REPO_PATHS` to the value `<Vitis_tools>/base_platforms`.
-- Created directory `<path-to-design>/yocto_artifacts` and set environment variable YOCTO_ARTIFACTS to that path.
-- From [AMD Embedded Development Framework (EDF) Documentation downloads page](https://edf.docs.amd.com/en/latest/downloads-and-release-notes.html) package 26.06:
-  - Downloaded amd-cortexa78-mali-common_meta-edf-app-sdk, run the script and set path output to `<path-to-design>/yocto_artifacts/amd-cortexa78-mali-common_meta-edf-app-sdk/sdk`.
-  - Downloaded VEK385 OSPI Image and move into `<path-to-design>/yocto_artifacts/`.
-    - For Rev-A board: `edf-ospi-versal-2ve-2vm-vek385-multidomain-20260609231841.bin`
-  - Downloaded amd-cortexa78-mali-common_edf-linux-disk-image (SD wic), unzip and move into `<path-to-design>/yocto_artifacts/`.
-  - Downloaded amd-cortexa78-mali-common_vek385_qemu_prebuilt, unzip and move `amd-cortexa78-mali-common_vek385_qemu_prebuilt` into `<path-to-design>/yocto_artifacts/`.
-    - For Rev-A board: `amd-cortexa78-mali-common_vek385_qemu_prebuilt.tar.gz`
+* Installed AMD Vitis™ 2026.2 software and set `PLATFORM_REPO_PATHS` to the value `<Vitis_tools>/base_platforms`.
+* Created directory `<path-to-design>/yocto_artifacts` and set environment variable YOCTO_ARTIFACTS to that path:
+```
+[shell]% export YOCTO_ARTIFACTS=<path-to-design>/yocto_artifacts
+```
+* From [AMD Embedded Development Framework Documentation downloads page](https://edf.docs.amd.com/en/latest/downloads-and-release-notes.html):
+  * Downloaded `amd-edf-glibc-x86_64-meta-edf-app-sdk-cortexa72-cortexa53-amd-cortexa78-mali-common-toolchain`, run script on terminal and set path output to `<path-to-design>/yocto_artifacts/amd-cortexa72-cortexa53-amd-cortexa78-mali-common_meta-edf-app-sdk/sdk`.
+  
 
+
+```
+[shell]% ./amd-edf-glibc-x86_64-meta-edf-app-sdk-cortexa72-cortexa53-amd-cortexa78-mali-common-toolchain-26.11+development-S10101031.sh 
+AMD Embedded Development Framework Linux distribution SDK installer version 26.11+development-S10101031
+=======================================================================================================
+Enter target directory for SDK (default: /opt/amd-edf/26.11+development-S10101031): <path-to-design>/yocto_artifacts/amd-cortexa72-cortexa53-amd-cortexa78-mali-common_meta-edf-app-sdk/sdk/
+```
+
+  * Downloaded and extract VEK385 QEMU prebuilt image `amd-cortexa78-mali-common_vek385_qemu_prebuilt.tar.gz` and move into `<path-to-design>/yocto_artifacts/`. 
+  * Download and move VEK385 prebuilt EDF image `edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.wic.xz` into `<path-to-design>/yocto_artifacts/versal-vek385-multidomain_edf-platform-disk-image`. 
+  * Download and move VEK385 OSPI boot firmware image `edf-ospi-versal-2ve-2vm-vek385-multidomain.bin` into `<path-to-design>/yocto_artifacts/versal-2ve-2vm-vek385-multidomain_edf-ospi`. This is only required to run the design on hardware, and is not needed for hardware emulation.
+
+### Folder structure
+
+```
+[shell]% cd $YOCTO_ARTIFACTS
+[shell]% tree -L 2 .
+.
+├── amd-cortexa72-cortexa53-amd-cortexa78-mali-common_meta-edf-app-sdk
+|  └── sdk
+|      ├── environment-setup-cortexa72-cortexa53-amd-linux
+|      ├── site-config-cortexa72-cortexa53-amd-linux
+|      ├── sysroots
+|      └── version-cortexa72-cortexa53-amd-linux
+├── amd-cortexa78-mali-common_vek385_qemu_prebuilt
+│   ├── boot.bin -> BOOT-versal-2ve-2vm-vek385-multidomain-20261010103153.bin
+│   ├── BOOT-versal-2ve-2vm-vek385-multidomain-20261010103153.bin
+│   ├── BOOT-versal-2ve-2vm-vek385-multidomain-20261010103153.qemuboot.conf
+│   ├── BOOT-versal-2ve-2vm-vek385-multidomain.bin -> BOOT-versal-2ve-2vm-vek385-multidomain-20261010103153.bin
+│   ├── BOOT-versal-2ve-2vm-vek385-multidomain.qemuboot.conf -> BOOT-versal-2ve-2vm-vek385-multidomain-20261010103153.qemuboot.conf
+│   ├── combined.qemuboot.conf
+│   ├── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs-20261010103153.qemuboot.conf
+│   ├── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs-20261010103153.wic.ufs
+│   ├── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.qemuboot.conf -> edf-platform-disk-image-amd-cortexa78-mali-common.rootfs-20261010103153.qemuboot.conf
+│   ├── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.wic.ufs -> edf-platform-disk-image-amd-cortexa78-mali-common.rootfs-20261010103153.wic.ufs
+│   ├── qemu-hw-devicetrees
+│   ├── qemu-ospi.bin -> qemu-ospi-versal-2ve-2vm-vek385-multidomain-20261010103153.bin
+│   ├── qemu-ospi-versal-2ve-2vm-vek385-multidomain-20261010103153.bin
+│   └── qemu-ospi-versal-2ve-2vm-vek385-multidomain.bin -> qemu-ospi-versal-2ve-2vm-vek385-multidomain-20261010103153.bin
+├── versal-2ve-2vm-vek385-multidomain_edf-ospi
+│   └── edf-ospi-versal-2ve-2vm-vek385-multidomain.bin
+└── versal-vek385-multidomain_edf-platform-disk-image
+    └── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.wic.xz
+```
+    
 ### Hardware Emulation
 
 You can build the channelizer design for hardware emulation using the Makefile as follows:
@@ -245,8 +291,10 @@ You can build the channelizer design for the VEK385 board using the Makefile as 
 
 The build process generates all the design specific files needed to run the design on hardware in the ```package``` folder.
 
-1. Write the EDF boot firmware (OSPI) to the primary boot device following instructions in [How to Boot a Board Using the Pre-built Images](https://xilinx-wiki.atlassian.net/wiki/spaces/A/pages/3258155011/Discovery+and+Evaluation+AMD+Versal+Device+Portfolio#How-to-Boot-a-Board-Using-the-Pre-built-Images). Find the OSPI image in `<path-to-design>/yocto_artifacts/edf-ospi-versal-2ve-2vm-vek385-multidomain-20260609231841.bin`.
-2. Write `<path-to-design>/yocto_artifacts/edf-platform-disk-image-amd-cortexa78-common.rootfs-20260609231841.wic` to the sd_card using your favorite SD imaging tool (Rufus, Balena Etcher, and Win32DiskImager seem to work well).
+1. Write the EDF boot firmware (OSPI) to the primary boot device following instructions in [How to Boot a Board Using the Pre-built Images](https://xilinx-wiki.atlassian.net/wiki/spaces/A/pages/3258155011/Discovery+and+Evaluation+AMD+Versal+Device+Portfolio#How-to-Boot-a-Board-Using-the-Pre-built-Images).
+Find the OSPI image in `<path-to-design>/yocto_artifacts/versal-2ve-2vm-vek385-multidomain_edf-ospi`:
+    * For Rev-A board: `edf-ospi-versal-2ve-2vm-vek385-multidomain.bin`
+2. Write `<path-to-design>/yocto_artifacts/versal-vek385-multidomain_edf-platform-disk-image/edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.wic.xz` to the sd_card using your favorite SD imaging tool (Balena Etcher and Win32DiskImager seem to work well).
 3. Put the sd_card in to the board, boot it and log in. (Default username is amd-edf and you will be prompted to set a password.)
 4. Determine the IP address of eth0 on the board using `ip addr show eth0`.
 5. cd `<path-to-design>/package; scp * amd-edf@<ip_address>:~/`
