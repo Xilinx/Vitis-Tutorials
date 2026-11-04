@@ -81,32 +81,25 @@ In this section of the tutorial, you will learn how to build a PS bare-metal app
 
 ## Step 3: Package the Full System
 
-1. Open the settings file **vitis-sys.json** for the **simple_aie_application_system_project** and click on the **package.cfg** config file under **Package Settings**
+1. Create a new System Project component by clicking ***File > New Component > System Project*** and call it **A-to-Z_system_project**. Select the **AIE_A-to-Z_pfm_vek385** platform as target and click **Finish**
 
-   ![missing image](images/252_package_option_vek385_1.jpg)
+2. Open the settings file **vitis-sys.json** for the **A-to-Z_system_project** and add the **simple_aie_application** and **A-to-Z_app** under **Components** using the **Add Existing Component** option.
 
-2. In the **General** Section, in the Baremetal Elf setting add the following to tell the packager to add the application executable and run it on the A72 processor
+   ![missing image](images/262_sys_proj_components.jpg)
 
-      `../../../../A-to-Z_app/build/A-to-Z_app.elf,a78-0`
+3. Open the settings file **vitis-sys.json** for the **simple_aie_application_system_project** and click the **package.cfg** config file under **Package Settings**.
 
-   ![missing image](images/252_package_option_vek385_2.jpg)
+   ![missing image](images/262_package_option_1.jpg)
 
-3. In the **AI Engine section** select the option **Do not enable cores**
+4. In the **AI Engine section** select the option **Do not enable cores**.
 
-   ![missing image](images/232_package_option_3.jpg)    
+   ![missing image](images/232_package_option_3.jpg)
 
-      >**NOTE:** The option will add the line --package.defer_aie_run in the package
-       configuration file. This is required when running the AI Engine graph from th
-       e PS (see the [AI Engine Tools and Flows User Guide (UG1076)](https://docs.amd.com/r/en-US/ug1076-ai-engine-environment/Integrating-the-Application-Using-the-Vitis-Tools-Flow)).
-      If the user is looking for a free running graph, this option should be disabled
+      >**NOTE:** The option adds the line `--package.defer_aie_run` in the package configuration file. The system requires this when running the AI Engine graph from the PS (refer to the [Versal adaptive SoC AI Engine Programming Environment User Guide (UG1076)](https://docs.amd.com/r/en-US/ug1076-ai-engine-environment/Integrating-the-Application-Using-the-Vitis-Tools-Flow)).
 
-4. In the **AI Engine section** deselect the option **Enable debug**
+      If you are looking for a free running graph, turn off this option.
 
-   ![missing image](images/232_package_option_4.jpg)
-
-   >**NOTE:** This option is used when running the debugger. In our case, we will just run the system without using the debugger
-
-5. Build the **simple_aie_application_system_project** project for Hardware (Click ***Build All*** under **HARDWARE** in the Flow navigator).
+5. Build the ***A-to-Z_system_project** project for Hardware (Click ***Build All*** under **HARDWARE** in the Flow navigator).
 
 ## Step 4: Run or Debug the System in Hardware using JTAG
 We will now test our system first by booting it through JTAG. As discussed previously, the segmented flow will use two PDI files; boot and PLD. The AIE binaries are applied to the PLD PDI. We have to tell the IDE to use both of them
@@ -128,7 +121,7 @@ rst -system
 after 3000
 targets -set -filter {name=="PMC" }
 device program ./A-to-Z_app/_ide/bootimage/resources/vpl_gen_fixed_boot.pdi
-device program ./simple_aie_application_system_project/build/hw/package/package/container.pdi
+device program ./A-to-Z_system_project/build/hw/package/package/container.pdi
 targets -set -nocase -filter {name =~ "*A78*#0.0"}
 rst -processor
 dow ./A-to-Z_app/build/A-to-Z_app.elf
@@ -139,6 +132,6 @@ con
 
 In this tutorial, you have performed an end-to-end flow to create a platform based on the VEK385 board, added an AI Engine kernel and PL kernels into the system, and built a PS bare-metal application to control the system. Then you have run the system is hardware emulation and hardware.
 
-<p class="sphinxhide" align="center"><sub>Copyright © 2025 Advanced Micro Devices, Inc.</sub></p>
+<p class="sphinxhide" align="center"><sub>Copyright © 2025 - 2026 Advanced Micro Devices, Inc.</sub></p>
 
 <p class="sphinxhide" align="center"><sup><a href="https://www.amd.com/en/legal/copyright.html">Terms and Conditions</a></sup></p>

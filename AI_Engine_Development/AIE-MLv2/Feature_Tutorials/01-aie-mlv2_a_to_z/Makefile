@@ -20,7 +20,7 @@ export TARGET                     := hw
 ##############
 # Build Flow #
 ##############
-.PHONY: clean help all vivado vitis_platform vitis_ip vitis ps_apps linux
+.PHONY: clean help all vivado_platform vitis ps_app run_emu aie_app
 
 help::
 	$(ECHO) "Makefile Usage:"
@@ -28,16 +28,12 @@ help::
 	$(ECHO) "      Builds a Vivado custom base HW platform using Pre-Synth flow"
 	$(ECHO) "      To run full implementation platform, override using environment variable"
 	$(ECHO) ""
-	$(ECHO) "  make vitis_platform"
-	$(ECHO) "      Builds the Vitis platform"
-	$(ECHO) "      * Depends on vivado_platform rule to be completed"
-	$(ECHO) ""
 	$(ECHO) "  make aie_app"
 	$(ECHO) "      Creates and Builds the AI Engine component"
-	$(ECHO) "      * Depends on vivado_platform and vitis_platform rule to be completed"
+	$(ECHO) "      * Depends on vivado_platform rule to be completed"
 	$(ECHO) ""
 	$(ECHO) "  make all"
-	$(ECHO) "      Generate the full project
+	$(ECHO) "      Generate the full project"
 	$(ECHO) ""
 	$(ECHO) "  make clean"
 	$(ECHO) "      Command to remove all the generated files."
@@ -45,20 +41,17 @@ help::
 vivado_platform:
 	$(MAKE) platform_vivado -C vivado
 	
-vitis_platform:
-	$(MAKE) pfm -C vitis
-	
 aie_app:
 	$(MAKE) aie_app -C vitis
-
-pl_app:
-	$(MAKE) pl_app -C vitis
 
 ps_app:
 	$(MAKE) ps_app -C vitis
 
 vitis:
 	$(MAKE) vitis -C vitis
+
+pl_app:
+	$(MAKE) pl_app -C vitis
 
 run_emu:
 	$(MAKE) run_hw_emu -C vitis

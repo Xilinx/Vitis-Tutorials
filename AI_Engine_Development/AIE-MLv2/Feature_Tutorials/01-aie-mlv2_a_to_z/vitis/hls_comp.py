@@ -16,7 +16,7 @@ client = vitis.create_client()
 client.update_workspace(path="./workspace")
 
 if cmd_args == 1:
-    platform_name="base_pfm_vck190"
+    platform_name="custom_platform_vek385.xsa"
 else:
     platform_name=sys.argv[1]
 

@@ -22,7 +22,7 @@ set script_folder [_tcl::get_script_folder]
 
 
 set PLATFORM_NAME [lindex $argv 0]
-set VER "1.0"
+set VER "1.1"
 puts "Creating HW Platform project for : \"$PLATFORM_NAME\""
 set DEVICE_NAME [lindex $argv 1]
 puts "Using : \"$DEVICE_NAME\""
@@ -44,7 +44,7 @@ create_bd_design ${BD_NAME} -mode batch
 ## Load Board example design
 ## ===================================================================================
 
-instantiate_example_design -template xilinx.com:design:versal_comn_platform:2.0 -design versal_comn_platform -options { Design_type.VALUE Extensible Include_AIE.VALUE true}
+instantiate_example_design -template xilinx.com:design:base_ext_platform:1.0 -design ${BD_NAME}
 
 set_property preferred_sim_model "tlm" [current_project]
 

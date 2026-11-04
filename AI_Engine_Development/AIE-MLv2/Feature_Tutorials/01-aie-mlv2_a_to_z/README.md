@@ -15,7 +15,7 @@
 
 # A to Z AI Engine Bare-metal Flow for VEK385
 
-***Version: Vivado / Vitis 2026.1***
+***Version: Vivado / Vitis 2026.2***
 
 ***Supported Boards: VEK385 Rev. A, VEK385 Rev.B***
 
@@ -23,8 +23,6 @@ This tutorial introduces a complete end-to-end flow for a bare-metal host applic
 
 In this tutorial, you will learn how to create an HW extensible platform for the VEK385 in Vivado using a Configurable Example Design. You will then use this platform in the Vitis Unified IDE to create a simple AIE-MLv2 application that will be connected to the HW extensible platform using HLS kernels.
 You will then run this design on the VEK385 board by booting from JTAG using the Vitis Unified IDE.
-
->Note: The AI Engine application shown in this tutorial is targeting DSP design. For ML application, please contact your FAE for availability for the Vitis AI tools.
 
 The flow is broken into four different steps shown in the following diagram.
 

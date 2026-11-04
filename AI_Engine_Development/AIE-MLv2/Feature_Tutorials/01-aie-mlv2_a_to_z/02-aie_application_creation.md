@@ -37,14 +37,9 @@ In this section of the tutorial, you will learn how to create a new AI Engine ap
 
       ![missing image](images/232_aie_app_pg1.jpg)
 
-6. On the platform page, select the platform you want to use:
+6. On the Hardware page, select the xsa generated from vivado following the previous step.
 
-      * If you have created the platform following step 1, select the **base_pfm_vek385** platform you just created. If you do not use the same workspace from last step, click **Add**, and select the folder `base_pfm_vek385/export` to add the platform into this workspace.
-      * If you have skipped step 1, select the VEK385 base platform (xilinx_vek385_base_202510_1) which is part of the Vitis installation.
-
-      >**NOTE 1:** There is a current limitation in the Vitis IDE when using the base platform (vek385_base). Recommendation is to follow step 1 to create a custom platform from vivado
-
-      ![missing image](images/251_aie_app_pg2_vek385.jpg)
+      ![missing image](images/262_aie_app_pg2_vek385.jpg)
 
 7. Click ***Finish***.
 
@@ -104,6 +99,6 @@ You can see that this is a simple operation which is doing the sum of the real a
 
 <p align="center"><a href="./03-pl_application_creation.md">Go to System Integration</a></b></p>
 
-<p class="sphinxhide" align="center"><sub>Copyright © 2025 Advanced Micro Devices, Inc.</sub></p>
+<p class="sphinxhide" align="center"><sub>Copyright © 2025 - 2026 Advanced Micro Devices, Inc.</sub></p>
 
 <p class="sphinxhide" align="center"><sup><a href="https://www.amd.com/en/legal/copyright.html">Terms and Conditions</a></sup></p>

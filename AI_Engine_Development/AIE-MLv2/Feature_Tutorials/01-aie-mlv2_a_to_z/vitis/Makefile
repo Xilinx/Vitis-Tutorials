@@ -1,5 +1,5 @@
 #
-# Copyright (C) 2024, Advanced Micro Devices, Inc. All rights reserved.
+# Copyright (C) 2024 - 2026, Advanced Micro Devices, Inc. All rights reserved.
 # SPDX-License-Identifier: MIT
 #
 
@@ -9,10 +9,9 @@ HW_EMU_PKG 					:= simple_aie_application_system_project/build/hw_emu/package/pa
 
 # Makefile input options
 TARGET 						:= hw
-XSA							:= custom_platform_vek385.xsa
-VITIS_PLATFORM				:= base_pfm_vek385
+XSA							:= ../vivado/build/xsa_platform/custom_platform_vek385.xsa
 
-.PHONY: clean all vitis
+.PHONY: clean all vitis aie_app hls_comp vpp_link create_ps_app package run_hw_emu
 
 help::
 	$(ECHO) "Makefile Usage:"
@@ -22,38 +21,28 @@ help::
 	$(ECHO) "  make clean"
 	$(ECHO) "      Command to remove all the generated files."
 
-pfm:../vivado/build/xsa_platform/${XSA}
-	mkdir workspace
-	vitis -s vitis_pfm.py ${VITIS_PLATFORM} ${XSA}
 
-pl_app: hls_comp vpp_link
-	
 aie_app:
-	vitis -s aie_app.py ${VITIS_PLATFORM}
+	vitis -s aie_app.py ${XSA}
 
 hls_comp:
-	vitis -s hls_comp.py ${VITIS_PLATFORM}
+	vitis -s hls_comp.py ${XSA}
 	
 vpp_link:
-	vitis -s vpp_link.py ${VITIS_PLATFORM} ${TARGET}
+	vitis -s vpp_link.py ${XSA} ${TARGET}
+	
+pl_app: hls_comp vpp_link
 
-ps_app: create_ps_app ps_config build_ps
+ps_app: create_ps_app 
 
 create_ps_app:
 	$(ECHO) "Creating PS platform and PS application"
 	vitis -s ps_app.py ${TARGET}
-
-ps_config:./workspace/A-to-Z_app/src/lscript.ld
-	$(ECHO) "Editing Heap Size in Linker script"
-	$(shell sed -i 's/_HEAP_SIZE :.*;/_HEAP_SIZE : 0x100000;/g' ./workspace/A-to-Z_app/src/lscript.ld)
-
-build_ps:
-	vitis -s build_ps_app.py
-
+	
 package:
 	vitis -s package.py ${TARGET}
 
-vitis: pfm aie_app hls_comp vpp_link ps_app package
+vitis: aie_app hls_comp vpp_link ps_app package
 
 run_hw_emu: ${WORKSPACE}/${HW_EMU_PKG}/launch_hw_emu.sh
 	./${WORKSPACE}/${HW_EMU_PKG}/launch_hw_emu.sh
