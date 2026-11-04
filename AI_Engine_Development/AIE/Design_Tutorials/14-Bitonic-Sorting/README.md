@@ -15,7 +15,7 @@
 
 # Bitonic SIMD Sorting on AI Engine for `float` Datatypes
 
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
 ## Table of Contents
 
