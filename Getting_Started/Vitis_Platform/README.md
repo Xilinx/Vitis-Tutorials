@@ -18,6 +18,8 @@
 
 ***Board: VCK190 VEK280***
 
+> **⚠️ DEPRECATED:** This quick start uses a PetaLinux-based common Linux image. Starting with Vitis 2026.2, the PetaLinux flow is deprecated and will be removed from this repository in the 2027.1 release. AMD recommends switching to the [Embedded Development Framework (EDF)](../Vitis/Versal_w_EDF/README.md) flow for new designs.
+
 In this module, we will get started with three steps to quickly create a platform and run applications to validate this platform based on VCK190 or VEK280 evaluation board in short.
 
 This time, we will utilize the AMD Versal™ extensible platform from the CED example, using a pre-built Linux common image and a device tree file generated with the Platform Creation. Next, we will create an embedded Versal acceleration platform using the AMD Vitis™ Unified IDE. Finally, we will validate this platform using the Vector Addition example.

@@ -16,6 +16,8 @@
 
 ***Version: Vitis 2026.1***
 
+> **⚠️ DEPRECATED:** Starting with Vitis 2026.2, this PetaLinux-flow tutorial is deprecated and will be removed from this repository in the 2027.1 release. AMD recommends switching to the [Embedded Development Framework (EDF)](../Versal_w_EDF/README.md) flow for new designs.
+
 Welcome to Vitis Getting Started!
 
 This section of the tutorial explains how to build HLS and AIE kernels, along with host applications, for various platforms. The example uses pre-built platforms included with Vitis installations, as well as pre-built Versal common kernel and rootfs binaries generated using the PetaLinux tool flow, to enable testing on both hardware and hardware emulation.

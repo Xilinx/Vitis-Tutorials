@@ -16,6 +16,8 @@
 
 ***Version: Vitis 2026.1***
 
+> **⚠️ DEPRECATED:** Starting with Vitis 2026.2, this PetaLinux-flow tutorial is deprecated and will be removed from this repository in the 2027.1 release. AMD recommends switching to the [Embedded Development Framework (EDF)](../../Versal_w_EDF/VEK280/README.md) flow for new designs.
+
 Welcome to Vitis Getting Started!
 
 This tutorial showcases the important steps to build the HLS and AIE kernel dedicated for AIE-ML architecture along with a Host application and running the design on the hardware and hardware emulation.

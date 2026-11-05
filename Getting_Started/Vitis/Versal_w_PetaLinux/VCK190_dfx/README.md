@@ -17,6 +17,8 @@
 
 ***Version: Vitis 2026.1***
 
+> **⚠️ DEPRECATED:** Starting with Vitis 2026.2, this PetaLinux-flow DFX tutorial is deprecated and will be removed from this repository in the 2027.1 release. DFX support is coming to the [Embedded Development Framework (EDF)](../../Versal_w_EDF/README.md) flow — AMD recommends switching to the EDF-based VCK190 DFX tutorial once it is published.
+
 Welcome to Vitis Getting Started!
 
 In this tutorial we will showcase how to swap in and out two different AIE Graphs and HLS kernel dynamically using a single host application. For this use case we are using pre-built xilinx_vck190_base_dfx_202610_1.xpfm platform to compile AIE and HLS kernel.

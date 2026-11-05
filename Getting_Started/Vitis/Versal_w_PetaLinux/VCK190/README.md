@@ -16,6 +16,8 @@
 
 ***Version: Vitis 2026.1***
 
+> **⚠️ DEPRECATED:** Starting with Vitis 2026.2, this PetaLinux-flow tutorial is deprecated and will be removed from this repository in the 2027.1 release. AMD recommends switching to the [Embedded Development Framework (EDF)](../../Versal_w_EDF/VCK190/README.md) flow for new designs.
+
 Welcome to Vitis Getting Started!
 
 This tutorial discusses the important concepts of the Vitis tool flow, building the components, building the design and running the design on the hardware and hardware emulation.
