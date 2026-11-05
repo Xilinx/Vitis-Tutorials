@@ -4,7 +4,7 @@
     "gui": "false",
     "flow": "versal",
 
-    "platform_allowlist": [ "vek385_base_reva"],
+    "platform_allowlist": [ "^vek385_base$"],
     "platform_blocklist": [],
 
     "testinfo": {
