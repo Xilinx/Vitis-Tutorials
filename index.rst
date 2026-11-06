@@ -33,14 +33,13 @@ Leverage integration with high-level frameworks, develop in C, C++, or Python us
 The Vitis Tutorials guide you through the design methodology and programming model for deploying accelerated application on all Xilinx platforms.
 
 
-.. figure:: docs/Getting_Started/Vitis/images/vitis-landing-graphic-boards-u50.png
 
 
 
 
 
 *************************************************************************************************
-:doc:`Getting Started <docs/Getting_Started/Vitis-Getting-Started>`
+:doc:`Getting Started <docs/Getting_Started/README>`
 *************************************************************************************************
 
 .. toctree::
@@ -48,7 +47,7 @@ The Vitis Tutorials guide you through the design methodology and programming mod
    :caption: Introduction
    :hidden:
 
-   Getting Started <docs/Getting_Started/Vitis-Getting-Started>
+   Getting Started <docs/Getting_Started/README>
 
 Learn the basics of the Vitis programming model by putting together your very first application. No experience necessary!
 

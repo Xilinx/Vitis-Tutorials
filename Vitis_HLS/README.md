@@ -14,7 +14,7 @@
 
 # Vitis HLS Tutorials
 
-Before diving into the Vitis™ HLS tutorials, beginner users may prefer to start with the <a href="../Getting_Started/Vitis_HLS/"> Vitis HLS Getting Started tutorial</a> under Getting Started category. These tutorials offer a broader introduction to the Vitis Unified IDE, in addition to briefly describing the most simple HLS flows and use cases.
+Beginner users may prefer to start with the <a href="../Getting_Started/">Getting Started</a> tutorial for an introduction to the Vitis Unified IDE.
 
 The tutorials under the Vitis HLS category help you learn the Vitis HLS Design Flows.
 

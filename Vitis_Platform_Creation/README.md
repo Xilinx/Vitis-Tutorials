@@ -23,7 +23,6 @@ Briefly speaking, a platform is a package that contains the HPFM (`.xsa`) file a
 
 ### Platform Creation Example Quick Access
 
-- For a first experience of platforms, refer to [Vitis Platform Quick Start](../Getting_Started/Vitis_Platform/)
 - For the **ZYNQMP** device family, refer to [ZCU104 platform tutorial](./Design_Tutorials/02-Edge-AI-ZCU104/)
 - For the **Versal** device family, refer to [VCK190 platform tutorial](./Design_Tutorials/03_Edge_VCK190/)
 - For the **DFX** platform, refer to [DFX platform tutorial](./Design_Tutorials/04_Edge_VCK190_DFX/)
@@ -47,22 +46,6 @@ The tutorials under the Vitis Platform Creation category help you learn how to d
   <th width="6%" align="center"><b>Platform Type</b></td>
   <th width="12%" align="center"><b>IDE Flow</b></td>
   <th width="45%" align="center"><b>Design Target</b></td>
- </tr>
-
- <tr>
-  <td align="center"><a href="../Getting_Started/Vitis_Platform/README.md">Versal Platform Creation Quick Start</a></td>
-  <td>Versal AI Core</td>
-  <td>VCK190</td>
-  <td>Flat</td>
-  <td>Vivado &<br>Vitis Unified IDE</td>
-  <td><b>Highlights</b>: simplest Vitis Platform creation and usage flow.
-      <ul>
-        <li><b>Hardware design</b>: Using Vivado Customizable Example Design template to quick start.  </li>
-        <li><b>Software design</b>: Using `createdts` and Common Image to quick start. </li>
-        <li><b>Verification</b>: Vector Addition.  </li>
-      </ul>
-      <b>Note</b>: This design flow is applicable to most AMD demo boards.
-  </td>
  </tr>
 
  <tr>

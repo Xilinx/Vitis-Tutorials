@@ -23,7 +23,7 @@
 
 Tutorials are organized into five topics, and each topic contains two sections: Feature Tutorials and Design Tutorials.
 
-- [Getting Started](./Getting_Started): Overview of Vitis including tutorials showcasing Vitis HLS, Vitis Libraries and platform creation.
+- [Getting Started](./Getting_Started): Getting started with the Vitis Unified IDE on AMD Versal evaluation boards using templates, base platforms and EDF binaries.
 - [AI Engine Development](./AI_Engine_Development): Learn how to target, develop, and deploy advanced algorithms using a Versal AI Engine array in conjunction with PL IP/kernels and software applications running on the embedded processors.
 - [Hardware Acceleration](./Hardware_Acceleration): Learn how to use the Vitis to build, analyze, and optimize an accelerated algorithm developed in C++, OpenCL, and even low-level hardware description languages (HDLs) like Verilog and VHDL.
 - [Vitis Platform Creation](./Vitis_Platform_Creation): Learn how to develop a Vitis platform for your own board, or customize the platform on Xilinx demo boards.

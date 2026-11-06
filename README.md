@@ -73,18 +73,9 @@ If you already know exactly which tutorials or folders you need, `git sparse-che
         </tr>
         <tr>
             <td height="24">
-                <a href="./Getting_Started/Vitis">Vitis Introduction</a>
+                <a href="./Getting_Started">Vitis Unified IDE with EVB Platforms</a>
             </td>
             <td>
-                <a href="./Getting_Started/Vitis_HLS">Vitis HLS Introduction</a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-                <a href="./Getting_Started/Vitis_Libraries">Vitis Libraries Introduction</a>
-            </td>
-            <td>
-                <a href="./Getting_Started/Vitis_Platform/">Vitis Platform Introduction </a>
             </td>
         </tr>
         <tr>
