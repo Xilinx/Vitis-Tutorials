@@ -484,7 +484,6 @@ Enter target directory for SDK (default: /opt/amd-edf/26.11+development-S1010103
 
   * Downloaded and extract VEK385 QEMU prebuilt image `amd-cortexa78-mali-common_vek385revb_qemu_prebuilt.tar.gz` and move into `<path-to-design>/yocto_artifacts/`. 
   * Download and unzip VEK385 prebuilt EDF image `edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.wic.xz` into `<path-to-design>/yocto_artifacts/amd-cortexa78-mali-common_edf-platform-disk-image`. 
-  * Download and move VEK385 OSPI boot firmware image `edf-ospi-versal-2ve-2vm-vek385-revb-multidomain.bin` into `<path-to-design>/yocto_artifacts/versal-2ve-2vm-vek385-revb-multidomain_edf-ospi`. This is only required to run the design on hardware, and is not needed for hardware emulation.
 
 ### Folder structure
 
@@ -500,23 +499,21 @@ Enter target directory for SDK (default: /opt/amd-edf/26.11+development-S1010103
 |      ├── site-config-cortexa72-cortexa53-amd-linux
 |      ├── sysroots
 |      └── version-cortexa72-cortexa53-amd-linux
-├── amd-cortexa78-mali-common_vek385revb_qemu_prebuilt
-│   ├── boot.bin -> BOOT-versal-2ve-2vm-vek385-revb-multidomain-20261102114855.bin
-│   ├── BOOT-versal-2ve-2vm-vek385-revb-multidomain-20261102114855.bin
-│   ├── BOOT-versal-2ve-2vm-vek385-revb-multidomain-20261102114855.qemuboot.conf
-│   ├── BOOT-versal-2ve-2vm-vek385-revb-multidomain.bin -> BOOT-versal-2ve-2vm-vek385-revb-multidomain-20261102114855.bin
-│   ├── BOOT-versal-2ve-2vm-vek385-revb-multidomain.qemuboot.conf -> BOOT-versal-2ve-2vm-vek385-revb-multidomain-20261102114855.qemuboot.conf
-│   ├── combined.qemuboot.conf
-│   ├── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs-20261102114855.qemuboot.conf
-│   ├── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs-20261102114855.wic.ufs
-│   ├── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.qemuboot.conf -> edf-platform-disk-image-amd-cortexa78-mali-common.rootfs-20261102114855.qemuboot.conf
-│   ├── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.wic.ufs -> edf-platform-disk-image-amd-cortexa78-mali-common.rootfs-20261102114855.wic.ufs
-│   ├── qemu-hw-devicetrees
-│   ├── qemu-ospi.bin -> qemu-ospi-versal-2ve-2vm-vek385-revb-multidomain-20261102114855.bin
-│   ├── qemu-ospi-versal-2ve-2vm-vek385-revb-multidomain-20261102114855.bin
-│   └── qemu-ospi-versal-2ve-2vm-vek385-revb-multidomain.bin -> qemu-ospi-versal-2ve-2vm-vek385-revb-multidomain-20261102114855.bin
-└── versal-2ve-2vm-vek385-revb-multidomain_edf-ospi
-    └── edf-ospi-versal-2ve-2vm-vek385-revb-multidomain.bin
+└── amd-cortexa78-mali-common_vek385revb_qemu_prebuilt
+    ├── boot.bin -> BOOT-versal-2ve-2vm-vek385-revb-multidomain-20261102114855.bin
+    ├── BOOT-versal-2ve-2vm-vek385-revb-multidomain-20261102114855.bin
+    ├── BOOT-versal-2ve-2vm-vek385-revb-multidomain-20261102114855.qemuboot.conf
+    ├── BOOT-versal-2ve-2vm-vek385-revb-multidomain.bin -> BOOT-versal-2ve-2vm-vek385-revb-multidomain-20261102114855.bin
+    ├── BOOT-versal-2ve-2vm-vek385-revb-multidomain.qemuboot.conf -> BOOT-versal-2ve-2vm-vek385-revb-multidomain-20261102114855.qemuboot.conf
+    ├── combined.qemuboot.conf
+    ├── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs-20261102114855.qemuboot.conf
+    ├── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs-20261102114855.wic.ufs
+    ├── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.qemuboot.conf -> edf-platform-disk-image-amd-cortexa78-mali-common.rootfs-20261102114855.qemuboot.conf
+    ├── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.wic.ufs -> edf-platform-disk-image-amd-cortexa78-mali-common.rootfs-20261102114855.wic.ufs
+    ├── qemu-hw-devicetrees
+    ├── qemu-ospi.bin -> qemu-ospi-versal-2ve-2vm-vek385-revb-multidomain-20261102114855.bin
+    ├── qemu-ospi-versal-2ve-2vm-vek385-revb-multidomain-20261102114855.bin
+    └── qemu-ospi-versal-2ve-2vm-vek385-revb-multidomain.bin -> qemu-ospi-versal-2ve-2vm-vek385-revb-multidomain-20261102114855.bin
 ```
     
 ### Hardware Emulation
@@ -571,10 +568,20 @@ The build process generates all the design specific files needed to run the desi
 
 1. Write `<path-to-design>/vitis/base_camp_images/edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.wic` to sd_card using your favorite SD imaging tool (Balena Etcher and Win32DiskImager seem to work well).
 2. Put the SD card into the board.
-3. Boot the device using the BOOT.bin from `<path-to-design>/vitis/base_camp_images/BOOT.bin` [How to Boot a Board](https://xilinx-wiki.atlassian.net/wiki/spaces/A/pages/3258155011/Discovery+and+Evaluation+AMD+Versal+Device+Portfolio#How-to-Boot-a-Board-Using-the-Pre-built-Images)  
-  2.a. You can use OSPI or JTAG to load the BOOT.bin in the device.
+3. Set Boot mode to JTAG and boot the device using `<path-to-design>/vitis/base_camp_images/BOOT.bin`.
+    * 3.a. Use XSDB to load the `BOOT.bin`.
 
-3. Run the design: `sudo ./embedded_exec.sh`
+      ```
+      [shell]% cd <path-to-design>/vitis/base_camp_images
+      [shell]% xsdb
+      xsdb% connect -url <hw_server_host>:3121
+      xsdb% ta
+      xsdb% targets -set -filter {name =~ "Versal*"}
+      xsdb% rst -system
+      xsdb% device program BOOT.bin
+      xsdb% ta
+      ```
+4. Log in, `sudo su`, `cd /storage`, and run the design: `./embedded_exec.sh`
 
 The following displays on the terminal.
 ~~~
