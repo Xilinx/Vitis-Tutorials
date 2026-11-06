@@ -1,6 +1,6 @@
 name: AIE_F_25-AIE-Kernel-Optimization
 category: canary
-platform: [xilinx_vck190_base]
+platform: [vck190_base]
 flow: versal
 targets:
   vitis_aie_sim:

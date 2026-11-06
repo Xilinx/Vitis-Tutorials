@@ -8,23 +8,15 @@ ECHO                               = @echo
 
 export TARGET                      = hw_emu
 
-RELEASE=2026.1
+RELEASE=2026.2
 BOARD=vck190
-BASE_NUM=202620_1
 
-# Platform Selection...
-VERSAL_VITIS_PLATFORM      = xilinx_${BOARD}\_base_${BASE_NUM}
+VERSAL_VITIS_PLATFORM      = ${BOARD}_base
 VITIS_PLATFORM_DIR         = ${PLATFORM_REPO_PATHS}/${VERSAL_VITIS_PLATFORM}
 export VITIS_PLATFORM_XPFM = ${VITIS_PLATFORM_DIR}/${VERSAL_VITIS_PLATFORM}.xpfm
 
-# Set SysRoot, RootFS and Image
-export VITIS_SYSROOTS   = ${COMMON_IMAGE_VERSAL}/sysroots/cortexa72-cortexa53-amd-linux
-export SDKTARGETSYSROOT = ${VITIS_SYSROOTS}
-export KERNEL_IMAGE     = ${COMMON_IMAGE_VERSAL}/Image
-export ROOTFS           = ${COMMON_IMAGE_VERSAL}/rootfs.ext4
-export XLNX_VERSAL      = ${COMMON_IMAGE_VERSAL}
 export PLATFORM         = ${VITIS_PLATFORM_XPFM}
-export SYSROOT          = ${SDKTARGETSYSROOT}
+export SYSROOT          = ${YOCTO_ARTIFACTS}/amd-cortexa72-common_meta-edf-app-sdk/sdk/sysroots/cortexa72-cortexa53-amd-linux
 
 ##############
 # Build Flow #
