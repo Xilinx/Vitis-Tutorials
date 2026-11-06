@@ -1,0 +1,13 @@
+name: VSD_F_01-Vitis_Functional_Simulation
+category: canary
+platform: [any]
+flow: vfs
+deps:
+  - AI_Engine_Development/AIE-ML/Design_Tutorials/07-Channelizer-Using-Vitis-Libraries
+env:
+  build: env_setup.sh
+targets:
+  vitis_x86_sim:
+    timeout: 30m
+    memory: 16GB
+    run: pip install --target /tmp/pylibs matplotlib scipy && export PYTHONPATH=/tmp/pylibs:${PYTHONPATH} && make run_python

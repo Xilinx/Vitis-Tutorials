@@ -24,7 +24,7 @@ Feature tutorials illustrate specific features of Vitis development flow, some f
  </tr>
  <tr>
  <td align="center"><a href="./01-Vitis_Functional_Simulation/"> Vitis Functional Simulation </a></td>
- <td>This tutorial introduces Vitis Functional Simulation (VFS), a new feature that allows you to functionally simulate AI Engine graphs and/or HLS kernels in both MATLAB® and Python™ environments on Linux. Simple examples are provided to show users how to get started. For more information on Vitis Functional Simulation, refer to Chapter 6 of <a href="https://docs.amd.com/r/en-US/ug1701-vitis-accelerated-embedded/Functional-Simulation-and-Verification-in-Vitis">Embedded Design Development Using Vitis User Guide (UG1701)</a> . </td>
+ <td>This tutorial introduces Vitis Functional Simulation (VFS), a new feature that allows you to functionally simulate AI Engine graphs and/or HLS kernels in both MATLAB® and Python™ environments on Linux. Simple examples are provided to show users how to get started. For more information on Vitis Functional Simulation, refer to the <a href="https://docs.amd.com/r/en-US/ug1864-vitis-functional-simulation/Overview">Vitis Functional Simulation User Guide (UG1864)</a>. </td>
  </tr> 
  <tr>
  <td align="center"><a href="./02-Vitis_Subsystem_Simulation/"> Vitis Subsystem Simulation </a></td>
