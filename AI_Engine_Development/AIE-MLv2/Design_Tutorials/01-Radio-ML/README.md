@@ -460,7 +460,7 @@ The following figure summarizes the AI Engine and PL resources required to imple
 ### Setup and Initialization
 
 > [!NOTE]
-> This tutorial has only been tested and verified on a **Rev-A VEK385** board.
+> This tutorial has only been tested and verified on a **Rev-B VEK385** board.
 > Other board revisions may require different image files or adjustments to these steps.
 
 IMPORTANT: This tutorial uses the EDF flow. Before building the tutorial, verify you have:
@@ -482,9 +482,9 @@ AMD Embedded Development Framework Linux distribution SDK installer version 26.1
 Enter target directory for SDK (default: /opt/amd-edf/26.11+development-S10101031): <path-to-design>/yocto_artifacts/amd-cortexa78-mali-common_meta-edf-app-sdk/sdk/
 ```
 
-  * Downloaded and extract VEK385 QEMU prebuilt image `amd-cortexa78-mali-common_vek385_qemu_prebuilt.tar.gz` and move into `<path-to-design>/yocto_artifacts/`. 
-  * Download and move VEK385 prebuilt EDF image `edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.wic.xz` into `<path-to-design>/yocto_artifacts/versal-vek385-multidomain_edf-platform-disk-image`. 
-  * Download and move VEK385 OSPI boot firmware image `edf-ospi-versal-2ve-2vm-vek385-multidomain.bin` into `<path-to-design>/yocto_artifacts/versal-2ve-2vm-vek385-multidomain_edf-ospi`. This is only required to run the design on hardware, and is not needed for hardware emulation.
+  * Downloaded and extract VEK385 QEMU prebuilt image `amd-cortexa78-mali-common_vek385revb_qemu_prebuilt.tar.gz` and move into `<path-to-design>/yocto_artifacts/`. 
+  * Download and unzip VEK385 prebuilt EDF image `edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.wic.xz` into `<path-to-design>/yocto_artifacts/amd-cortexa78-mali-common_edf-platform-disk-image`. 
+  * Download and move VEK385 OSPI boot firmware image `edf-ospi-versal-2ve-2vm-vek385-revb-multidomain.bin` into `<path-to-design>/yocto_artifacts/versal-2ve-2vm-vek385-revb-multidomain_edf-ospi`. This is only required to run the design on hardware, and is not needed for hardware emulation.
 
 ### Folder structure
 
@@ -492,31 +492,31 @@ Enter target directory for SDK (default: /opt/amd-edf/26.11+development-S1010103
 [shell]% cd $YOCTO_ARTIFACTS
 [shell]% tree -L 2 .
 .
+├── amd-cortexa78-mali-common_edf-platform-disk-image
+│   └── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.wic
 ├── amd-cortexa78-mali-common_meta-edf-app-sdk
 |  └── sdk
 |      ├── environment-setup-cortexa72-cortexa53-amd-linux
 |      ├── site-config-cortexa72-cortexa53-amd-linux
 |      ├── sysroots
 |      └── version-cortexa72-cortexa53-amd-linux
-├── amd-cortexa78-mali-common_vek385_qemu_prebuilt
-│   ├── boot.bin -> BOOT-versal-2ve-2vm-vek385-multidomain-20261010103153.bin
-│   ├── BOOT-versal-2ve-2vm-vek385-multidomain-20261010103153.bin
-│   ├── BOOT-versal-2ve-2vm-vek385-multidomain-20261010103153.qemuboot.conf
-│   ├── BOOT-versal-2ve-2vm-vek385-multidomain.bin -> BOOT-versal-2ve-2vm-vek385-multidomain-20261010103153.bin
-│   ├── BOOT-versal-2ve-2vm-vek385-multidomain.qemuboot.conf -> BOOT-versal-2ve-2vm-vek385-multidomain-20261010103153.qemuboot.conf
+├── amd-cortexa78-mali-common_vek385revb_qemu_prebuilt
+│   ├── boot.bin -> BOOT-versal-2ve-2vm-vek385-revb-multidomain-20261102114855.bin
+│   ├── BOOT-versal-2ve-2vm-vek385-revb-multidomain-20261102114855.bin
+│   ├── BOOT-versal-2ve-2vm-vek385-revb-multidomain-20261102114855.qemuboot.conf
+│   ├── BOOT-versal-2ve-2vm-vek385-revb-multidomain.bin -> BOOT-versal-2ve-2vm-vek385-revb-multidomain-20261102114855.bin
+│   ├── BOOT-versal-2ve-2vm-vek385-revb-multidomain.qemuboot.conf -> BOOT-versal-2ve-2vm-vek385-revb-multidomain-20261102114855.qemuboot.conf
 │   ├── combined.qemuboot.conf
-│   ├── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs-20261010103153.qemuboot.conf
-│   ├── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs-20261010103153.wic.ufs
-│   ├── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.qemuboot.conf -> edf-platform-disk-image-amd-cortexa78-mali-common.rootfs-20261010103153.qemuboot.conf
-│   ├── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.wic.ufs -> edf-platform-disk-image-amd-cortexa78-mali-common.rootfs-20261010103153.wic.ufs
+│   ├── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs-20261102114855.qemuboot.conf
+│   ├── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs-20261102114855.wic.ufs
+│   ├── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.qemuboot.conf -> edf-platform-disk-image-amd-cortexa78-mali-common.rootfs-20261102114855.qemuboot.conf
+│   ├── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.wic.ufs -> edf-platform-disk-image-amd-cortexa78-mali-common.rootfs-20261102114855.wic.ufs
 │   ├── qemu-hw-devicetrees
-│   ├── qemu-ospi.bin -> qemu-ospi-versal-2ve-2vm-vek385-multidomain-20261010103153.bin
-│   ├── qemu-ospi-versal-2ve-2vm-vek385-multidomain-20261010103153.bin
-│   └── qemu-ospi-versal-2ve-2vm-vek385-multidomain.bin -> qemu-ospi-versal-2ve-2vm-vek385-multidomain-20261010103153.bin
-├── versal-2ve-2vm-vek385-multidomain_edf-ospi
-│   └── edf-ospi-versal-2ve-2vm-vek385-multidomain.bin
-└── versal-vek385-multidomain_edf-platform-disk-image
-    └── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.wic.xz
+│   ├── qemu-ospi.bin -> qemu-ospi-versal-2ve-2vm-vek385-revb-multidomain-20261102114855.bin
+│   ├── qemu-ospi-versal-2ve-2vm-vek385-revb-multidomain-20261102114855.bin
+│   └── qemu-ospi-versal-2ve-2vm-vek385-revb-multidomain.bin -> qemu-ospi-versal-2ve-2vm-vek385-revb-multidomain-20261102114855.bin
+└── versal-2ve-2vm-vek385-revb-multidomain_edf-ospi
+    └── edf-ospi-versal-2ve-2vm-vek385-revb-multidomain.bin
 ```
     
 ### Hardware Emulation
@@ -567,24 +567,41 @@ Build this design for the VEK385 board using the Makefile as follows:
 [shell]% make all TARGET=hw
 ```
 
-The build process generates all the design specific files needed to run the design on hardware in the `package` folder.
+The build process generates all the design specific files needed to run the design on hardware in the `<path-to-design>/vitis/base_camp_images/` folder.
 
-1. Write the EDF boot firmware (OSPI) to the primary boot device following instructions in [How to Boot a Board Using the Pre-built Images](https://xilinx-wiki.atlassian.net/wiki/spaces/A/pages/3258155011/Discovery+and+Evaluation+AMD+Versal+Device+Portfolio#How-to-Boot-a-Board-Using-the-Pre-built-Images).
-Find the OSPI image in `<path-to-design>/yocto_artifacts/versal-2ve-2vm-vek385-multidomain_edf-ospi`:
-    * For Rev-A board: `edf-ospi-versal-2ve-2vm-vek385-multidomain.bin`
-2. Write `<path-to-design>/yocto_artifacts/versal-vek385-multidomain_edf-platform-disk-image/edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.wic.xz` to sd_card using your favorite SD imaging tool (Balena Etcher and Win32DiskImager seem to work well).
-3. Put the sd_card into the board, boot it, and log in. (default username is amd-edf and you are prompted to set a password)
-4. Determine the IP address eth0 on the board with `ip addr show eth0`.
-5. cd `<path-to-design>/package; scp * amd-edf@<ip_address>:~/`
-6. Run the design: `sudo ./embedded_exec.sh`
+1. Write `<path-to-design>/vitis/base_camp_images/edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.wic` to sd_card using your favorite SD imaging tool (Balena Etcher and Win32DiskImager seem to work well).
+2. Put the SD card into the board.
+3. Boot the device using the BOOT.bin from `<path-to-design>/vitis/base_camp_images/BOOT.bin` [How to Boot a Board](https://xilinx-wiki.atlassian.net/wiki/spaces/A/pages/3258155011/Discovery+and+Evaluation+AMD+Versal+Device+Portfolio#How-to-Boot-a-Board-Using-the-Pre-built-Images)  
+  2.a. You can use OSPI or JTAG to load the BOOT.bin in the device.
+
+3. Run the design: `sudo ./embedded_exec.sh`
 
 The following displays on the terminal.
 ~~~
-root@amd-edf:/storage/sd_card_01RadioML# sudo ./embedded_exec.sh
+AMD Embedded Development Framework Linux distribution 26.11+release-S11031943 amd-edf ttyAMA1
+
+amd-edf login: amd-edf
+Password:
+AMD Embedded Development Framework
+
+WARNING: Embedded Development Framework is a reference Yocto Project
+distribution intended for testing and development purposes only.
+
+amd-edf:~$ sudo su -
+Password:
+root@amd-edf:~# cd /storage/
+root@amd-edf:/storage# ls
+data_iq.txt  embedded_exec.sh        w13_biases-rtp.txt     w17_biases-rtp.txt   w1_weights-rtp.txt  w7_biases-rtp.txt
+data_o.txt   host.exe                w13_weights-rtp.txt    w17_weights-rtp.txt  w3_biases-rtp.txt   w7_weights-rtp.txt
+dut.dtbo     modulation_classes.txt  w16_0_weights-rtp.txt  w18_biases-rtp.txt   w3_weights-rtp.txt  w9_biases-rtp.txt
+dut.pdi      w11_biases-rtp.txt      w16_1_weights-rtp.txt  w18_weights-rtp.txt  w5_biases-rtp.txt   w9_weights-rtp.txt
+dut.xclbin   w11_weights-rtp.txt     w16_biases-rtp.txt     w1_biases-rtp.txt    w5_weights-rtp.txt
+root@amd-edf:/storage# ./embedded_exec.sh
 INFO: Load the pdi and dtbo using fpgautil
 mkdir: cannot create directory '/configfs': File exists
-Time taken to load BIN is 966.000000 Milli Seconds
+Time taken to load BIN is 991.000000 Milli Seconds
 BIN FILE loaded through FPGA manager successfully
+/dev/dri/renderD128
 Initializing ADF API...
 PASSED:  auto my_device = xrt::device(0)
 XAIEFAL: INFO: Resource group Avail is created.
@@ -633,8 +650,8 @@ Inference # = 5 golden_classification = 8PSK implementation_classification = 8PS
 Inference # = 6 golden_classification = 16PSK implementation_classification = 16PSK
 Inference # = 7 golden_classification = 32PSK implementation_classification = 32PSK
 ==============================
-Cycle count: 690462
-Approx Inference Throughput: 14.4831 KHz
+Cycle count: 690464
+Approx Inference Throughput: 14.483 KHz
 ==============================
 
 --- PASSED ---
@@ -665,3 +682,6 @@ GitHub issues track requests and bugs. For questions, go to [adaptivesupport.amd
 
 <p class="sphinxhide" align="center"><sub>Copyright © 2025-2026 Advanced Micro Devices, Inc</sub></p>
 <p class="sphinxhide" align="center"><sup><a href="https://www.amd.com/en/legal/copyright.html">Terms and Conditions</a></sup></p>
+
+
+

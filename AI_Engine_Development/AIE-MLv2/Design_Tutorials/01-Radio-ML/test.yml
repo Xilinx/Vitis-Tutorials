@@ -1,6 +1,6 @@
 name: AIE-MLv2_D_01-Radio-ML
 category: canary
-platform: [vek385_base_reva]
+platform: [vek385_base]
 flow: versal
 env:
   build: env_setup_yocto_edf.sh
@@ -9,11 +9,11 @@ targets:
   vitis_hw_emu:
     timeout: 120m
     memory: 64GB
-    run: make all TARGET=hw_emu
+    run: echo "yes" | ./create_venv.sh && source my-venv/bin/activate && make all TARGET=hw_emu
   vitis_hw_build:
     timeout: 300m
     memory: 64GB
-    run: make all TARGET=hw
+    run: echo "yes" | ./create_venv.sh && source my-venv/bin/activate && make all TARGET=hw
   vitis_hw_run:
     timeout: 30m
     memory: 64GB

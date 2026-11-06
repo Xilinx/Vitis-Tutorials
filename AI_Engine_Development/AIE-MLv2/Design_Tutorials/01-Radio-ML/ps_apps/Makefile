@@ -12,12 +12,7 @@ APP_SRC          := ${APP_NAME}.cpp
 APP_SRC_DEP      := ./*
 APP_SRC_CTRL     := ./../aie/radioml_top/Work/ps/c_rts/aie_control_xrt.cpp
 
-# Use the cross-compiler that ships with the EDF SDK, not the one bundled with
-# Vitis.
-EDF_SDK          := ${YOCTO_ARTIFACTS}/amd-cortexa78-mali-common_meta-edf-app-sdk/sdk
-
-SYSROOT          := ${EDF_SDK}/sysroots/cortexa72-cortexa53-amd-linux
-CXX              := ${EDF_SDK}/sysroots/x86_64-amdedfsdk-linux/usr/bin/aarch64-amd-linux/aarch64-amd-linux-g++
+GCC              ?= ${YOCTO_ARTIFACTS}/amd-cortexa78-mali-common_meta-edf-app-sdk/sdk/sysroots/x86_64-amdedfsdk-linux/usr/bin/aarch64-amd-linux/aarch64-amd-linux-g++
 
 GCC_INCLUDES     := -I${SYSROOT}/usr/include \
                     -I${SYSROOT}/usr/include/xrt \
@@ -57,7 +52,7 @@ help::
 all: ${APP_EXE}
 
 $(APP_EXE): $(APP_SRC) $(APP_SRC_CTRL) ${SYSROOT}
-	${CXX} ${GCC_C_FLAGS} $(APP_SRC) $(APP_SRC_CTRL) ${GCC_INCLUDES} $(GCC_L_FLAGS) -o $(APP_EXE)
+	${GCC} ${GCC_C_FLAGS} $(APP_SRC) $(APP_SRC_CTRL) ${GCC_INCLUDES} $(GCC_L_FLAGS) -o $(APP_EXE)
 
 clean:
 	rm -rf *.o ${APP_EXE}

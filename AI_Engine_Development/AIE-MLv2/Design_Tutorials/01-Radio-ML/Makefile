@@ -8,7 +8,7 @@
 export TARGET          ?= hw_emu
 export SYSROOT          = ${YOCTO_ARTIFACTS}/amd-cortexa78-mali-common_meta-edf-app-sdk/sdk/sysroots/cortexa72-cortexa53-amd-linux
 
-export PLATFORM         = ${PLATFORM_REPO_PATHS}/vek385_base_reva/vek385_base_reva.xpfm
+export PLATFORM         = ${PLATFORM_REPO_PATHS}/vek385_base/vek385_base.xpfm
 
 ##############
 # Build Flow #
@@ -22,6 +22,10 @@ help:
 	@echo "Run 'make clean' to remove all the generated files"
 
 all:
+	@test -f aie/radioml_top/data/data_iq.txt || \
+		(cd aie/radioml_top && \
+		PYTHONPATH=$(XILINX_VITIS)/functional_suite/vfs/python:$(XILINX_VITIS)/functional_suite/varray/python:$(XILINX_VITIS)/functional_suite/lib/python:$(XILINX_VITIS)/functional_suite/hil/python:$(PYTHONPATH) \
+		jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1800 gen_vectors.ipynb)
 	$(MAKE) all -C aie/radioml_top
 	$(MAKE) all -C ps_apps
 	$(MAKE) all -C vitis
