@@ -9,15 +9,12 @@ export TARGET                      ?= hw_emu
 
 export AIE_SIM_ONLY                := false
 
-VERSAL_VITIS_PLATFORM      = xilinx_vck190_base_202620_1
+VERSAL_VITIS_PLATFORM      = vck190_base
 VITIS_PLATFORM_DIR         = ${PLATFORM_REPO_PATHS}/${VERSAL_VITIS_PLATFORM}
 export VITIS_PLATFORM_XPFM = ${VITIS_PLATFORM_DIR}/${VERSAL_VITIS_PLATFORM}.xpfm
 
 export PLATFORM            = ${VITIS_PLATFORM_XPFM}
-export SYSROOT             = ${COMMON_IMAGE_VERSAL}/sysroots/cortexa72-cortexa53-amd-linux
-export KERNEL_IMAGE        = ${COMMON_IMAGE_VERSAL}/Image
-export ROOTFS              = ${COMMON_IMAGE_VERSAL}/rootfs.ext4
-export PREBUILT_LINUX_PATH = ${COMMON_IMAGE_VERSAL}
+export SYSROOT             = ${YOCTO_ARTIFACTS}/amd-cortexa72-common_meta-edf-app-sdk/sdk/sysroots/cortexa72-cortexa53-amd-linux
 
 ##############
 # Build Flow #

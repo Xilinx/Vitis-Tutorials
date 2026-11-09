@@ -15,7 +15,7 @@
 
 # Fractional Delay Farrow Filter
 
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
 ## Table of Contents
 
@@ -153,7 +153,7 @@ Alternatively, you can issue `make all`. The console outputs the following:
 
 ```
 *** LOOP_II *** Tile: 24_0	minII: 46	beforeII: 116	afterII: 116	Line: 77	File: farrow_kernel.cpp
-Raw Throughput = 216.3 MSPS
+Raw Throughput = 204.7 MSPS
 Max error LSB = 1
 ```
 
@@ -267,7 +267,7 @@ Implement the changes the `farrow_final/aie` design files. Repeat the earlier ch
 *** LOOP_II *** Tile: 24_1	minII: 3	beforeII: 16	afterII: 3	Line: 66	File: farrow_kernel2.cpp
 *** LOOP_II *** Tile: 24_1	minII: 3	beforeII: 16	afterII: 3	Line: 82	File: farrow_kernel2.cpp
 *** LOOP_II *** Tile: 25_0	minII: 16	beforeII: 29	afterII: 16	Line: 53	File: farrow_kernel1.cpp
-Raw Throughput = 1150.0 MSPS
+Raw Throughput = 1152.1 MSPS
 Max error LSB = 1
 ```
 
@@ -297,9 +297,49 @@ Steady state throughput is 1024/913e-6 = 1122 Msps.
 
 ### Setup and Initialization
 
-IMPORTANT: Install the Vitis 2026.1 software before starting the tutorial. Downloaded the Common Images for Embedded Vitis Platforms from [this link](https://www.xilinx.com/support/download/index.html/content/xilinx/en/downloadNav/embedded-platforms.html).
+IMPORTANT: This tutorial uses the EDF flow. Before building the tutorial, verify you have:
 
-Set the environment variable ```COMMON_IMAGE_VERSAL``` to the full path where you downloaded the Common Images. Then set the environment variable ```PLATFORM_REPO_PATHS``` to the value ```$XILINX_VITIS/base_platforms```. The remaining environment variables are configured in the top level Makefile.
+* Installed AMD Vitis™ 2026.2 software and set `PLATFORM_REPO_PATHS` to the value `<Vitis_tools>/base_platforms`.
+* Created directory `<path-to-design>/yocto_artifacts` and set environment variable YOCTO_ARTIFACTS to that path:
+```
+[shell]% export YOCTO_ARTIFACTS=<path-to-design>/yocto_artifacts
+```
+* From [AMD Embedded Development Framework Documentation downloads page](https://edf.docs.amd.com/en/latest/downloads-and-release-notes.html):
+  * Downloaded `amd-edf-glibc-x86_64-meta-edf-app-sdk-cortexa72-cortexa53-amd-cortexa72-common-toolchain`, run script on terminal and set path output to `<path-to-design>/yocto_artifacts/amd-cortexa72-common_meta-edf-app-sdk/sdk`.
+
+```
+[shell]% ./amd-edf-glibc-x86_64-meta-edf-app-sdk-cortexa72-cortexa53-amd-cortexa72-common-toolchain-26.11+development-S09300005.sh 
+AMD Embedded Development Framework Linux distribution SDK installer version 26.11+development-S09300005
+===================================================================================================
+Enter target directory for SDK (default: /opt/amd-edf/26.11+development-S09300005): <path-to-design>/yocto_artifacts/amd-cortexa72-common_meta-edf-app-sdk/sdk/
+```
+
+  * Downloaded and extract VCK190 QEMU prebuilt image `amd-cortexa72-common_vck190_qemu_prebuilt.tar.gz` and move into `<path-to-design>/yocto_artifacts/`. 
+  * Download and move VCK190 prebuilt EDF image `edf-platform-disk-image-amd-cortexa72-common+versal-vck190-multidomain.rootfs.wic.xz` into `<path-to-design>/yocto_artifacts/versal-vck190-multidomain_edf-platform-disk-image`. 
+  
+### Folder structure
+
+```
+[shell]% cd $YOCTO_ARTIFACTS
+[shell]% tree -L 2 . | grep -v ' -> '
+.
+├── amd-cortexa72-common_meta-edf-app-sdk
+│   └── sdk
+│       ├── environment-setup-cortexa72-cortexa53-amd-linux
+│       ├── site-config-cortexa72-cortexa53-amd-linux
+│       ├── sysroots
+│       └── version-cortexa72-cortexa53-amd-linux
+├── amd-cortexa72-common_vck190_qemu_prebuilt
+│   ├── BOOT-versal-vck190-multidomain-20260609231841.bin
+│   ├── BOOT-versal-vck190-multidomain-20260609231841.qemuboot.conf
+│   ├── combined.qemuboot.conf
+│   ├── edf-platform-disk-image-amd-cortexa72-common.rootfs-20260609231841.qemuboot.conf
+│   ├── edf-platform-disk-image-amd-cortexa72-common.rootfs-20260609231841.wic.qemu-sd
+│   ├── qemu-hw-devicetrees
+│   ├── qemu-qspi-versal-vck190-multidomain-20260609231841.bin
+└── versal-vck190-multidomain_edf-platform-disk-image
+    └── edf-platform-disk-image-amd-cortexa72-common+versal-vck190-multidomain.rootfs.wic.xz
+```
 
 ### Hardware Emulation
 
@@ -308,11 +348,16 @@ Set the environment variable ```COMMON_IMAGE_VERSAL``` to the full path where yo
 [shell]% make clean all TARGET=hw_emu
 ```
 
-This takes about 90 minutes to run. The build process generates ```15-farrow_filter/package``` containing all the files required for hardware emulation. This can be run as shown below. An optional `-g` can be applied to the ```launch_hw_emu.sh``` command to launch the Vivado waveform GUI to observe the top-level AXI signal ports in the design.
-
+This takes about 90 minutes to run. The build process generates ```15-farrow_filter/package``` and ```15-farrow_filter/vitis/edf_qemu_images``` containing all the files required for hardware emulation. This can be run as shown below.
 ```
-[shell]% cd <path-to-design>/15-farrow_filter/package
-[shell]% ./launch_hw_emu.sh -g -run-app embedded_exec.sh
+[shell]% cd <path-to-design>/15-farrow_filter
+[shell]% make run_emu -C vitis TARGET=hw_emu
+```
+
+An optional `-g` can be applied to the ```launch_hw_emu.sh``` command to launch the Vivado waveform GUI to observe the top-level AXI signal ports in the design.
+```
+[shell]% cd <path-to-design>/15-farrow_filter
+[shell]% make run_emu_graphic -C vitis TARGET=hw_emu
 ```
 
 After hardware emulation run is complete, you can measure throughput in Vivado by inspecting the waveforms.
@@ -326,7 +371,21 @@ Throughput measured through the traces is 1024 x 4 x 4/14.43e-6 = 1135 Msps.
 
 After the hardware emulation run completes, the following displays on the terminal. Measure throughput using XRT APIs. For more information, refer to *AI Engine Tools and Flows User Guide* [(UG1076)](https://docs.amd.com/r/en-US/ug1076-ai-engine-environment/XRT-Support-for-Event-APIs).
 
-![figure15](images/farrow_hw_emu_terminal.png)
+```
+4091    :Gold   57      -266    :Actual 57      -266
+4092    :Gold   -42     -480    :Actual -42     -480
+4093    :Gold   -934    -1641   :Actual -934    -1641
+4094    :Gold   -1243   -1814   :Actual -1243   -1814
+4095    :Gold   -1957   -1890   :Actual -1957   -1890
+==============================
+Cycle count: 18039
+Approx Throughput: 4541.27 MB/sec
+Approx Throughput: 1135.32 Msps
+==============================
+
+--- PASSED ---
+amd-edf:/media#
+```
 
 ### Hardware
 
@@ -337,9 +396,49 @@ You can build the design for the VCK190 board using the Makefile as follows:
 [shell]% make clean all TARGET=hw
 ```
 
-The build process generates the SD card image in the ```<path-to-design>/15-farrow_filter/package/sd_card``` folder. After flashing sd_card.img into the sd card, power on the board and run the design. The following is displayed on the terminal.
+The build process generates the wic image in the ```<path-to-design>/15-farrow_filter/vitis/edf_sd_card_images``` folder.
 
-![figure16](images/farrow_hw_terminal.png)
+After flashing the wic image into the sd card, power on the board and run the following commands on terminal:
+
+```
+[  OK  ] Started Serial Getty on ttyAMA0.
++q6E616D65
+AMD Embedded Development Framework Linux distribution 26.11+development-S09221909 amd-edf ttyAMA0
+
+amd-edf login: amd-edf
+Password:
+AMD Embedded Development Framework
+
+WARNING: Embedded Development Framework is a reference Yocto Project
+distribution intended for testing and development purposes only.
+
+amd-edf:~$
+amd-edf:~$
+amd-edf:~$
+amd-edf:~$ sudo -i
+Password:
+root@amd-edf:~# mount /dev/mmcblk0p2 /media
+root@amd-edf:~# cd /media/
+root@amd-edf:/media# ./embedded_exec.sh
+```
+
+The design execution completes with following results
+
+```
+4091    :Gold   57      -266    :Actual 57      -266
+4092    :Gold   -42     -480    :Actual -42     -480
+4093    :Gold   -934    -1641   :Actual -934    -1641
+4094    :Gold   -1243   -1814   :Actual -1243   -1814
+4095    :Gold   -1957   -1890   :Actual -1957   -1890
+==============================
+Cycle count: 17591
+Approx Throughput: 4656.93 MB/sec
+Approx Throughput: 1164.23 Msps
+==============================
+
+--- PASSED ---
+root@amd-edf:/media#
+```
 
 ## Summary and Conclusion
 
