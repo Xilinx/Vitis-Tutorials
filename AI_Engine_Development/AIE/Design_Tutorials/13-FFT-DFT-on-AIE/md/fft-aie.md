@@ -136,14 +136,14 @@ The following table illustrates the impact of using `REPEAT=128` over `REPEAT=1`
 
 In practice, the fundamental 128 KB limit of neighboring AI Engine local tile memory limits batch processing improvements, particularly for larger transforms. Additional techniques are required to further improve throughput.
 
-|Design            |# of AI Engines| `REPEAT`|Throughput (MSPS)| Latency (us)|
-|------------------|---------------|---------|-----------------|-------------|
-|`fft32_r2`        | 1             | 1       | 209             | 0.446       |
-|`fft32_r2`        | 1             | 128     | 315             | 26.2        |
-|`fft32_dsplib`    | 1             | 1       | 225             | 0.423       |
-|`fft32_dsplib`    | 1             | 128     | 358             | 22.85       |
-|`fft_dsplib_split`| 3             | 1       | 381             | 0.392       |
-|`fft_dsplib_ssr`  | 4             | 128     | 531             | 8.604       |
+|Design              |# of AI Engines| `REPEAT`|Throughput (MSPS)| Latency (us)|
+|--------------------|---------------|---------|-----------------|-------------|
+|`fft32_r2`          | 1             | 1       | 209             | 0.446       |
+|`fft32_r2`          | 1             | 128     | 315             | 26.2        |
+|`fft32_dsplib`      | 1             | 1       | 225             | 0.427       |
+|`fft32_dsplib`      | 1             | 128     | 358             | 22.85       |
+|`fft32_dsplib_split`| 3             | 1       | 381             | 0.392       |
+|`fft32_dsplib_ssr`  | 4             | 128     | 530             | 8.624       |
 
 ## Single-Tile DSPlib Design
 
@@ -211,7 +211,7 @@ The following figure shows the AI Engine graph for `fft32_dsplib`. The AI Engine
 
 ## Throughput and Latency Measurements for `fft32_dsplib` Design
 
-The throughput and latency measured using Vitis Analyzer are shown to be 142.4 ns and 423.2 ns, in the following figures. This throughput level is equivalent to 32/142.4e-9 = 225 MSPS. Note that a higher QoR is achieved by the Vitis DSP library IP.
+The throughput and latency measured using Vitis Analyzer are shown to be 142.4 ns and 427.2 ns, in the following figures. This throughput level is equivalent to 32/142.4e-9 = 225 MSPS. Note that a higher QoR is achieved by the Vitis DSP library IP.
 
 ![figure](../images/fft32_dsplib_throughput.png)
 
@@ -232,7 +232,7 @@ The paragraphs and markdown formatting are now correctly formatted.
 
 ## Throughput and Latency Measurements for `fft32_dsplib_split` Design
 
-With the `REPEAT` parameter set to unity, indicating the buffer size was set to match the transform size, the throughput, and latency measured using Vitis Analyzer are shown to be 84 ns and 392 ns, respectively, in the following figures. This throughput level is equivalent to 32/88e-9 = 381 Msps.
+With the `REPEAT` parameter set to unity, indicating the buffer size was set to match the transform size, the throughput, and latency measured using Vitis Analyzer are shown to be 84 ns and 392 ns, respectively, in the following figures. This throughput level is equivalent to 32/84e-9 = 381 Msps.
 
 ![figure](../images/fft32_dsplib_split_throughput.png)
 
@@ -262,7 +262,7 @@ One scaling limitation of the Vitis DSP Library FFT IP is the following. The sup
 
 ## Throughput and Latency measurements for `fft32_dsplib_ssr` Design
 
-With the `REPEAT` parameter set to 128, the throughput and latency as measured using Vitis Analyzer are shown to be 7.716 μs and 8.604 μs, respectively, in the following figures. This throughput level is equivalent to 128*32/7.716e-6 = 531 MSPS. This can be compared to the other FFT-32 designs in the previous table.
+With the `REPEAT` parameter set to 128, the throughput and latency as measured using Vitis Analyzer are shown to be 7.724 μs and 8.624 μs, respectively, in the following figures. This throughput level is equivalent to 128*32/7.724e-6 = 530 MSPS. This can be compared to the other FFT-32 designs in the previous table.
 
 ![figure](../images/fft32_dsplib_ssr_throughput.png)
 

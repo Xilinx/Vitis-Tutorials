@@ -29,11 +29,12 @@ private:
   alignas(aie::vector_decl_align) TT_DATA tbuff[N];
 
   // Twiddle factors:
-  alignas(aie::vector_decl_align) static constexpr TT_TWID    tw1[ 1] = TWID1;
-  alignas(aie::vector_decl_align) static constexpr TT_TWID    tw2[ 2] = TWID2;
-  alignas(aie::vector_decl_align) static constexpr TT_TWID    tw4[ 4] = TWID4;
-  alignas(aie::vector_decl_align) static constexpr TT_TWID    tw8[ 8] = TWID8;
-  alignas(aie::vector_decl_align) static constexpr TT_TWID   tw16[16] = TWID16;
+  static constexpr unsigned TWID_LEN = 16;  // 16 x cint16 = 64 bytes
+  alignas(aie::vector_decl_align) static constexpr TT_TWID    tw1[TWID_LEN] = TWID1;
+  alignas(aie::vector_decl_align) static constexpr TT_TWID    tw2[TWID_LEN] = TWID2;
+  alignas(aie::vector_decl_align) static constexpr TT_TWID    tw4[TWID_LEN] = TWID4;
+  alignas(aie::vector_decl_align) static constexpr TT_TWID    tw8[TWID_LEN] = TWID8;
+  alignas(aie::vector_decl_align) static constexpr TT_TWID   tw16[TWID_LEN] = TWID16;
 
 public:
   // Constructor:
