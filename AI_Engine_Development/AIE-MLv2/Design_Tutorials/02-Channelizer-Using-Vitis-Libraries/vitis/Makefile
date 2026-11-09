@@ -6,14 +6,26 @@
 
 ECHO                  := @echo
 
-QEMU_PREBUILT          := amd-cortexa78-mali-common_vek385_qemu_prebuilt
-export QEMU_COMBINED   := base_camp_images
-export WIC_PARTITION   := edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.wic.ufs:2
+QEMU_PREBUILT          := amd-cortexa78-mali-common_vek385revb_qemu_prebuilt
+export VEK385_PREBUILT := ${YOCTO_ARTIFACTS}/amd-cortexa78-mali-common_edf-platform-disk-image/edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.wic.xz
+export EDF_COMBINED    := base_camp_images
 
 export DUT       = dut
 export XCLBIN    = ${DUT}.xclbin
 
 TARGET         ?= hw
+
+# The QEMU prebuilt ships the UFS image (4096-byte sectors); the board boots the
+# plain SD image (512-byte sectors). parted cannot read either partition table
+# at the other sector size, so both names must track ${TARGET}.
+ifeq (${TARGET},hw)
+  export WIC_FILE      := edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.wic
+  export WIC_SECTORSZ  := 512
+else
+  export WIC_FILE      := edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.wic.ufs
+  export WIC_SECTORSZ  := 4096
+endif
+export WIC_PARTITION   := ${WIC_FILE}:2
 
 export TOP_DIR         := $(abspath ../)
 IP_DIR                := ${TOP_DIR}/aie/channelizer
@@ -43,6 +55,10 @@ export BUILD_DIR      := build_${TARGET}
 export EMBD_EXC       := embedded_exec.sh
 SYSTEM_CFG            := system.cfg
 
+export VPP_BOOT_BIN     := ${SD_CARD}/BOOT.bin
+export QEMU_DEFAULT_BIN := ${EDF_COMBINED}/BOOT-versal-2ve-2vm-vek385-revb-multidomain.bin
+export QEMU_OSPI        := ${EDF_COMBINED}/qemu-ospi.bin
+
 .PHONY: clean all
 
 help::
@@ -54,9 +70,9 @@ help::
 	$(ECHO) "      Command to remove all the generated files."
 
 ifeq (${TARGET},hw)
-  all:	${SD_CARD}
+  all:	${SD_CARD} sd_card_combined copy_wic
 else
-  all:	${SD_CARD} qemu_combined copy_wic
+  all:	${SD_CARD} qemu_combined copy_bin copy_wic
 endif
 
 ${BUILD_DIR}:
@@ -89,8 +105,16 @@ endif
 	@echo 'echo "INFO: Load the pdi and dtbo using fpgautil"'                                  >> ${EMBD_EXC}
 	@echo "fpgautil -b ${DUT}.pdi -o ${DUT}.dtbo"                                              >> ${EMBD_EXC}
 	@echo ""                                                                                   >> ${EMBD_EXC}
-	@echo '# Let the overlay settle before XRT enumerates the device.'                         >> ${EMBD_EXC}
-	@echo 'sleep 10'                                                                           >> ${EMBD_EXC}
+	@echo "# Timing race might occur in hardware"                                                       >> ${EMBD_EXC}
+	@echo "# Wait for ZOCL DRM device readiness see https://adaptivesupport.amd.com/s/article/000041020?language=en_US" >> ${EMBD_EXC}
+	@echo 'for i in $$(seq 1 60); do'                                                                   >> ${EMBD_EXC}
+	@echo '    ls /dev/dri/renderD* 2>/dev/null && break'                                               >> ${EMBD_EXC}
+	@echo '    sleep 1'                                                                                 >> ${EMBD_EXC}
+	@echo 'done'                                                                                        >> ${EMBD_EXC}
+	@echo 'if ! ls /dev/dri/renderD* >/dev/null 2>&1; then'                                             >> ${EMBD_EXC}
+	@echo '    echo "ERROR: DRM device not ready after 60s"'                                            >> ${EMBD_EXC}
+	@echo '    exit 1'                                                                                  >> ${EMBD_EXC}
+	@echo 'fi'                                                                                          >> ${EMBD_EXC}
 	@echo ""                                                                                   >> ${EMBD_EXC}
 	@echo "./host.exe ${DUT}.xclbin"                                                           >> ${EMBD_EXC}
 	@echo 'return_code=$$?'                                                                    >> ${EMBD_EXC}
@@ -111,15 +135,32 @@ ifeq (${TARGET},hw)
 endif
 
 qemu_combined:
-	rm -rf ${QEMU_COMBINED}; \
-	mkdir -p ${QEMU_COMBINED}; \
-	cp -prf ${YOCTO_ARTIFACTS}/${QEMU_PREBUILT}/* ${QEMU_COMBINED}/.; \
+	rm -rf ${EDF_COMBINED}; \
+	mkdir -p ${EDF_COMBINED}; \
+	cp -prf ${YOCTO_ARTIFACTS}/${QEMU_PREBUILT}/* ${EDF_COMBINED}/.; \
+
+${VEK385_PREBUILT}:
+	@echo "ERROR: missing WIC prebuilt file $@"
+	@echo "download the VEK385 wic prebuilt image edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.wic"
+	@exit 1
+
+sd_card_combined: ${VEK385_PREBUILT}
+	rm -rf ${EDF_COMBINED}; \
+	mkdir -p ${EDF_COMBINED}; \
+	cp ${VPP_BOOT_BIN} ${EDF_COMBINED}; \
+	echo "Extracting ..."
+	xz -dc ${VEK385_PREBUILT} > ${EDF_COMBINED}/${WIC_FILE}; \
+
+copy_bin:
+	rm -f ${QEMU_DEFAULT_BIN}
+	cp ${VPP_BOOT_BIN} ${QEMU_DEFAULT_BIN}
+	dd if=${VPP_BOOT_BIN} of=${QEMU_OSPI} bs=4096 conv=notrunc status=none
 
 copy_wic:
 	./run_copy_wic.sh
 
 run_emu:
-	cd ../package && ./launch_hw_emu.sh -qemu-config ../vitis/${QEMU_COMBINED}/combined.qemuboot.conf -login "amd-edf" -password "amd-edf" -run-app " mount /dev/sda2 /media; cd /media; ./${EMBD_EXC}"
+	cd ../package && ./launch_hw_emu.sh -qemu-config ../vitis/${EDF_COMBINED}/combined.qemuboot.conf -login "amd-edf" -password "amd-edf" -run-app " mount /dev/sda2 /media; cd /media; ./${EMBD_EXC}"
 
 clean:
-	rm -rf ${SD_CARD} ${BUILD_DIR} _x ${VSS} *.o ${QEMU_COMBINED} v++* .Xil embedded_run.log xcd.log analyzer_input ${EMBD_EXC} .ipcache
+	rm -rf ${SD_CARD} ${BUILD_DIR} _x ${VSS} *.o ${EDF_COMBINED} v++* .Xil embedded_run.log xcd.log analyzer_input ${EMBD_EXC} .ipcache

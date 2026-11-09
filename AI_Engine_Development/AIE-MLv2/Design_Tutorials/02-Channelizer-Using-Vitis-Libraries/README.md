@@ -79,8 +79,8 @@ Porting the design from AIE-ML (VEK280) to AIE-ML v2 (VEK385) required the follo
 
 ### Hardware Configuration Changes
 
-- Device Part Number**: Changed `--part` in [aie/channelizer/Makefile](aie/channelizer/Makefile) from `xcve2802-vsvh1760-2MP-e-S` (VEK280) to `xc2ve3858-ssva2112-2MP-e-S` (VEK385).
-- Platform**: Changed `platform` in [Top Makefile](Makefile) from `vek280_base` to `vek385_base_reva`.
+- **Device Part Number**: Changed `--part` in [aie/channelizer/Makefile](aie/channelizer/Makefile) from `xcve2802-vsvh1760-2MP-e-S` (VEK280) to `xc2ve3858-ssva2112-2MP-e-S` (VEK385).
+- **Platform**: Changed `platform` in [Top Makefile](Makefile) from `vek280_base` to `vek385_base`.
 
 ### AI Engine Array Changes
 
@@ -93,8 +93,8 @@ Porting the design from AIE-ML (VEK280) to AIE-ML v2 (VEK385) required the follo
 
 - **Embedded Development Framework (EDF)**: For Versal AI Edge Series Gen 2, AMD tools by default use [Segmented Configuration](https://docs.amd.com/r/en-US/ug1273-versal-acap-design/Segmented-Configuration) and [AMD Embedded Development Framework (EDF)](https://edf.docs.amd.com/en/latest/downloads-and-release-notes.html).
   - **Segmented Configuration**: Enables processor boot and DDR memory access before programmable logic (PL) configuration
-  - **Primary Boot**: OSPI firmware image - example pre-built disk image `VEK385 EDF boot firmware Image (OSPI) Image` available from [AMD Adaptive Computing Support Downloads page](https://www.xilinx.com/support/download/index.html/content/xilinx/en/downloadNav/embedded-design-tools.html)
-  - **Secondary Boot**: Linux built using Yocto, also found on the same page: `amd-cortexa78-mali-common_edf-linux-disk-image (SD wic)`
+  - **Primary Boot**: Via JTAG - Load BOOT.bin generated with v++ package command
+  - **Secondary Boot**: Linux built using Yocto prebuilt wic image: `amd-cortexa78-mali-common_edf-linux-disk-image (SD wic)`
   - **Runtime Loading**: The `pl-aie.pdi` (built in this tutorial) is loaded using `fpgautil` along with the device tree
   - **Execution**: Host program points to the `dut.xclbin` for runtime configuration
 
@@ -203,7 +203,7 @@ You can build the polyphase channelizer design from the command line.
 ### Setup and Initialization
 
 > [!NOTE]
-> This tutorial has only been tested and verified on a **Rev-A VEK385** board.
+> This tutorial has only been tested and verified on a **Rev-B VEK385** board.
 > Other board revisions may require different image files or adjustments to these steps.
 
 IMPORTANT: This tutorial uses the EDF flow. Before building the tutorial, verify you have:
@@ -214,7 +214,7 @@ IMPORTANT: This tutorial uses the EDF flow. Before building the tutorial, verify
 [shell]% export YOCTO_ARTIFACTS=<path-to-design>/yocto_artifacts
 ```
 * From [AMD Embedded Development Framework Documentation downloads page](https://edf.docs.amd.com/en/latest/downloads-and-release-notes.html):
-  * Downloaded `amd-edf-glibc-x86_64-meta-edf-app-sdk-cortexa72-cortexa53-amd-cortexa78-mali-common-toolchain`, run script on terminal and set path output to `<path-to-design>/yocto_artifacts/amd-cortexa72-cortexa53-amd-cortexa78-mali-common_meta-edf-app-sdk/sdk`.
+  * Download `amd-edf-glibc-x86_64-meta-edf-app-sdk-cortexa72-cortexa53-amd-cortexa78-mali-common-toolchain`, run script on terminal and set path output to `<path-to-design>/yocto_artifacts/amd-cortexa78-mali-common_meta-edf-app-sdk/sdk`.
   
 
 
@@ -222,12 +222,11 @@ IMPORTANT: This tutorial uses the EDF flow. Before building the tutorial, verify
 [shell]% ./amd-edf-glibc-x86_64-meta-edf-app-sdk-cortexa72-cortexa53-amd-cortexa78-mali-common-toolchain-26.11+development-S10101031.sh 
 AMD Embedded Development Framework Linux distribution SDK installer version 26.11+development-S10101031
 =======================================================================================================
-Enter target directory for SDK (default: /opt/amd-edf/26.11+development-S10101031): <path-to-design>/yocto_artifacts/amd-cortexa72-cortexa53-amd-cortexa78-mali-common_meta-edf-app-sdk/sdk/
+Enter target directory for SDK (default: /opt/amd-edf/26.11+development-S10101031): <path-to-design>/yocto_artifacts/amd-cortexa78-mali-common_meta-edf-app-sdk/sdk/
 ```
 
-  * Downloaded and extract VEK385 QEMU prebuilt image `amd-cortexa78-mali-common_vek385_qemu_prebuilt.tar.gz` and move into `<path-to-design>/yocto_artifacts/`. 
-  * Download and move VEK385 prebuilt EDF image `edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.wic.xz` into `<path-to-design>/yocto_artifacts/versal-vek385-multidomain_edf-platform-disk-image`. 
-  * Download and move VEK385 OSPI boot firmware image `edf-ospi-versal-2ve-2vm-vek385-multidomain.bin` into `<path-to-design>/yocto_artifacts/versal-2ve-2vm-vek385-multidomain_edf-ospi`. This is only required to run the design on hardware, and is not needed for hardware emulation.
+  * Download and extract VEK385 QEMU prebuilt image `amd-cortexa78-mali-common_vek385revb_qemu_prebuilt.tar.gz` and move into `<path-to-design>/yocto_artifacts/`. 
+  * Download and move VEK385 prebuilt EDF image `edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.wic.xz` into `<path-to-design>/yocto_artifacts/amd-cortexa78-mali-common_edf-platform-disk-image`.
 
 ### Folder structure
 
@@ -235,31 +234,30 @@ Enter target directory for SDK (default: /opt/amd-edf/26.11+development-S1010103
 [shell]% cd $YOCTO_ARTIFACTS
 [shell]% tree -L 2 .
 .
-├── amd-cortexa72-cortexa53-amd-cortexa78-mali-common_meta-edf-app-sdk
-|  └── sdk
-|      ├── environment-setup-cortexa72-cortexa53-amd-linux
-|      ├── site-config-cortexa72-cortexa53-amd-linux
-|      ├── sysroots
-|      └── version-cortexa72-cortexa53-amd-linux
-├── amd-cortexa78-mali-common_vek385_qemu_prebuilt
-│   ├── boot.bin -> BOOT-versal-2ve-2vm-vek385-multidomain-20261010103153.bin
-│   ├── BOOT-versal-2ve-2vm-vek385-multidomain-20261010103153.bin
-│   ├── BOOT-versal-2ve-2vm-vek385-multidomain-20261010103153.qemuboot.conf
-│   ├── BOOT-versal-2ve-2vm-vek385-multidomain.bin -> BOOT-versal-2ve-2vm-vek385-multidomain-20261010103153.bin
-│   ├── BOOT-versal-2ve-2vm-vek385-multidomain.qemuboot.conf -> BOOT-versal-2ve-2vm-vek385-multidomain-20261010103153.qemuboot.conf
-│   ├── combined.qemuboot.conf
-│   ├── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs-20261010103153.qemuboot.conf
-│   ├── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs-20261010103153.wic.ufs
-│   ├── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.qemuboot.conf -> edf-platform-disk-image-amd-cortexa78-mali-common.rootfs-20261010103153.qemuboot.conf
-│   ├── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.wic.ufs -> edf-platform-disk-image-amd-cortexa78-mali-common.rootfs-20261010103153.wic.ufs
-│   ├── qemu-hw-devicetrees
-│   ├── qemu-ospi.bin -> qemu-ospi-versal-2ve-2vm-vek385-multidomain-20261010103153.bin
-│   ├── qemu-ospi-versal-2ve-2vm-vek385-multidomain-20261010103153.bin
-│   └── qemu-ospi-versal-2ve-2vm-vek385-multidomain.bin -> qemu-ospi-versal-2ve-2vm-vek385-multidomain-20261010103153.bin
-├── versal-2ve-2vm-vek385-multidomain_edf-ospi
-│   └── edf-ospi-versal-2ve-2vm-vek385-multidomain.bin
-└── versal-vek385-multidomain_edf-platform-disk-image
-    └── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.wic.xz
+├── amd-cortexa78-mali-common_edf-platform-disk-image
+│   └── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.wic.xz
+├── amd-cortexa78-mali-common_meta-edf-app-sdk
+│   └── sdk
+│       ├── environment-setup-cortexa72-cortexa53-amd-linux
+│       ├── site-config-cortexa72-cortexa53-amd-linux
+│       ├── sysroots
+│       └── version-cortexa72-cortexa53-amd-linux
+└── amd-cortexa78-mali-common_vek385revb_qemu_prebuilt
+    ├── boot.bin -> BOOT-versal-2ve-2vm-vek385-revb-multidomain-20261102114855.bin
+    ├── BOOT-versal-2ve-2vm-vek385-revb-multidomain-20261102114855.bin
+    ├── BOOT-versal-2ve-2vm-vek385-revb-multidomain-20261102114855.qemuboot.conf
+    ├── BOOT-versal-2ve-2vm-vek385-revb-multidomain.bin -> BOOT-versal-2ve-2vm-vek385-revb-multidomain-20261102114855.bin
+    ├── BOOT-versal-2ve-2vm-vek385-revb-multidomain.qemuboot.conf -> BOOT-versal-2ve-2vm-vek385-revb-multidomain-20261102114855.qemuboot.conf
+    ├── combined.qemuboot.conf
+    ├── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs-20261102114855.qemuboot.conf
+    ├── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs-20261102114855.wic.ufs
+    ├── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.qemuboot.conf -> edf-platform-disk-image-amd-cortexa78-mali-common.rootfs-20261102114855.qemuboot.conf
+    ├── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.wic.ufs -> edf-platform-disk-image-amd-cortexa78-mali-common.rootfs-20261102114855.wic.ufs
+    ├── qemu-hw-devicetrees
+    ├── qemu-ospi.bin -> qemu-ospi-versal-2ve-2vm-vek385-revb-multidomain-20261102114855.bin
+    ├── qemu-ospi-versal-2ve-2vm-vek385-revb-multidomain-20261102114855.bin
+    └── qemu-ospi-versal-2ve-2vm-vek385-revb-multidomain.bin -> qemu-ospi-versal-2ve-2vm-vek385-revb-multidomain-20261102114855.bin
+
 ```
     
 ### Hardware Emulation
@@ -272,9 +270,48 @@ You can build the channelizer design for hardware emulation using the Makefile a
 [shell]% make run_emu -C vitis TARGET=hw_emu
 ```
 
-This takes about 90 minutes to run. The build process generates a folder `package` which contains all the files required for hardware emulation. Hardware emulation then launches and runs producing the outputs shown below. You can apply an optional `-g` can to the `launch_hw_emu.sh` command to launch Vivado waveform GUI to observe the top-level AXI signal ports in the design. Do this by editing [vitis/Makefile](vitis/Makefile) `run_emu` target.
+This takes about 90 minutes to run. The build process generates a folder `package` which contains all the files required for hardware emulation. Hardware emulation then launches and runs producing the outputs shown below. You can apply an optional `-g` to the `launch_hw_emu.sh` command to launch Vivado waveform GUI to observe the top-level AXI signal ports in the design. Do this by editing [vitis/Makefile](vitis/Makefile) `run_emu` target.
 
-![figure16](images/channelizer_hw_emu.png)
+```
+INFO: Load the pdi and dtbo using fpgautil
+Time taken to load BIN is 18410.000000 Milli Seconds
+BIN FILE loaded through FPGA manager successfully
+Initializing ADF API...
+PASSED:  auto my_device = xrt::device(0)
+XAIEFAL: INFO: Resource group Avail is created.
+XAIEFAL: INFO: Resource group Static is created.
+XAIEFAL: INFO: Resource group Generic is created.
+PASSED:  auto xclbin_uuid = my_device.load_xclbin(dut.xclbin)
+PASSED:  auto my_graph  = xrt::graph(my_device, xclbin_uuid, "aie_dut")
+PASSED:  my_graph.reset()
+PASSED:  my_graph.run( NUM_ITER=-1 )
+PASSED:  auto dma_src = xrt::kernel(my_device, xclbin_uuid, "channelizer_dma_src_wrapper:{dma_src}")
+PASSED:  auto dma_snk = xrt::kernel(my_device, xclbin_uuid, "channelizer_dma_snk_wrapper:{dma_snk}")
+PASSED:  xrt::run dma_src_run = xrt::run(dma_src)
+PASSED:  xrt::run dma_snk_run = xrt::run(dma_snk)
+PASSED:  dma_src_bo = xrt::bo(my_device, DDR_BUFFSIZE_I_BYTES, dma_src.group_id(0) (=4))
+PASSED:  auto dma_src_bo_mapped = dma_src_bo.map<int32_t*>()
+PASSED:  dma_snk_bo = xrt::bo(my_device, DDR_BUFFSIZE_O_BYTES, dma_snk.group_id(0) (=4))
+PASSED:  auto dma_snk_bo_mapped = dma_snk_bo.map<int32_t*>()
+PASSED:  Successfully read input file sig_i.txt
+PASSED:  dma_src_run.set_arg( 0, dma_src_bo )
+PASSED:  dma_src_run.set_arg( 1, LOOP_CNT_I=2 )
+PASSED:  dma_snk_run.set_arg( 0, dma_snk_bo )
+PASSED:  dma_snk_run.set_arg( 1, LOOP_SEL=0 )
+PASSED:  dma_snk_run.set_arg( 2, LOOP_CNT_O=2 )
+PASSED:  dma_snk_run.start()
+PASSED:  dma_src_run.start()
+
+INFO:    Waiting for kernels to end...
+
+PASSED:  dma_snk_run.wait()
+PASSED:  dma_snk_bo.sync(XCL_BO_SYNC_BO_FROM_DEVICE)
+Max Allowed Error: 16384
+Max Actual Error: 25
+
+--- PASSED ---
+INFO: Embedded host run completed.
+```
 
 You can measure throughput by inspecting the traces. The design processes eight transforms, each with 4k samples in 13.584 µs. Throughput = 8 x 4096 / 13.584 = 2412 Msps.
 
@@ -289,20 +326,79 @@ You can build the channelizer design for the VEK385 board using the Makefile as 
 [shell]% make all TARGET=hw
 ```
 
-The build process generates all the design specific files needed to run the design on hardware in the ```package``` folder.
+The build process generates all the design specific files needed to run the design on hardware in the `<path-to-design>/vitis/base_camp_images/` folder.
 
-1. Write the EDF boot firmware (OSPI) to the primary boot device following instructions in [How to Boot a Board Using the Pre-built Images](https://xilinx-wiki.atlassian.net/wiki/spaces/A/pages/3258155011/Discovery+and+Evaluation+AMD+Versal+Device+Portfolio#How-to-Boot-a-Board-Using-the-Pre-built-Images).
-Find the OSPI image in `<path-to-design>/yocto_artifacts/versal-2ve-2vm-vek385-multidomain_edf-ospi`:
-    * For Rev-A board: `edf-ospi-versal-2ve-2vm-vek385-multidomain.bin`
-2. Write `<path-to-design>/yocto_artifacts/versal-vek385-multidomain_edf-platform-disk-image/edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.wic.xz` to the sd_card using your favorite SD imaging tool (Balena Etcher and Win32DiskImager seem to work well).
-3. Put the sd_card in to the board, boot it and log in. (Default username is amd-edf and you will be prompted to set a password.)
-4. Determine the IP address of eth0 on the board using `ip addr show eth0`.
-5. cd `<path-to-design>/package; scp * amd-edf@<ip_address>:~/`
-6. Run the design: `sudo ./embedded_exec.sh`
+1. Write `<path-to-design>/vitis/base_camp_images/edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.wic` to an SD card using your favorite SD imaging tool (Balena Etcher and Win32DiskImager seem to work well).
+2. Put the SD card in the board.
+3. Set Boot mode to JTAG and boot the device using `<path-to-design>/vitis/base_camp_images/BOOT.bin`.
+    * 3.a. Use XSDB to load the `BOOT.bin`.
+
+      ```
+      [shell]% cd <path-to-design>/vitis/base_camp_images
+      [shell]% xsdb
+      xsdb% connect -url <hw_server_host>:3121
+      xsdb% ta
+      xsdb% targets -set -filter {name =~ "Versal*"}
+      xsdb% rst -system
+      xsdb% device program BOOT.bin
+      xsdb% ta
+      ```
+4. Log in, `sudo su`, `cd /storage`, and run the design: `./embedded_exec.sh`
 
 The following displays on the terminal.
 
-![figure18](images/channelizer_hw.png)
+```
+AMD Embedded Development Framework Linux distribution 26.11+release-S11031943 amd-edf ttyAMA1
+
+amd-edf login: amd-edf
+Password:
+AMD Embedded Development Framework
+
+WARNING: Embedded Development Framework is a reference Yocto Project
+distribution intended for testing and development purposes only.
+
+amd-edf:~$ sudo su -
+Password:
+root@amd-edf:~# cd /storage/
+root@amd-edf:/storage# ./embedded_exec.sh
+INFO: Load the pdi and dtbo using fpgautil
+Time taken to load BIN is 188.000000 Milli Seconds
+BIN FILE loaded through FPGA manager successfully
+Initializing ADF API...
+PASSED:  auto my_device = xrt::device(0)
+XAIEFAL: INFO: Resource group Avail is created.
+XAIEFAL: INFO: Resource group Static is created.
+XAIEFAL: INFO: Resource group Generic is created.
+PASSED:  auto xclbin_uuid = my_device.load_xclbin(dut.xclbin)
+PASSED:  auto my_graph  = xrt::graph(my_device, xclbin_uuid, "aie_dut")
+PASSED:  my_graph.reset()
+PASSED:  my_graph.run( NUM_ITER=-1 )
+PASSED:  auto dma_src = xrt::kernel(my_device, xclbin_uuid, "channelizer_dma_src_wrapper:{dma_src}")
+PASSED:  auto dma_snk = xrt::kernel(my_device, xclbin_uuid, "channelizer_dma_snk_wrapper:{dma_snk}")
+PASSED:  xrt::run dma_src_run = xrt::run(dma_src)
+PASSED:  xrt::run dma_snk_run = xrt::run(dma_snk)
+PASSED:  dma_src_bo = xrt::bo(my_device, DDR_BUFFSIZE_I_BYTES, dma_src.group_id(0)  (=4))
+PASSED:  auto dma_src_bo_mapped = dma_src_bo.map<int32_t*>()
+PASSED:  dma_snk_bo = xrt::bo(my_device, DDR_BUFFSIZE_O_BYTES, dma_snk.group_id(0)  (=4))
+PASSED:  auto dma_snk_bo_mapped = dma_snk_bo.map<int32_t*>()
+PASSED:  Successfully read input file sig_i.txt
+PASSED:  dma_src_run.set_arg( 0, dma_src_bo )
+PASSED:  dma_src_run.set_arg( 1, LOOP_CNT_I=2 )
+PASSED:  dma_snk_run.set_arg( 0, dma_snk_bo )
+PASSED:  dma_snk_run.set_arg( 1, LOOP_SEL=0 )
+PASSED:  dma_snk_run.set_arg( 2, LOOP_CNT_O=2 )
+PASSED:  dma_snk_run.start()
+PASSED:  dma_src_run.start()
+
+INFO:    Waiting for kernels to end...
+
+PASSED:  dma_snk_run.wait()
+PASSED:  dma_snk_bo.sync(XCL_BO_SYNC_BO_FROM_DEVICE)
+Max Allowed Error: 16384
+Max Actual Error: 25
+
+--- PASSED ---
+```
 
 ## Summary and Lessons Learned
 
