@@ -16,6 +16,8 @@
 
 ***Version: PetaLinux 2026.1 (VCK190) / PetaLinux 2025.2 (ZCU104)***
 
+> **⚠️ DEPRECATED:** This tutorial customizes the platform software components with the PetaLinux tools. Starting with Vitis 2026.2, the PetaLinux flow is deprecated and will be removed from this repository in the 2027.1 release. AMD recommends switching to the Embedded Development Framework (EDF) flow for new designs.
+
 This module demonstrates platform software components customization. Use the PetaLinux tools to create the Linux image and sysroot with XRT support, together with some more advanced tweaks. Among all the customizations, the XRT installation and ZOCL device tree setup are mandatory. Other customizations are optional. The customization purposes are explained and you can pick your desired customization.
 
 Yocto or third-party Linux development tools can also be used as long as they produce the same Linux output products as PetaLinux.
