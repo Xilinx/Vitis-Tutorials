@@ -3,8 +3,8 @@ category: canary
 platform: [xilinx_vek280_base]
 flow: versal
 env:
-  build: env_setup_versal.sh
-  board: env_setup_versal.sh
+  build: env_setup_yocto_edf.sh
+  board: env_setup_yocto_edf.sh
 targets:
   vitis_hw_emu:
     timeout: 120m

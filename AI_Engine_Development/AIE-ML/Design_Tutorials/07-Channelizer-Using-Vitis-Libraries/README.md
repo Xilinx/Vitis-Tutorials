@@ -15,7 +15,7 @@
 
 # Polyphase Channelizer on AIE-ML using Vitis Libraries
 
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
 ## Table of Contents
 
@@ -429,9 +429,49 @@ You can build the polyphase channelizer design from the command line.
 
 ### Setup & Initialization
 
-IMPORTANT: Before beginning the tutorial, install AMD Vitis™ 2026.1 software. Download the Common Images for Embedded Vitis Platforms from [this link](https://www.xilinx.com/support/download/index.html/content/xilinx/en/downloadNav/embedded-platforms.html).
+>**IMPORTANT:** This tutorial uses the EDF flow. Before building the tutorial, verify you have:
 
-Set the environment variable ```COMMON_IMAGE_VERSAL``` to the full path where you have downloaded the Common Images. Then set the environment variable ```PLATFORM_REPO_PATHS``` to the value ```$XILINX_VITIS/base_platforms```.
+* Installed AMD Vitis™ 2026.2 software and set `PLATFORM_REPO_PATHS` to the value `<Vitis_tools>/base_platforms`.
+* Created a directory `<path-to-design>/yocto_artifacts` and set the environment variable `YOCTO_ARTIFACTS` to that path:
+```
+[shell]% export YOCTO_ARTIFACTS=<path-to-design>/yocto_artifacts
+```
+* From the [AMD Embedded Development Framework Documentation downloads page](https://edf.docs.amd.com/en/latest/downloads-and-release-notes.html):
+  * Downloaded `amd-edf-glibc-x86_64-meta-edf-app-sdk-cortexa72-cortexa53-amd-cortexa72-common-toolchain`, run the script on a terminal and set the output path to `<path-to-design>/yocto_artifacts/amd-cortexa72-common_meta-edf-app-sdk/sdk`.
+
+```
+[shell]% ./amd-edf-glibc-x86_64-meta-edf-app-sdk-cortexa72-cortexa53-amd-cortexa72-common-toolchain-26.11+development-S09300005.sh
+AMD Embedded Development Framework Linux distribution SDK installer version 26.11+development-S09300005
+===================================================================================================
+Enter target directory for SDK (default: /opt/amd-edf/26.11+development-S09300005): <path-to-design>/yocto_artifacts/amd-cortexa72-common_meta-edf-app-sdk/sdk/
+```
+
+  * Downloaded and extracted the VEK280 QEMU prebuilt image `amd-cortexa72-common_vek280_qemu_prebuilt.tar.gz` into `<path-to-design>/yocto_artifacts/`.
+  * Downloaded the VEK280 prebuilt EDF image `edf-platform-disk-image-amd-cortexa72-common+versal-vek280-multidomain.rootfs.wic.xz` into `<path-to-design>/yocto_artifacts/versal-vek280-multidomain_edf-platform-disk-image`.
+
+### Folder Structure
+
+```
+[shell]% cd $YOCTO_ARTIFACTS
+[shell]% tree -L 3 . | grep -v ' -> '
+.
+├── amd-cortexa72-common_meta-edf-app-sdk
+│   └── sdk
+│       ├── environment-setup-cortexa72-cortexa53-amd-linux
+│       ├── site-config-cortexa72-cortexa53-amd-linux
+│       ├── sysroots
+│       └── version-cortexa72-cortexa53-amd-linux
+├── amd-cortexa72-common_vek280_qemu_prebuilt
+│   ├── BOOT-versal-vek280-multidomain-20260930204203.bin
+│   ├── BOOT-versal-vek280-multidomain-20260930204203.qemuboot.conf
+│   ├── combined.qemuboot.conf
+│   ├── edf-platform-disk-image-amd-cortexa72-common.rootfs-20260930204203.qemuboot.conf
+│   ├── edf-platform-disk-image-amd-cortexa72-common.rootfs-20260930204203.wic.qemu-sd
+│   ├── qemu-hw-devicetrees
+│   ├── qemu-ospi-versal-vek280-multidomain-20260930204203.bin
+└── versal-vek280-multidomain_edf-platform-disk-image
+    └── edf-platform-disk-image-amd-cortexa72-common+versal-vek280-multidomain.rootfs.wic.xz
+```
 
 The remaining environment variables are configured in the top level Makefile ```<path-to-design>/Makefile``` file.
 
@@ -444,13 +484,18 @@ You can build the channelizer design for hardware emulation using the Makefile a
 [shell]% make all TARGET=hw_emu
 ```
 
-This takes about 90 minutes to run. The build process generates a folder ```package``` containing all the files required for hardware emulation.
-This runs as shown below.
-An optional `-g` can be applied to the ```launch_hw_emu.sh``` command to launch Vivado waveform GUI to observe the top-level AXI signal ports in the design.
+This takes about 90 minutes to run. The build process generates the ```package``` directory and the ```vitis/edf_qemu_images``` directory containing all the files required for hardware emulation. This can be run as shown below.
 
 ```
-[shell]% cd <path-to-design>/package
-[shell]% ./launch_hw_emu.sh -g -run-app embedded_exec.sh
+[shell]% cd <path-to-design>
+[shell]% make run_emu -C vitis TARGET=hw_emu
+```
+
+An optional graphical run launches the Vivado waveform GUI to observe the top-level AXI signal ports in the design.
+
+```
+[shell]% cd <path-to-design>
+[shell]% make run_emu_graphic -C vitis TARGET=hw_emu
 ```
 After hardware emulation run is complete, you view the following in the terminal.
 
@@ -469,8 +514,17 @@ You can build the channelizer design for the VEK280 board using the Makefile as 
 [shell]% make all TARGET=hw
 ```
 
-The build process generates the SD card image in the ```package/sd_card``` folder.
-After flashing sd_card.img into the sd card, power on the board and run the design.
+The build process generates the wic image in the ```vitis/edf_sd_card_images``` folder.
+
+Flash the wic image to the SD card using balenaEtcher, insert the SD card into the VEK280 board and power ON the board. Log in with user `amd-edf` and password `amd-edf`, then run:
+
+```
+amd-edf:~$ sudo -i
+root@amd-edf:~# mount /dev/mmcblk0p2 /media
+root@amd-edf:~# cd /media
+root@amd-edf:/media# ./embedded_exec.sh
+```
+
 The following is displayed on the terminal.
 
 ![figure18](images/channelizer_hw.png)
