@@ -3,7 +3,7 @@
     "description": "05-Farrow-Filter-GMIO",
     "gui": "false",
     "flow": "versal",
-    "platform_allowlist": [ "vek385"],
+    "platform_allowlist": ["^vek385_base$"],
     "platform_blocklist": [],
     "testinfo": {
         "test_name": "AIE-MLv2_D_06-Fa-Filter--GMIO",
