@@ -1,0 +1,18 @@
+name: AIE-MLv2_D_06-Farrow_Filter
+category: canary
+platform: [vek385_base]
+flow: versal
+env:
+  build: env_setup_yocto_edf.sh
+  board: env_setup_yocto_edf.sh
+targets:
+  vitis_hw_emu:
+    timeout: 180m
+    memory: 64GB
+    run: make -C designs/farrow_final_aie-ml all TARGET=hw_emu && make run_emu -C designs/farrow_final_aie-ml/vitis TARGET=hw_emu
+  vitis_hw_build:
+    timeout: 300m
+    memory: 64GB
+    run: make -C designs/farrow_final_aie-ml all TARGET=hw
+skip:
+  vitis_hw_run: "board run not integrated in CI yet"

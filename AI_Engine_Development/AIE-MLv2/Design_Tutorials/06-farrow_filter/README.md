@@ -15,7 +15,7 @@
 
 # Migrating Fractional Delay Farrow Filter from AIE-ML to AIE-ML v2 Architecture
 
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
 ## Introduction
 
@@ -44,7 +44,7 @@ After reviewing the background on the farrow filter design in AIE and AIE-ML, be
 | Coefficients data type | `int16` |
 | Delay input data type | `int16` |
 
-**IMPORTANT**: Before starting the tutorial, read and follow the *Vitis Software Platform Release Notes* (v2026.1) to set up the software and install the VEK385 base platform.
+**IMPORTANT**: Before starting the tutorial, read and follow the *Vitis Software Platform Release Notes* (v2026.2) to set up the software and install the VEK385 base platform.
 
 Run the following steps:
 
@@ -55,7 +55,11 @@ Follow these instructions to port the design from AIE-ML on VEK280 to AIE-ML v2 
 
 * Change `platform` in [Top Makefile](Makefile) from `xilinx-vek280_base` to `vek385_base`.
 * For Versal AI Edge Series Gen 2, AMD tools default to [Segmented Configuration](https://docs.amd.com/r/en-US/ug1273-versal-acap-design/Segmented-Configuration) and [AMD Embedded Development Framework (EDF)](https://docs.amd.com/r/en-US/ug1304-versal-acap-ssdg/Embedded-Development-Framework-for-Versal-Prime-Series-Gen-2-and-Versal-AI-Edge-Series-Gen-2-Devices).
-* Segmented configuration boots processors in a Versal device and accesses double data rate (DDR) memory before configuring the programmable logic (PL). Boot using a primary firmware image, such as the pre‑built `VEK385 EDF boot firmware Image (OSPI) Image` from [Versal AI Edge Series Gen 2 VEK385 HeadStart Board Early Access Secure Site](https://account.amd.com/en/member/vek385-board-ea.html#tabs-bdeb221ec4-item-2b4db1da1e-tab). Use a secondary image built with Yocto Linux, found in the same location as `EDF Linux® BSP Common SD-Card Image for Cortex A78 devices`. Generate the device tree overlay `pl.dtbo`, using `sdtgen` and `lopper`. After completing these steps, transfer the necessary files to boot and run the design on hardware using `scp`. Load `pl-aie.pdi` and the device tree using `fpgautil`. Execute the host program, pointing to `dut.xclbin`, to run the design on hardware.
+* Segmented configuration boots processors in a Versal device and accesses double data rate (DDR) memory before configuring the programmable logic (PL). Boot using a primary firmware image, such as the BOOT.bin generated with v++ package command. Use JTAG boot mode to load the primary firmware image.
+* Use a secondary image built with Yocto Linux or use the prebuilt VEK385 WIC Image. 
+* v++ package command generates the device tree overlay `pl.dtbo`. 
+* After completing these steps, copy the necessary files into the prebuilt wic image to boot and run the design on hardware. 
+* Load `pl-aie.pdi` and the device tree using `fpgautil`. Execute the host program, pointing to `dut.xclbin`, to run the design on hardware.
 
 ## Table of Contents
 
@@ -87,7 +91,7 @@ Make sure to set the `PLATFORM_REPO_PATHS` environment variable.
 Enter the following command to source the Vitis tool:
 
 ```
-source /<TOOL_INSTALL_PATH>/Vitis/2026.1/settings.sh
+source /<TOOL_INSTALL_PATH>/Vitis/2026.2/settings.sh
 ```
 
 #### Update the Makefile to switch the device from AIE-ML to AIE-ML v2
@@ -95,7 +99,7 @@ source /<TOOL_INSTALL_PATH>/Vitis/2026.1/settings.sh
 Open the Makefile and modify the platform as shown in the following:
 
 ```
-PLATFORM_USE	  := vek385_base_reva
+PLATFORM_USE	  := vek385_base
 ```
 
 Save the file. 
@@ -199,25 +203,64 @@ The following diagram shows the EDF flows. The flow we use in this tutorial call
 
 #### Setup and Initialization
 
-<div style="border-left: 4px solid #2563eb; background: rgba(37, 99, 235, 0.05); padding: 0.75rem 1rem; margin: 1rem 0;">
 
-**ℹ️ Note**
+> [!NOTE]
+> This tutorial has only been tested and verified on a **Rev-B VEK385** board.
+> Other board revisions may require different image files or adjustments to these steps. 
 
-This tutorial has only been tested and verified on a REV-A VEK385 board. Other board revisions may require different image files or adjustments to these steps.
 
-</div>
+IMPORTANT: This tutorial uses the EDF flow. Before building the tutorial, verify you have:
 
-IMPORTANT: Before beginning the tutorial, download and install the following:
+* Installed AMD Vitis™ 2026.2 software and set `PLATFORM_REPO_PATHS` to the value `<Vitis_tools>/base_platforms`.
+* Created directory `<path-to-design>/yocto_artifacts` and set environment variable YOCTO_ARTIFACTS to that path:
+```
+[shell]% export YOCTO_ARTIFACTS=<path-to-design>/yocto_artifacts
+```
+* From [AMD Embedded Development Framework Documentation downloads page](https://edf.docs.amd.com/en/latest/downloads-and-release-notes.html):
+  * Download `amd-edf-glibc-x86_64-meta-edf-app-sdk-cortexa72-cortexa53-amd-cortexa78-mali-common-toolchain`, run script on terminal and set path output to `<path-to-design>/yocto_artifacts/amd-cortexa78-mali-common_meta-edf-app-sdk/sdk`.
+  
 
-* Installed AMD Vitis™ 2026.1 software and set `PLATFORM_REPO_PATHS` to the value `<Vitis_tools>/base_platforms`.
-* Created directory `<path-to-design>/yocto_artifacts` and set environment variable YOCTO_ARTIFACTS to that path.
-* From [AMD Embedded Development Framework Documentation downloads page](https://edf.docs.amd.com/en/latest/downloads-and-release-notes.html) package 26.06:
-  * Downloaded amd-cortexa78-mali-common_meta-edf-app-sdk, run the script and set path output to `<path-to-design>/yocto_artifacts/amd-cortexa78-mali-common_meta-edf-app-sdk/sdk`.
-  * Downloaded VEK385 OSPI Image and move into `<path-to-design>/yocto_artifacts/`. 
-    * For Rev-A board: `edf-ospi-versal-2ve-2vm-vek385-multidomain-20260609231841.bin` 
-  * Downloaded amd-cortexa78-mali-common_edf-linux-disk-image (SD wic), unzip and move into `<path-to-design>/yocto_artifacts/`.
-  * Downloaded amd-cortexa78-mali-common_vek385_qemu_prebuilt, unzip and move into `<path-to-design>/yocto_artifacts/`.
-    * For Rev-A board: `amd-cortexa78-mali-common_vek385_qemu_prebuilt.tar.gz`
+
+```
+[shell]% ./amd-edf-glibc-x86_64-meta-edf-app-sdk-cortexa72-cortexa53-amd-cortexa78-mali-common-toolchain-26.11+development-S10101031.sh 
+AMD Embedded Development Framework Linux distribution SDK installer version 26.11+development-S10101031
+=======================================================================================================
+Enter target directory for SDK (default: /opt/amd-edf/26.11+development-S10101031): <path-to-design>/yocto_artifacts/amd-cortexa78-mali-common_meta-edf-app-sdk/sdk/
+```
+
+  * Download and extract VEK385 QEMU prebuilt image `amd-cortexa78-mali-common_vek385revb_qemu_prebuilt.tar.gz` and move into `<path-to-design>/yocto_artifacts/`. 
+  * Download and move VEK385 prebuilt EDF image `edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.wic.xz` into `<path-to-design>/yocto_artifacts/amd-cortexa78-mali-common_edf-platform-disk-image`. 
+
+##### Folder structure
+
+```
+[shell]% cd $YOCTO_ARTIFACTS
+[shell]% tree -L 2 .
+.
+├── amd-cortexa78-mali-common_edf-platform-disk-image
+│   └── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.wic.xz
+├── amd-cortexa78-mali-common_meta-edf-app-sdk
+│   └── sdk
+│       ├── environment-setup-cortexa72-cortexa53-amd-linux
+│       ├── site-config-cortexa72-cortexa53-amd-linux
+│       ├── sysroots
+│       └── version-cortexa72-cortexa53-amd-linux
+└── amd-cortexa78-mali-common_vek385revb_qemu_prebuilt
+    ├── boot.bin -> BOOT-versal-2ve-2vm-vek385-revb-multidomain-20261026205616.bin
+    ├── BOOT-versal-2ve-2vm-vek385-revb-multidomain-20261026205616.bin
+    ├── BOOT-versal-2ve-2vm-vek385-revb-multidomain-20261026205616.qemuboot.conf
+    ├── BOOT-versal-2ve-2vm-vek385-revb-multidomain.bin -> BOOT-versal-2ve-2vm-vek385-revb-multidomain-20261026205616.bin
+    ├── BOOT-versal-2ve-2vm-vek385-revb-multidomain.qemuboot.conf -> BOOT-versal-2ve-2vm-vek385-revb-multidomain-20261026205616.qemuboot.conf
+    ├── combined.qemuboot.conf
+    ├── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs-20261026205616.qemuboot.conf
+    ├── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs-20261026205616.wic.ufs
+    ├── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.qemuboot.conf -> edf-platform-disk-image-amd-cortexa78-mali-common.rootfs-20261026205616.qemuboot.conf
+    ├── edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.wic.ufs -> edf-platform-disk-image-amd-cortexa78-mali-common.rootfs-20261026205616.wic.ufs
+    ├── qemu-hw-devicetrees
+    ├── qemu-ospi.bin -> qemu-ospi-versal-2ve-2vm-vek385-revb-multidomain-20261026205616.bin
+    ├── qemu-ospi-versal-2ve-2vm-vek385-revb-multidomain-20261026205616.bin
+    └── qemu-ospi-versal-2ve-2vm-vek385-revb-multidomain.bin -> qemu-ospi-versal-2ve-2vm-vek385-revb-multidomain-20261026205616.bin
+```
 
 ##### Host Code with XRT APIs
 
@@ -272,21 +315,60 @@ $ cd <path-to-tutorial>/designs/farrow_final_aie-ml/
 $ make clean all TARGET=hw
 ```
 
-The build process generates all the design specific files needed to run the design on hardware in the ```package``` folder.
+The build process generates all the design specific files needed to run the design on hardware in the ```<path-to-design>/vitis/base_camp_images/``` folder. The design files are written into the `storage` partition of the SD card image, so there is nothing to copy onto the board after it boots.
 
-1. Write the EDF boot firmware (OSPI) to the primary boot device following instructions in [How to Boot a Board Using the Pre-built Images](https://xilinx-wiki.atlassian.net/wiki/spaces/A/pages/3258155011/Discovery+and+Evaluation+AMD+Versal+Device+Portfolio#How-to-Boot-a-Board-Using-the-Pre-built-Images).
-Find the OSPI image in `<path-to-design>/yocto_artifacts`:
-    * For Rev-A board: `edf-ospi-versal-2ve-2vm-vek385-multidomain-20260609231841.bin`
-2. Write `<path-to-design>/yocto_artifacts/edf-platform-disk-image-amd-cortexa78-common.rootfs-20260609231841.wic` to sd_card using your favorite SD imaging tool (Balena Etcher and Win32DiskImager seem to work well).
-3. Put the sd_card into the board, boot it, and log in. (default username is amd-edf and you are prompted to set a password)
-4. Determine the IP address eth0 on the board with `ip addr show eth0`.
-5. cd `<path-to-design>/package; scp * amd-edf@<ip_address>:~/`
-6. Run the design: `sudo ./embedded_exec.sh`
+1. Write `<path-to-design>/vitis/base_camp_images/edf-platform-disk-image-amd-cortexa78-mali-common.rootfs.wic` to sd_card using your favorite SD imaging tool (Balena Etcher and Win32DiskImager seem to work well).
+2. Put the sd_card into the board.
+3. Set Boot mode to JTAG and boot the device using `<path-to-design>/vitis/base_camp_images/BOOT.bin`.
+    * 3.a. Use XSDB to load the `BOOT.bin`.
 
-Note: If you need to change the permissions of the files in the home directory, run the **"chmod +x *"** command. The following displays on the terminal:
+      ```
+      [shell]% cd <path-to-design>/vitis/base_camp_images
+      [shell]% xsdb
+      xsdb% connect -url <hw_server_host>:3121
+      xsdb% ta
+      xsdb% targets -set -filter {name =~ "Versal*"}
+      xsdb% rst -system
+      xsdb% device program BOOT.bin
+      xsdb% ta
+      ```
+4. Log in, `sudo su`, `cd /storage`, and run the design: `./embedded_exec.sh`
 
 ```
-...
+AMD Embedded Development Framework Linux distribution 26.11+release-S10262056 amd-edf ttyAMA1
+
+amd-edf login: amd-edf
+You are required to change your password immediately (administrator enforced).
+New password:
+Retype new password:
+AMD Embedded Development Framework
+
+WARNING: Embedded Development Framework is a reference Yocto Project
+distribution intended for testing and development purposes only.
+
+amd-edf:~$ sudo su -
+
+We trust you have received the usual lecture from the local System
+Administrator. It usually boils down to these three things:
+
+    #1) Respect the privacy of others.
+    #2) Think before you type.
+    #3) With great power comes great responsibility.
+
+For security reasons, the password you type will not be visible.
+
+Password:
+root@amd-edf:~# cd /storage/
+root@amd-edf:/storage# ls
+dut.dtbo  dut.pdi  dut.xclbin  embedded_exec.sh  host.exe
+root@amd-edf:/storage# ./embedded_exec.sh
+INFO: Load the pdi and dtbo using fpgautil
+Time taken to load BIN is 1004.000000 Milli Seconds
+BIN FILE loaded through FPGA manager successfully
+PASSED:  auto my_device = xrt::device(0)
+XAIEFAL: INFO: Resource group Avail is created.
+XAIEFAL: INFO: Resource group Static is created.
+XAIEFAL: INFO: Resource group Generic is created.
 PASSED:  auto xclbin_uuid = my_device.load_xclbin(dut.xclbin)
 PASSED:  auto my_graph  = xrt::graph(my_device, xclbin_uuid, "aie_dut")
 PASSED:  my_graph.reset()
@@ -301,7 +383,6 @@ Throughput of the graph: 2134.22 MSPS
 --- PASSED ---
 GMIO transactions finished
 INFO: Embedded host run completed.
-...
 ```
 
 Note: You can ignore the warnings.
@@ -313,10 +394,10 @@ The following table compares the farrow filter implementation across AIE, AIE-ML
 | Design                  | Tiles for AIE Kernels | Tiles for Buffers | Total Tiles |  Throughput         | Relative MSPS per tile |
 |-------------------------|-----------------------|-------------------|-------------|---------------------|------------------------|
 | farrow - AIE (PLIO)     |       2               | 5                 | 5           | 1135 MSPS (HW_EMU)  | 227.6                  |
-| farrow - AIE-ML (GMIO)  |       5               | 8                 | 8           | 1052 MSPS (HW_EMU)  | 131.5                  |
+| farrow - AIE-ML (GMIO)  |       5               | 8                 | 8           | 1063 MSPS (HW_EMU)  | 132.9                  |
 | farrow - AIE-MLv2 (GMIO)|       5               | 10                | 10          | 1947 MSPS (HW_EMU)  | 194.7                  |
 
-```* Total Tiles: Represents the total count of tiles, including those that have both kernels and buffers within the same tile.```
+```Total Tiles: Represents the total count of tiles, including those that have both kernels and buffers within the same tile.```
 
 ## Conclusion
 

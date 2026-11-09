@@ -8,7 +8,7 @@
 AIE_SIM_ONLY      ?= true
 
 #PLATFORM_USE	  := xilinx_vek280_base_202620_1
-PLATFORM_USE	  := vek385_base_reva
+PLATFORM_USE	  := vek385_base
 PLATFORM          := ${PLATFORM_REPO_PATHS}/${PLATFORM_USE}/${PLATFORM_USE}.xpfm
 
 MY_APP             = farrow_app_adf.cpp
