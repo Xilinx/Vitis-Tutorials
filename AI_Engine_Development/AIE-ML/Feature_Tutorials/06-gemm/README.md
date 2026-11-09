@@ -15,7 +15,7 @@
 
 # Matrix Compute with Vitis Libraries on AIE and AIE-ML
 
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
 ## Introduction
 
@@ -31,10 +31,10 @@ For example, `c11` equals `(a11 x b11) + (a12 x b21)`. Similarly, `c33` equals `
 
 ![Matrix Product](./images/2_Matrix_Product.png)
 
-**IMPORTANT**: Before starting the tutorial, read and follow the *Vitis Software Platform Release Notes* (v2026.1) to set up the software and install the VEK280 base platform.
+**IMPORTANT**: Before starting the tutorial, read and follow the *Vitis Software Platform Release Notes* (v2026.2) to set up the software and install the VEK280 base platform.
 
 Then complete the following steps:
-1. Set your `PLATFORM_REPO_PATHS` environment variable based on the directory where you downloaded the platform.
+1. Set up your `PLATFORM_REPO_PATHS` environment variable to the value `<Vitis_tools>/base_platforms`.
 2. Download the Vitis libraries from https://github.com/Xilinx/Vitis_Libraries. For example: run `git clone https://github.com/Xilinx/Vitis_Libraries.git` to an appropriate directory.
 3. Set the `DSPLIB_ROOT` to the downloaded Vitis libraries path. For example, run `export DSPLIB_ROOT=/<DSP_LIBRARY_PATH>/Vitis_Libraries/dsp`
 
@@ -363,7 +363,7 @@ Close the Vitis analyzer.
 
 | Design              | TP_CASC_LEN | TP_SSR | NPORT_I | NPORT_O | Throughput  |
 |---------------------|-------------|--------|---------|---------|-------------|
-| Design Variant 1    |      1      |    1   |    1    |    1    | 1112 MBPS   |
+| Design Variant 1    |      1      |    1   |    1    |    1    | 1125 MBPS   |
 
 
 ## Design Variant Two: 4-tile Design with TP_CASC_LEN=4
@@ -525,7 +525,7 @@ cd ../../aie-ml/gemm_16x32x8
 Open the ```Makefile``` file and review the code. The only modification is the updated platform name.
 
 ```
-PLATFORM_USE      := xilinx_vek280_base_202610_1
+PLATFORM_USE      := vek280_base
 ```
 
 ### Design Variant 1: Single Tile (AIE-ML)
@@ -581,7 +581,7 @@ $ make profile
 $ make check_sim_output_aie
 ```
 
-At the end of AIE simulation, review the average throughput for the I/O ports. The throughput for the output port is approximately 3164 MB/s.
+At the end of AIE simulation, review the average throughput for the I/O ports. The throughput for the output port is approximately 3091 MB/s.
 
 The expected console output after running the `make check_sim_output_aie` command to verify the results is: 
 ```
@@ -605,7 +605,7 @@ Close the Vitis Analyzer after completing your review.
 | Design              | TP_CASC_LEN | TP_SSR | NPORT_I | NPORT_O | Throughput (AIE)|Throughput (AIE-ML)|
 |---------------------|-------------|--------|---------|---------|-----------------|-------------------|
 | Design Variant 1    |      1      |    1   |    1    |    1    | 1125 MBPS       | 1529 MBPS         |
-| Design Variant 2    |      4      |    1   |    4    |    1    | 2500 MBPS       | 3164 MBPS         |
+| Design Variant 2    |      4      |    1   |    4    |    1    | 2500 MBPS       | 3091 MBPS         |
 | Design Variant 3    |      4      |    2   |    8    |    2    | 4375 MBPS       |                   |
 
 ## Design Variant 3: 8-tile Design with TP_CASC_LEN=4 and TP_SSR=2 (AIE-ML)
@@ -624,7 +624,7 @@ $ make profile
 $ make check_sim_output_aie
 ```
 
-At simulation completion, review the average throughput for the I/O ports. The throughput for the combined output ports (`PLIO_0_o + PLIO_1_o`) is approximately 6614 MB/s.
+At simulation completion, review the average throughput for the I/O ports. The throughput for the combined output ports (`PLIO_0_o + PLIO_1_o`) is approximately 6754 MB/s.
 
 The expected console output after running the `make check_sim_output_aie` command to verify the results is:
 ```
@@ -648,8 +648,8 @@ Close the Vitis Analyzer after completing your review.
 | Design              | TP_CASC_LEN | TP_SSR | NPORT_I | NPORT_O | Throughput (AIE)|Throughput (AIE-ML)|
 |---------------------|-------------|--------|---------|---------|-----------------|-------------------|
 | Design Variant 1    |      1      |    1   |    1    |    1    | 1125 MB/S       | 1529 MB/S         |
-| Design Variant 2    |      4      |    1   |    4    |    1    | 2500 MB/S       | 3164 MB/S         |
-| Design Variant 3    |      4      |    2   |    8    |    2    | 4375 MB/S       | 6614 MB/S         |
+| Design Variant 2    |      4      |    1   |    4    |    1    | 2500 MB/S       | 3091 MB/S         |
+| Design Variant 3    |      4      |    2   |    8    |    2    | 4375 MB/S       | 6754 MB/S         |
 
 
 From the table, for **Design Variant 3**, on the AIE-ML architecture runs approximately **1.5x** faster than the AIE architecture.
