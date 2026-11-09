@@ -27,7 +27,7 @@ catch { config_ip_cache -export [get_ips -all ext_platform_proc_sys_reset_o4_0] 
 catch { config_ip_cache -export [get_ips -all ext_platform_proc_sys_reset_1_0] }
 export_ip_user_files -of_objects [get_files $currpath/custom_pfm_vck190/custom_pfm_vck190.srcs/sources_1/bd/ext_platform/ext_platform.bd] -no_script -sync -force -quiet
 create_ip_run [get_files -of_objects [get_fileset sources_1] $currpath/custom_pfm_vck190/custom_pfm_vck190.srcs/sources_1/bd/ext_platform/ext_platform.bd]
-launch_runs [get_runs *_synth*] -cluster_configuration lsf
+launch_runs [get_runs *_synth*] -jobs 8
 wait_on_runs [get_runs *_synth*]
 export_simulation -of_objects [get_files $currpath/custom_pfm_vck190/custom_pfm_vck190.srcs/sources_1/bd/ext_platform/ext_platform.bd] -directory $currpath/custom_pfm_vck190/custom_pfm_vck190.ip_user_files/sim_scripts -ip_user_files_dir $currpath/custom_pfm_vck190/custom_pfm_vck190.ip_user_files -ipstatic_source_dir $currpath/custom_pfm_vck190/custom_pfm_vck190.ip_user_files/ipstatic -lib_map_path [list {modelsim=$currpath/custom_pfm_vck190/custom_pfm_vck190.cache/compile_simlib/modelsim} {questa=$currpath/custom_pfm_vck190/custom_pfm_vck190.cache/compile_simlib/questa} {xcelium=$currpath/custom_pfm_vck190/custom_pfm_vck190.cache/compile_simlib/xcelium} {vcs=$currpath/custom_pfm_vck190/custom_pfm_vck190.cache/compile_simlib/vcs} {riviera=$currpath/custom_pfm_vck190/custom_pfm_vck190.cache/compile_simlib/riviera}] -use_ip_compiled_libs -force -quiet
 set_property platform.name {vck190} [current_project]
