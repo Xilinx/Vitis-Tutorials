@@ -23,6 +23,7 @@ export PS_EXE         := ../ps_apps/host.exe
 
 export SD_CARD        := $(abspath ../package)
 export BUILD_DIR      := build_${TARGET}
+export EMBD_EXC       := embedded_exec.sh
 
 SYSTEM_CFG            := system.cfg
 
@@ -84,7 +85,32 @@ ${BUILD_DIR}/${XSA}: ${XO} ${GRAPH_O} ${SYSTEM_CFG} | ${BUILD_DIR}
 			--output ${XSA} \
 			2>&1 | tee vpp_link.log
 
-${SD_CARD}: ${BUILD_DIR}/${XSA} ${PS_EXE} ${GRAPH_O} ${STIMULUS_IO}
+${EMBD_EXC}:
+	@echo "#!/bin/bash"                                                                        >> ${EMBD_EXC}
+	@echo "#"                                                                                  >> ${EMBD_EXC}
+	@echo "# Copyright (C) 2024, Advanced Micro Devices, Inc. All rights reserved."            >> ${EMBD_EXC}
+	@echo "# SPDX-License-Identifier: MIT"                                                     >> ${EMBD_EXC}
+	@echo "#"                                                                                  >> ${EMBD_EXC}
+	@echo ""                                                                                   >> ${EMBD_EXC}
+	@echo "export XILINX_XRT=/usr"															   >> ${EMBD_EXC}
+ifeq ("$(TARGET)","hw_emu")
+	@echo "export XCL_EMULATION_MODE=hw_emu"                                                   >> ${EMBD_EXC}
+endif
+	@echo ""                                                                                   >> ${EMBD_EXC}
+	@echo "# Timing race might occur in hardware"                                              >> ${EMBD_EXC}
+	@echo "# Wait for ZOCL DRM device readiness see https://adaptivesupport.amd.com/s/article/000041020?language=en_US" >> ${EMBD_EXC}
+	@echo 'for i in $$(seq 1 60); do'                                                          >> ${EMBD_EXC}
+	@echo '    ls /dev/dri/renderD* 2>/dev/null && break'                                      >> ${EMBD_EXC}
+	@echo '    sleep 1'                                                                        >> ${EMBD_EXC}
+	@echo 'done'                                                                               >> ${EMBD_EXC}
+	@echo 'if ! ls /dev/dri/renderD* >/dev/null 2>&1; then'                                    >> ${EMBD_EXC}
+	@echo '    echo "ERROR: DRM device not ready after 60s"'                                   >> ${EMBD_EXC}
+	@echo '    exit 1'                                                                         >> ${EMBD_EXC}
+	@echo 'fi'                                                                                 >> ${EMBD_EXC}
+	@echo ""                                                                                   >> ${EMBD_EXC}
+	@echo "./host.exe a.xclbin"                                                          	   >> ${EMBD_EXC}
+
+${SD_CARD}: ${BUILD_DIR}/${XSA} ${PS_EXE} ${GRAPH_O} ${STIMULUS_IO} ${EMBD_EXC}
 	cd ${BUILD_DIR} && \
 		v++ --package --debug --save-temps \
 			--target ${TARGET} \
@@ -140,4 +166,4 @@ sd_card_combined:
 	xz -dc ${YOCTO_ARTIFACTS}/${VCK190_PREBUILT}/edf-platform-disk-image-amd-cortexa72-common*vck190-multidomain*.wic.xz > ${EDF_COMBINED}/${WIC_FILE}
 
 clean:
-	rm -rf ${SD_CARD} build_* edf_*
+	rm -rf ${SD_CARD} build_* edf_* ${EMBD_EXC}
