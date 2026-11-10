@@ -13,7 +13,7 @@
 
 # Vitis Classic to Unified Project Migration
 
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
 >**Note**: The content of this tutorial is also available as an on-demand video, featuring a demo walkthrough from the ["Advancing Embedded Development: Migrating to AMD Vitis™ Unified IDE and Exploring Backend Innovations"](https://webinar.amd.com/Advancing-Embedded-Development-Migrating-to-AMD-Vitis-tm-Unified-IDE-and-Exploring-Backend-Innovations/en) webinar.
 
@@ -346,7 +346,7 @@ Below I have a trivial Block Design for the Zynq Ultrascale+ MPSoC which was cre
 
 ![](./images/2023.2_block_design.PNG)
 
-1. Load Vivado 2026.1 tools
+1. Load Vivado 2026.2 tools
 2. Select 'Open Project' and choose the 2023.2 project to be migrated
 
 ![](./images/open_project.PNG)
@@ -363,11 +363,11 @@ To upgrade the IP select 'Report IP Status' and then scroll to the bottom of the
 
 ![](./images/upgradable_ip.PNG)
 
-5. Export the hardware (XSA) and use it to recreate your platform in Vitis Unified 2026.1
+5. Export the hardware (XSA) and use it to recreate your platform in Vitis Unified 2026.2
 
 ## Summary
 
-As we can see above, we migrated successfully from a Vitis Classic IDE to Vitis Unified IDE workspace by mnaully upgrading our vivado project and then using the new XSA file to create a new platform in Vitis Unified 2026.1. It is recommended that users fully evaluate the migrated workspace to make sure everything was ported correctly.
+As we can see above, we migrated successfully from a Vitis Classic IDE to Vitis Unified IDE workspace by mnaully upgrading our vivado project and then using the new XSA file to create a new platform in Vitis Unified 2026.2. It is recommended that users fully evaluate the migrated workspace to make sure everything was ported correctly.
 
 <p class="sphinxhide" align="center"><sub>Copyright © 2020–2026 Advanced Micro Devices, Inc.</sub></p>
 
