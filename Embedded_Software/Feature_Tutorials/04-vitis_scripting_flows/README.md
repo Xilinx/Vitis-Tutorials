@@ -11,7 +11,7 @@
   </tr>
 </table>
 
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
 # Vitis Embedded Scripting Flows
 
@@ -29,7 +29,7 @@ There are commandline API for creating Vitis components, API for extracting the 
 
 There is a script attached to this tutorial if users want to rebuild the XSA used in this tutorial.
 
-Launch Vivado 2025.2 and use the TCL commands below
+Launch Vivado 2026.2 and use the TCL commands below
 
 ```
 cd scripts
@@ -941,6 +941,6 @@ vitis -s unified_workspace.py path/to/xsa
 
 > **Note**: This script is to be used as a reference only.
 
-<p class="sphinxhide" align="center"><sub>Copyright © 2020–2025 Advanced Micro Devices, Inc.</sub></p>
+<p class="sphinxhide" align="center"><sub>Copyright © 2020–2026 Advanced Micro Devices, Inc.</sub></p>
 
 <p class="sphinxhide" align="center"><sup><a href="https://www.amd.com/en/legal/copyright.html">Terms and Conditions</a></sup></p>

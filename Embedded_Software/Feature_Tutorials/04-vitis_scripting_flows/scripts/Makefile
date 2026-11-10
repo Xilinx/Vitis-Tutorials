@@ -5,7 +5,7 @@
 # Author: Stephen MacMahon
 
 SHELL := /bin/bash
-VERSION ?= 2025.2
+VERSION ?= 2026.2
 
 all: clean create_xsa unified_workspace
 
