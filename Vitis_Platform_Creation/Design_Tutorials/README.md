@@ -19,11 +19,6 @@
  <td width="35%" align="center"><b>Tutorial</b>
  <td width="65%" align="center"><b>Description</b>
  </tr>
-  <tr>
- <td align="center"><a href="./02-Edge-AI-ZCU104/README.md">Custom Platform Creation Tutorial on MPSoC</a></td>
- <td>This tutorial demonstrates how you can create a custom Vitis platform on ZCU104 demo board and validate the platform.</td>
- </tr>
-
  <tr>
  <td align="center"><a href="./03_Edge_VCK190/README.md">Custom Platform Creation Tutorial on Versal</a></td>
  <td>This tutorial demonstrates how you can create a custom Vitis platform on VCK190 demo board and validate the platform.</td>

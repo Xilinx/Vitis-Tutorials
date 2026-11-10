@@ -23,7 +23,6 @@ Briefly speaking, a platform is a package that contains the HPFM (`.xsa`) file a
 
 ### Platform Creation Example Quick Access
 
-- For the **ZYNQMP** device family, refer to [ZCU104 platform tutorial](./Design_Tutorials/02-Edge-AI-ZCU104/)
 - For the **Versal** device family, refer to [VCK190 platform tutorial](./Design_Tutorials/03_Edge_VCK190/)
 - For the **DFX** platform, refer to [DFX platform tutorial](./Design_Tutorials/04_Edge_VCK190_DFX/)
 - For the **PetaLinux** customization, refer to [PetaLinux customization](./Feature_Tutorials/02_petalinux_customization/)
@@ -80,22 +79,6 @@ The tutorials under the Vitis Platform Creation category help you learn how to d
   </td>
  </tr>
 
- <tr>
-  <td align="center"><a href="./Design_Tutorials/02-Edge-AI-ZCU104/README.md">Create Vitis Platforms for Zynq UltraScale+ MPSoC</a></td>
-  <td>Zynq UltraScale+ MPSoC</td>
-  <td>ZCU104</td>
-  <td>Flat</td>
-  <td>Vivado &<br>Vitis IDE</td>
-  <td>
-    <b>Highlights</b>: Creating a Vitis platform for Zynq UltraScale+ MPSoC from scratch.
-      <ul>
-        <li><b>Hardware design</b>: Creating the hardware design from scratch without any help from Vivado example design templates. </li>
-        <li><b>Software design</b>: Using `createdts` and Common Image to quick start. </li>
-        <li><b>Verification</b>: Vector Addition and Vitis-AI</li>
-      </ul>
-  
-  </td>
- </tr>
 </table>
 
 ### Feature Tutorials

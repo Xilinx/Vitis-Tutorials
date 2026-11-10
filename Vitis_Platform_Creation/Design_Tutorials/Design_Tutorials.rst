@@ -15,7 +15,6 @@ Vitis Platform Creation: Design Tutorials
    :caption: Design Tutorials
    :hidden:
 
-   Custom Platform Creation Tutorial on MPSoC <./02-Edge-AI-ZCU104/README.md>
    Custom Platform Creation Tutorial on Versal <./03_Edge_VCK190/README.md>
    Custom Versal DFX Platform Creation Tutorial <./04_Edge_VCK190_DFX/README.md>
 
@@ -28,9 +27,6 @@ Vitis Platform Creation: Design Tutorials
    
    * - Tutorial
      - Description
-
-   * - :doc:`Custom Platform Creation Tutorial on MPSoC <./02-Edge-AI-ZCU104/README>`
-     - This tutorial demonstrates how you can create a custom Vitis platform on ZCU104 demo board and validate the platform.
 
    * - :doc:`Custom Platform Creation Tutorial on Versal <./03_Edge_VCK190/README>`
      - This tutorial demonstrates how you can create a custom Vitis platform on VCK190 demo board and validate the platform.
