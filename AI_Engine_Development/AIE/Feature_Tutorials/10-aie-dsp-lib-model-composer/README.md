@@ -15,7 +15,7 @@
 
 # Designing with the AI Engine DSPLib and Vitis Model Composer
 
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
 ## Introduction
 
@@ -26,11 +26,11 @@ The purpose of this tutorial is to provide hands-on experience designing AI Engi
 Install the tools:
 
 * Get and install [MATLAB® and Simulink®](https://www.mathworks.com/products/get-matlab.html?s_tid=gn_getml).
-  * Supported MATLAB® releases: R2025a, R2025b.
+  * Supported MATLAB® releases: R2025a, R2025b, R2026a.
   * Also install the DSP System Toolbox (required for this tutorial).
-* Get and install [Vitis 2026.1](https://www.xilinx.com/support/download.html).
+* Get and install [Vitis 2026.2](https://www.xilinx.com/support/download.html).
 
->**IMPORTANT**: Before beginning the tutorial, read and follow the *Vitis Software Platform Release Notes* (v2026.1) for software set up and VCK190 base platform installation.
+>**IMPORTANT**: Before beginning the tutorial, read and follow the *Vitis Software Platform Release Notes* (v2026.2) for software set up and VCK190 base platform installation.
 
 ## Overview
 
@@ -66,6 +66,8 @@ Channel Filter Norm: 32768
 
 >>
 ```
+
+On MATLAB R2026a, `setupLab` also warns that `firhalfband` will be removed in a future release. The coefficient values above are unchanged.
 
 In the workspace sub-window, review the defined variables:
 
@@ -134,15 +136,16 @@ These are there to help you if you cannot complete any of the four stages.
    * HLS
    * Utilities
 
-   Click the **AI Engine** section. This reveals seven subsections:
+   Click the **AI Engine** section. This reveals eight subsections:
 
    * DSP
    * Interfaces
    * Signal Routing
    * Sinks
+   * Solver
    * Sources
    * Tools
-   * User-Defined functions
+   * User-Defined Functions
 
 6. Click the **DSP** sub-section. There are two sub-menu entries:
 
@@ -158,7 +161,7 @@ These are there to help you if you cannot complete any of the four stages.
     * **Filter coefficients data type**: int16
     * **Filter coefficients**: hb1_aie
     * **Input Window size (Number of samples)**: 2048
-    * **Scale output down by 2**: Shift1
+    * **Scale output down by 2^**: Shift1
     * **Rounding mode**: Floor
     * **Saturation mode**: 0-None
 
@@ -201,7 +204,7 @@ These are there to help you if you cannot complete any of the four stages.
 
 | **Parameter**                     | **HB1**                     | **HB2**                     | **HB3**                     | **Channel Filter**          |
 |-----------------------------------|----------------------------|----------------------------|----------------------------|----------------------------|
-| Filter Block                      | FIR Halfband Decimator    | FIR Halfband Decimator    | FIR Halfband Decimator    | FIR Asymmetric Filter      |
+| Filter Block                      | FIR Halfband Decimator    | FIR Halfband Decimator    | FIR Halfband Decimator    | FIR Asymmetric             |
 | Input/Output Data Type            | `cint16`                  | `cint16`                  | `cint16`                  | `cint16`                  |
 | Filter Coefficients Data Type     | `int16`                   | `int16`                   | `int16`                   | `int16`                   |
 | Filter Coefficients               | `hb1_aie`                 | `hb2_aie`                 | `hb3_aie`                 | `cfi`                     |
@@ -235,7 +238,7 @@ When creating a DSP design, one of the most important parameters to consider is 
 
    Now add a block coming from a standard templated C++ kernel which source is in the directory ``aiecode_src``. This function is a frequency shift operation that is placed after the down sampling chain.
 
-4. Select the block **AIE Kernel** from the **User-defined Functions** section of the AI Engine Library and place it in the canvas:
+4. Select the block **AIE Kernel** from the **User-Defined Functions** section of the AI Engine Library and place it in the canvas:
 
    ![missing image](Images/Image_017.png)
 
@@ -277,7 +280,7 @@ In this stage, you generate the graph code of this design and perform bit-true a
 2. Double-click the block **Model Composer Hub** and select the **Code Generation** tab.
 3. Select the **FIRchain** subsystem, and set the following parameters on the **Analyze** tab:
     * Check **Collect profiling statistics and enable 'printf' for debugging**.
-    * Check **Collect trace data for Vitis Analyzer, view internal signals, and latency**.
+    * Check **Collect data for Vitis Analyzer**.
 4. Click **Analyze**.
 
 Run the Simulink® design to generate the testbench. Generate and compile the graph code. View the source code in ``./code/ip/FIRchain/src/FIRchain.h``:
@@ -287,18 +290,18 @@ Run the Simulink® design to generate the testbench. Generate and compile the gr
 #define __XMC_FIRCHAIN_H__
 
 #include <adf.h>
-#include "./FIR_Halfband_Decimator_e52f70d5/FIR_Halfband_Decimator_e52f70d5.h"
-#include "./FIR_Halfband_Decimator_5d110589/FIR_Halfband_Decimator_5d110589.h"
-#include "./FIR_Halfband_Decimator_f09fd8f2/FIR_Halfband_Decimator_f09fd8f2.h"
-#include "./FIR_Asymmetric_da0a14e6/FIR_Asymmetric_da0a14e6.h"
+#include "./FIR_Halfband_Decimator_e769ce8c/FIR_Halfband_Decimator_e769ce8c.h"
+#include "./FIR_Halfband_Decimator_5f57bbd0/FIR_Halfband_Decimator_5f57bbd0.h"
+#include "./FIR_Halfband_Decimator_f2d966ab/FIR_Halfband_Decimator_f2d966ab.h"
+#include "./FIR_Asymmetric_d84caabf/FIR_Asymmetric_d84caabf.h"
 #include "aiecode_src/FreqShift.h"
 
 class FIRchain_base : public adf::graph {
 public:
-   FIR_Halfband_Decimator_e52f70d5 FIR_Halfband_Decimator;
-   FIR_Halfband_Decimator_5d110589 FIR_Halfband_Decimator1;
-   FIR_Halfband_Decimator_f09fd8f2 FIR_Halfband_Decimator2;
-   FIR_Asymmetric_da0a14e6 FIR_Asymmetric;
+   FIR_Halfband_Decimator_e769ce8c FIR_Halfband_Decimator;
+   FIR_Halfband_Decimator_5f57bbd0 FIR_Halfband_Decimator1;
+   FIR_Halfband_Decimator_f2d966ab FIR_Halfband_Decimator2;
+   FIR_Asymmetric_d84caabf FIR_Asymmetric;
    adf::kernel FreqShift_0;
 
 public:
@@ -375,7 +378,7 @@ Vitis Analyzer launches and you can view the **Graph View**, **Array View**, **T
 
    ![missing image](Images/Image_024.png)
 
-Here the estimated throughput is 28 MSPS instead of the expected 125 MSPS. You can use Vitis Analyzer to track the reason of this throughput reduction. The input stream feeds the data at 250 MSPS instead of the 1000 MSPS specified in the design. This occurs because the input bitwidth is 32 bits at a rate of 250 MHz by default. Confirm this setting at the end of the `FIRchain.h` file.
+Here the estimated throughput is 31 MSPS instead of the expected 125 MSPS. You can use Vitis Analyzer to track the reason of this throughput reduction. The input stream feeds the data at 250 MSPS instead of the 1000 MSPS specified in the design. This occurs because the input bitwidth is 32 bits at a rate of 250 MHz by default. Confirm this setting at the end of the `FIRchain.h` file.
 
 ## Stage 4: Increasing the PLIO Bitwidth and Re-generate
 
@@ -391,11 +394,11 @@ Click **OK**. Place the block just after the input port, and a copy of this bloc
 
 Re-open the **Model Composer Hub** block, and click **Analyze** to re-compile and re-simulate the design.
 
-After the AI Engine simulation, the estimated throughput is 126 MSPS. This is computed from the following timestamped (green) output data, calculated for two full frame periods:
+After the AI Engine simulation, the estimated throughput is 123 MSPS. This is computed from the following timestamped (green) output data, calculated for two full frame periods:
 
 ![missing image](Images/Image_026.png)
 
-This gives around 125 MSPS which is 1/8th of the input sample rate (1 GSPS). This means that the design meets specification.
+This is about 123 MSPS, close to 125 MSPS, which is 1/8th of the input sample rate (1 GSPS). This means that the design meets specification.
 
 ## Conclusion
 

@@ -1,6 +1,6 @@
 
 #######################################################
-Version: Vitis 2026.1
+Version: Vitis 2026.2
 #######################################################
 
-To view the source files for this tutorial, click `here <https://github.com/Xilinx/Vitis-Tutorials/tree/2026.1/AI_Engine_Development/AIE/Feature_Tutorials/10-aie-dsp-lib-model-composer>`_.
+To view the source files for this tutorial, click `here <https://github.com/Xilinx/Vitis-Tutorials/tree/2026.2/AI_Engine_Development/AIE/Feature_Tutorials/10-aie-dsp-lib-model-composer>`_.
