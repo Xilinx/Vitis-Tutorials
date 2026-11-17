@@ -15,7 +15,7 @@
 
 # Migrating Fractional Delay Farrow Filter from AIE to AIE-ML Architecture
 
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
 ## Introduction
 
@@ -35,21 +35,16 @@ Now that you are familiar with the Farrow Filter and its implementation in the A
 
 The design requirements are identical here as you are simply migrating the design to AIE-ML architecture:
 
-| Requirements|
+| Requirement | Value |
 |---|---|
 | Sampling rate | 1 GSPS |
 | I/O data type | `cint16` |
 | Coefficients data type | `int16` |
 | Delay input data type | `int16` |
 
-**IMPORTANT**: Before beginning the tutorial, read and follow *Vitis Software Platform Release Notes* (v2026.1) to set up the software and install the VEK280 base platform.
+**IMPORTANT**: Before beginning the tutorial, read and follow *Vitis Software Platform Release Notes* (v2026.2) to set up the software and install the VEK280 base platform.
 
-Before starting this tutorial, run the following steps:
-
-1. Set up your platform by running the `xilinx-versal-common-v2026.1/environment-setup-cortexa72-cortexa53-amd-linux` script as provided in the platform download. This script sets up the `SYSROOT` and `CXX` variables. If the script is not present, you *must* run `xilinx-versal-common-v2026.1/sdk.sh`.
-2. Set up your ROOTFS to point to the `xilinx-versal-common-v2026.1/rootfs.ext4`.
-3. Set up your IMAGE to point to `xilinx-versal-common-v2026.1/Image`.
-4. Set up your `PLATFORM_REPO_PATHS` environment variable based upon where you downloaded the platform.
+Before starting this tutorial, set your `PLATFORM_REPO_PATHS` environment variable to `<Vitis_tools>/base_platforms`. To build and run the design in hardware emulation or on the VEK280 board, also complete the EDF setup described in [Setup and Initialization](#setup-and-initialization).
 
 ## Table of Contents
 
@@ -85,7 +80,7 @@ Make sure to set the `PLATFORM_REPO_PATHS` environment variable.
 Enter the following command to source the Vitis tool:
 
 ```
-source /<TOOL_INSTALL_PATH>/Vitis/2026.1/settings.sh
+source /<TOOL_INSTALL_PATH>/Vitis/2026.2/settings.sh
 ```
 
 #### Update the Makefile to switch the device from AIE to AIE-ML
@@ -218,7 +213,7 @@ The first command compiles the graph code for the SystemC simulator. The second 
 After the final command execution, the console must output as the following:
 
 ```
-Raw Throughput = 414.5 MSPS
+Raw Throughput = 420.9 MSPS
 Max error LSB = 1
 ```
 
@@ -323,7 +318,7 @@ $ make check_sim_output_aie
 The console must output as the following:
 
 ```
-Raw Throughput = 754.9 MSPS
+Raw Throughput = 754.5 MSPS
 Max error LSB = 1
 ```
 
@@ -341,9 +336,9 @@ The console display the following output:
 ```
 *** [LOOP_II] *** Tile 19_0 minII = 29 achieves II = 29
 *** [LOOP_II] *** Tile 19_0 minII = 29 achieves II = 29
-*** [LOOP_II] *** Tile 19_2 minII = 6 achieves II = 6
-*** [LOOP_II] *** Tile 19_2 minII = 6 achieves II = 6
-*** [LOOP_II] *** Tile 19_2 minII = 6 achieves II = 6
+*** [LOOP_II] *** Tile 19_2 minII = 4 achieves II = 4
+*** [LOOP_II] *** Tile 19_2 minII = 4 achieves II = 4
+*** [LOOP_II] *** Tile 19_2 minII = 4 achieves II = 4
 *** [LOOP_II] *** Tile 19_4 minII = 29 achieves II = 29
 *** [LOOP_II] *** Tile 19_4 minII = 29 achieves II = 29
 ```
@@ -399,7 +394,7 @@ $ make check_sim_output_aie
 The console must output as the following:
 
 ```
-Raw Throughput = 1060.9 MSPS
+Raw Throughput = 1243.3 MSPS
 Max error LSB = 1
 ```
 
@@ -415,11 +410,11 @@ $ vitis_analyzer aiesimulator_output/default.aierun_summary
 
 Graph view shows the five kernels (four for filters and one for final computation). Select the I/O tabs as shown in the preceeding diagram. Observe the Throughput column in the I/O tab.
 
-The output PLIO port throughput shows the value 4243.680066. This throughput value needs to divide by four because the data type used is `cint16`, which is four bytes in size. You get the throughput value as 1060.9 MSPS.
+The output PLIO port throughput shows the value 4973.29. This throughput value needs to divide by four because the data type used is `cint16`, which is four bytes in size. You get the throughput value as 1243.3 MSPS.
 
 You can make a more accurate throughput measurement by measuring the steady state achieved in the final graph iteration. In vitis_analyzer, select the trace view and set markers to measure the throughput of this final iteration as shown in the following.
 
-Because each graph iteration processes 1024 samples, throughput is 1024/1.015 = **1008.9 MSPS**.
+Because each graph iteration processes 1024 samples, throughput is 1024/0.8256 = **1240.31 MSPS**.
 
 Note: In the graph, select the output port which shows the net name, in this case it is net9.
 ![Farrow_Opt2_Trace](./images/Farrow_Opt2_Trace.png)
@@ -440,8 +435,9 @@ The console must output as the following:
 *** [LOOP_II] *** Tile 18_1 minII = 29 achieves II = 29
 *** [LOOP_II] *** Tile 19_0 minII = 29 achieves II = 29
 *** [LOOP_II] *** Tile 19_1 minII = 29 achieves II = 29
-*** [LOOP_II] *** Tile 19_2 minII = 6 achieves II = 6
-*** [LOOP_II] *** Tile 19_2 minII = 6 achieves II = 6
+*** [LOOP_II] *** Tile 19_2 minII = 4 achieves II = 4
+*** [LOOP_II] *** Tile 19_2 minII = 4 achieves II = 4
+*** [LOOP_II] *** Tile 19_2 minII = 4 achieves II = 4
 *** [LOOP_II] *** Tile 19_4 minII = 29 achieves II = 29
 ```
 
@@ -451,9 +447,9 @@ The implementation of `farrow_kernel1.cpp` spans across tiles 18_1, 19_0, 19_1, 
 
 | Design              | Number of Tiles | Throughput  |
 |---------------------|-----------------|-------------|
-| farrow_port_initial |       2         | 338.9 MSPS  |
-| farrow_opt_1        |       3         | 664.9 MSPS  |
-| farrow_opt_2        |       5         | 1008.9 MSPS |
+| farrow_port_initial |       2         | 420.9 MSPS  |
+| farrow_opt_1        |       3         | 754.5 MSPS  |
+| farrow_opt_2        |       5         | 1243.3 MSPS |
 
 Note: Throughput values are measured from Trace.
 
@@ -559,17 +555,55 @@ Max error LSB = 1
 
 #### Review of Tool Flow
 
-The following diagram shows the entire Vitis tool flow, encompassing the development stages for AI kernels, PL kernels, and PS code. After the development of AIE kernels and PL kernels is complete, the subsequent step involves linking `libadf.a` and all `.xo` kernels with the designated platform. Following the linking stage, the output of the linker, which includes `.xsa` and `host.exe`, packages together to generate `.xclbin` and the `SD card image` required for programming the SD card.
-  
-![Tool_Flow](./images/Tool_Flow.png)
+The following diagram shows the entire Vitis tool flow, encompassing the development stages for AI kernels, PL kernels, and PS code. After the development of AIE kernels and PL kernels is complete, the subsequent step involves linking `libadf.a` and all `.xo` kernels with the designated platform. Following the linking stage, the output of the linker, which includes `.xsa` and `host.exe`, packages together to generate `BOOT.bin` and `.xclbin`, which are then copied into the EDF wic image used to boot the board or QEMU.
 
 #### Setup and Initialization
 
-IMPORTANT: Before beginning the tutorial, make sure you have installed AMD Vitis™ 2026.1 software. Make sure you have downloaded the Common Images for Embedded Vitis Platforms from this link.
+IMPORTANT: This tutorial uses the EDF flow. Before building the design, verify you have:
 
-<https://www.xilinx.com/support/download/index.html/content/xilinx/en/downloadNav/embedded-platforms/2025-2.html>
+* Installed AMD Vitis™ 2026.2 software and set `PLATFORM_REPO_PATHS` to the value `<Vitis_tools>/base_platforms`.
+* Created a directory `<path-to-design>/yocto_artifacts` and set the environment variable `YOCTO_ARTIFACTS` to that path:
 
-Set the environment variable ```COMMON_IMAGE_VERSAL``` to the full path where you have downloaded the Common Images. The remaining environment variables are configured in the top level Makefile ```<path-to-tutorial>/designs/farrow_gmio/Makefile```.
+```
+[shell]% export YOCTO_ARTIFACTS=<path-to-design>/yocto_artifacts
+```
+
+* From the [AMD Embedded Development Framework Documentation downloads page](https://edf.docs.amd.com/en/latest/downloads-and-release-notes.html):
+  * Download `amd-edf-glibc-x86_64-meta-edf-app-sdk-cortexa72-cortexa53-amd-cortexa72-common-toolchain`, run the script on a terminal and set the output path to `<path-to-design>/yocto_artifacts/amd-cortexa72-common_meta-edf-app-sdk/sdk`.
+```
+[shell]% ./amd-edf-glibc-x86_64-meta-edf-app-sdk-cortexa72-cortexa53-amd-cortexa72-common-toolchain-26.11+development-S09300005.sh 
+AMD Embedded Development Framework Linux distribution SDK installer version 26.11+development-S09300005
+===================================================================================================
+Enter target directory for SDK (default: /opt/amd-edf/26.11+development-S09300005): <path-to-design>/yocto_artifacts/amd-cortexa72-common_meta-edf-app-sdk/sdk/
+```
+
+  * Download and extract the VEK280 QEMU prebuilt image `amd-cortexa72-common_vek280_qemu_prebuilt.tar.gz` into `<path-to-design>/yocto_artifacts/`.
+  * Download the VEK280 prebuilt EDF image `edf-platform-disk-image-amd-cortexa72-common+versal-vek280-multidomain.rootfs.wic.xz` into `<path-to-design>/yocto_artifacts/versal-vek280-multidomain_edf-platform-disk-image`.
+
+
+##### Folder Structure
+
+```
+[shell]% cd $YOCTO_ARTIFACTS
+[shell]% tree -L 2 .
+.
+├── amd-cortexa72-common_meta-edf-app-sdk
+│   └── sdk
+│       ├── environment-setup-cortexa72-cortexa53-amd-linux
+│       ├── site-config-cortexa72-cortexa53-amd-linux
+│       ├── sysroots
+│       └── version-cortexa72-cortexa53-amd-linux
+├── amd-cortexa72-common_vek280_qemu_prebuilt
+│   ├── BOOT-versal-vek280-multidomain-20260930204203.bin
+│   ├── BOOT-versal-vek280-multidomain-20260930204203.qemuboot.conf
+│   ├── combined.qemuboot.conf
+│   ├── edf-platform-disk-image-amd-cortexa72-common.rootfs-20260930204203.qemuboot.conf
+│   ├── edf-platform-disk-image-amd-cortexa72-common.rootfs-20260930204203.wic.qemu-sd
+│   ├── qemu-hw-devicetrees
+│   ├── qemu-ospi-versal-vek280-multidomain-20260930204203.bin
+└── versal-vek280-multidomain_edf-platform-disk-image
+    └── edf-platform-disk-image-amd-cortexa72-common+versal-vek280-multidomain.rootfs.wic.xz
+```
 
 ##### Host Code with XRT APIs
 
@@ -594,17 +628,21 @@ $ cd <path-to-tutorial>/designs/farrow_gmio/
 $ make clean all TARGET=hw_emu
 ```
 
-This takes about 15 minutes to run. The build process generates a `designs/farrow-gmio/package` folder containing all the files required for hardware emulation.
+This takes about 15 minutes to run. The build process generates the `designs/farrow_gmio/package` folder (`BOOT.bin` and `a.xclbin`) and the `designs/farrow_gmio/vitis/edf_qemu_images` folder containing the wic image and all the files required for hardware emulation.
 
 Enter the following command to run hardware emulation:
 
 ```
-$ cd <path-to-tutorial>/designs/farrow_gmio/package
-$ ./launch_hw_emu.sh -run-app embedded_exec.sh
+$ cd <path-to-tutorial>/designs/farrow_gmio
+$ make run_emu -C vitis TARGET=hw_emu
 ```
 
 ```
 ...
+PASSED:  auto my_device = xrt::device(0)
+XAIEFAL: INFO: Resource group Avail is created.
+XAIEFAL: INFO: Resource group Static is created.
+XAIEFAL: INFO: Resource group Generic is created.
 PASSED:  auto xclbin_uuid = my_device.load_xclbin(a.xclbin)
 PASSED:  auto my_graph  = xrt::graph(my_device, xclbin_uuid, "aie_dut")
 PASSED:  my_graph.reset()
@@ -614,8 +652,10 @@ PASSED:  xrt::aie::profiling handle(my_device);
 INFO:    Started profiling timers...
 
 PASSED:  my_graph.run( ITERATION=4 )
-Throughput of the graph: 4208.8 MB/s
-Throughput of the graph: 1052.2 MSPS
+Throughput of the graph: 4250.73 MB/s
+Throughput of the graph: 1062.68 MSPS
+--- PASSED ---
+GMIO transactions finished
 ...
 ```
 
@@ -633,8 +673,18 @@ $ cd <path-to-tutorial>/designs/farrow_gmio/
 $ make clean all TARGET=hw
 ```
 
-The build process generates the SD card image in the `<path-to-tutorial>/designs/farrow_gmio/package/sd_card` folder.
-You can flash the `sd_card.img` using baleno etcher app. Then insert the SD Card into VEK280 board and power ON the board.
+The build process generates the wic image in the `<path-to-tutorial>/designs/farrow_gmio/vitis/edf_sd_card_images` folder.
+Flash the wic image to the SD card using balenaEtcher, insert the SD card into the VEK280 board and power ON the board. Log in with user `amd-edf` and password `amd-edf`, then run:
+
+```
+AMD Embedded Development Framework Linux distribution 26.11+development-S09302042 amd-edf ttyAMA0
+
+amd-edf login: amd-edf
+amd-edf:~$ sudo -i
+root@amd-edf:~# mount /dev/mmcblk0p2 /media
+root@amd-edf:~# cd /media
+root@amd-edf:/media# ./embedded_exec.sh
+```
 
 ```
 ...
@@ -647,8 +697,8 @@ PASSED:  xrt::aie::profiling handle(my_device);
 INFO:    Started profiling timers...
  
 PASSED:  my_graph.run( ITERATION=4 )
-Throughput of the graph: 4494.18 MB/s
-Throughput of the graph: 1123.55 MSPS
+Throughput of the graph: 4990.25 MB/s
+Throughput of the graph: 1247.56 MSPS
 --- PASSED ---
 GMIO transactions finished
 
@@ -663,8 +713,8 @@ This indicates that approximately twice the number of tiles is required for kern
 
 | Design                 | Tiles for AIE Kernels | Tiles for Buffers | Total Tiles |  Throughput         | Relative MSPS per tile |
 |------------------------|-----------------------|-------------------|-------------|---------------------|------------------------|
-| farrow - AIE (PLIO)    |       2               | 5                 | 5           | 1134.64 MSPS (HW_EMU)  | 226.9                  |
-| farrow - AIE-ML (GMIO) |       5               | 8                 | 8           | 1052.2 MSPS (HW_EMU)  | 131.5                  |
+| farrow - AIE (PLIO)    |       2               | 5                 | 5           | 1135 MSPS (HW_EMU)  | 227                  |
+| farrow - AIE-ML (GMIO) |       5               | 8                 | 8           | 1062.68 MSPS (HW_EMU)  | 132.8                  |
 
 **Note:**Total Tiles: Represents the total count of tiles, including those that have both kernels and buffers within the same tile.
 
@@ -679,6 +729,6 @@ This tutorial has demonstrated the following:
 
 <hr class="sphinxhide"></hr>
 
-<p class="sphinxhide" align="center"><sub>Copyright © 2021–2025 Advanced Micro Devices, Inc.</sub></p>
+<p class="sphinxhide" align="center"><sub>Copyright © 2021–2026 Advanced Micro Devices, Inc.</sub></p>
 
 <p class="sphinxhide" align="center"><sup><a href="https://www.amd.com/en/legal/copyright.html">Terms and Conditions</a></sup></p>

@@ -24,7 +24,8 @@ static const char*    STR_PASSED = "PASSED:  ";
 static const char*    STR_USAGE  = "USAGE:   ";
 static const char*    STR_INFO   = "INFO:    ";
 
-static constexpr double      TARGET_THROUGHPUT = 1061;   // Measured in HW_EMU 2025.2 - 1061
+static constexpr double      TARGET_THROUGHPUT = 1000;   // In 2026.2 - Changing to 1Gsps this is the application target throughput
+//static constexpr double      TARGET_THROUGHPUT = 1243.3;   // Measured in HW_EMU 2025.2 - 1061
 // TARGET_THROUGHPUT = 1124;   // Measured in HW 2025.2 // Keep this as reference for future tool performance
 
 typedef int TDATA;
@@ -130,14 +131,13 @@ int main(int argc, char* argv[])
   std::cout<<"Throughput of the graph: "<<throughput/4<<" MSPS"<<std::endl;
 #endif
 
-bool flag_tp = ( abs(throughput/4 - TARGET_THROUGHPUT) > 0.1*TARGET_THROUGHPUT ) ? 1 : 0;
+bool flag_tp = ( (throughput/4) < TARGET_THROUGHPUT ) ? 1 : 0; //simple check to see if throughput matches application target. No comparison between hw_emu.
 
 
   // ------------------------------------------------------------
   // Post-processing     
   // ------------------------------------------------------------
   int count=0;
-  bool flag = 0;
 
   for(int i=0; i<SAMPLES_PER_ITERATION*8; i++)
   {
@@ -145,7 +145,6 @@ bool flag_tp = ( abs(throughput/4 - TARGET_THROUGHPUT) > 0.1*TARGET_THROUGHPUT )
       // std::cout<<"ERROR:sig_o_Array["<<i<<"]="<<sig_o_Array[i]<<",output_sig_o="<<output_sig_o[i]<<std::endl;
       Output_File << sig_o_Array[i];
       Output_File << " ";
-      // flag = 1;
     } else{
       // std::cout<<"CORRECT:sig_o_Array["<<i<<"]="<<sig_o_Array[i]<<",output_sig_o="<<output_sig_o[i]<<std::endl;
       Output_File << sig_o_Array[i];
@@ -162,7 +161,7 @@ bool flag_tp = ( abs(throughput/4 - TARGET_THROUGHPUT) > 0.1*TARGET_THROUGHPUT )
   Output_File.close();
 
   // Done:
-  if ( flag == 0 && flag_tp == 0 )
+  if ( flag_tp == 0 )
     std::cout << "--- PASSED ---" << std::endl;
   else
     std::cout << "*** FAILED ***" << std::endl;
