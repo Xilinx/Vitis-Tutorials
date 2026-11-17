@@ -13,7 +13,7 @@
 
 # Adaptive Beamforming for Radar: Floating-Point QRD+WBS in an FPGA
 
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
 ## ABSTRACT
 
