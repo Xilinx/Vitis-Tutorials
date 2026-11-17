@@ -31,8 +31,7 @@ public:
 #pragma HLS PIPELINE II=1
       // Write side of buffer:
       TT_DATA val_o = ( pp_w == 0 ) ? TT_DATA(0) : buff[dd_w]; // Sends zeros on initial pulse
-      if ( done_wr == 0 && buff_to_aie.full() == 0 ) {
-        buff_to_aie.write( val_o );
+      if ( done_wr == 0 && buff_to_aie.write_nb( val_o ) ) {
         if ( dd_w == DEPTH-1 ) {
           done_wr = ( pp_w == NPULSE_USE-1 );
           pp_w++;
@@ -41,8 +40,9 @@ public:
         else dd_w++;
       }
       // Read side of buffer:
-      if ( done_rd == 0 && aie_to_buff.empty() == 0 ) { // Avoid blocking if empty
-        buff[dd_r] = aie_to_buff.read();
+      TT_DATA val_i;
+      if ( done_rd == 0 && aie_to_buff.read_nb( val_i ) ) { // Avoid blocking if empty
+        buff[dd_r] = val_i;
         if ( dd_r == DEPTH-1 ) {
           done_rd = ( pp_r == NPULSE_USE-1 );
           pp_r++;

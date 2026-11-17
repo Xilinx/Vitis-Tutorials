@@ -1,10 +1,10 @@
 name: AIE_D_21-Back-Projection-SAR
 category: canary
-platform: [xilinx_vck190_base]
+platform: [vck190_base]
 flow: versal
 env:
-  build: env_setup_versal.sh
-  board: env_setup_versal.sh
+  build: env_setup_yocto_edf.sh
+  board: env_setup_yocto_edf.sh
 targets:
   vitis_hw_build:
     timeout: 300m

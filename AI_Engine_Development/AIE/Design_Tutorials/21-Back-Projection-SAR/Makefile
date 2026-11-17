@@ -4,16 +4,15 @@
 #
 # Author: Mark Rollins
 
-export TARGET        ?= hw
+export TARGET        ?= hw_emu
 
-PLATFORM_NAME		= xilinx_vck190_base_202620_1
-PLATFORM_PATH		= ${PLATFORM_REPO_PATHS}
+PLATFORM_NAME		= vck190_base
 
-export PLATFORM            = ${PLATFORM_PATH}/${PLATFORM_NAME}/${PLATFORM_NAME}.xpfm
-export SYSROOT             = ${COMMON_IMAGE_VERSAL}/sysroots/cortexa72-cortexa53-amd-linux
-export KERNEL_IMAGE        = ${COMMON_IMAGE_VERSAL}/Image
-export ROOTFS              = ${COMMON_IMAGE_VERSAL}/rootfs.ext4
-export PREBUILT_LINUX_PATH = ${COMMON_IMAGE_VERSAL}
+export PLATFORM         = ${PLATFORM_REPO_PATHS}/${PLATFORM_NAME}/${PLATFORM_NAME}.xpfm
+export YOCTO_ARTIFACTS  = /proj/yocto/edf/2026.2/stable/Yocto_edf_2026.2_verified_latest/artifacts
+export YOCTO_COMMON     = amd-cortexa72-common_meta-edf-app-sdk
+export YOCTO_ENV        = ${YOCTO_ARTIFACTS}/${YOCTO_COMMON}/sdk/environment-setup-cortexa72-cortexa53-amd-linux
+export SYSROOT          = ${YOCTO_ARTIFACTS}/amd-cortexa72-common_meta-edf-app-sdk/sdk/sysroots/cortexa72-cortexa53-amd-linux
 
 .PHONY:		all dev1 dev8 clean_dev1 clean_dev8 clean_all
 
