@@ -1,11 +1,7 @@
 # Copyright (C) 2026, Advanced Micro Devices, Inc. All rights reserved.
 # SPDX-License-Identifier: MIT
 #*****************************************************************************************
-enable_beta_device *  
-
-xhub::refresh_catalog [xhub::get_xstores xilinx_board_store]
-xhub::install [xhub::get_xitems xilinx.com:xilinx_board_store:vck190:*] -quiet
-
+enable_beta_device *
 
 # global variables
 set ::platform "vck190"
