@@ -15,7 +15,7 @@
 
 # Digital Down-conversion Chain: Converting from Intrinsics to API
 
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
 ## Introduction
 
@@ -121,9 +121,17 @@ You can build the 32-branch digital down-conversion design using the command lin
 
 ### Setup and Initialization
 
-IMPORTANT: Before beginning the tutorial, install the AMD Vitis™ 2026.1 software platform. Also, download the Common Images for Embedded Vitis Platforms from [this link](https://www.xilinx.com/support/download/index.html/content/xilinx/en/downloadNav/embedded-platforms.html). 
+IMPORTANT: Before beginning the tutorial, install the AMD Vitis™ 2026.2 software platform. Also, this tutorial uses the EDF flow. Before building the tutorial, verify you have:
 
-Set the environment variable ```COMMON_IMAGE_VERSAL``` to the full path where you have downloaded the Common Images. Then set the environment variable ```PLATFORM_REPO_PATHS``` to the value ```$XILINX_VITIS/base_platforms```. The remaining environment variables are configured in the top level Makefile.
+set `PLATFORM_REPO_PATHS` to the value `<Vitis_tools>/base_platforms`.
+
+The environment variables are configured in the top level Makefile ```<path-to-design>/09-ddc_chain/Makefile``` file.
+
+```
+VERSAL_VITIS_PLATFORM      = vck190_base
+VITIS_PLATFORM_DIR         = ${PLATFORM_REPO_PATHS}/${VERSAL_VITIS_PLATFORM}
+export PLATFORM            = ${VITIS_PLATFORM_DIR}/${VERSAL_VITIS_PLATFORM}.xpfm
+```
 
 ### x86 Functional Simulation
 

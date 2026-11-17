@@ -12,7 +12,7 @@ AIE_DATA_DIR := $(PWD)/data
 
 
 AIE_GRAPH_FILES := $(AIE_SRC_DIR)/test.cpp
-PFM_NAME := xilinx_vck190_base_202620_1
+PFM_NAME := vck190_base
 PLATFORM := $(PLATFORM_REPO_PATHS)/$(PFM_NAME)/$(PFM_NAME).xpfm
 
 
@@ -48,7 +48,7 @@ aie:
 
 
 aiesim:
-	aiesimulator --pkg-dir=$(AIE_OUT_DIR)
+	aiesimulator --pkg-dir=$(AIE_OUT_DIR) --dump-vcd=sim
 
 x86sim:
 	x86simulator --pkg-dir=$(AIE_OUT_DIR)

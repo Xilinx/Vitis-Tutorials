@@ -15,7 +15,7 @@
 
 # Polyphase Channelizer
 
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
 ## Table of Contents
 
@@ -180,24 +180,61 @@ Build the polyphase channelizer design from the command line.
 
 ### Setup & Initialization
 
-IMPORTANT: Before beginning the tutorial, make sure you have installed AMD Vitis™ 2026.1 software. Make sure you have downloaded the Common Images for Embedded Vitis Platforms from [this link](https://www.xilinx.com/support/download/index.html/content/xilinx/en/downloadNav/embedded-platforms.html).
+IMPORTANT: This tutorial uses the EDF flow. Before building the tutorial, verify you have:
 
-Set the environment variable ```COMMON_IMAGE_VERSAL``` to the full path where you have downloaded the Common Images. Then set the environment variable ```PLATFORM_REPO_PATHS``` to the value ```$XILINX_VITIS/base_platforms```. Additional information on this process may be found [here](../../../AIE#environment-settings).
+Installed AMD Vitis™ 2026.2 software and set `PLATFORM_REPO_PATHS` to the value `<Vitis_tools>/base_platforms`.
+Created directory `<path-to-design>/yocto_artifacts` and set environment variable YOCTO_ARTIFACTS to that path:
+
+[shell]% export YOCTO_ARTIFACTS=<path-to-design>/yocto_artifacts
+
+From [AMD Embedded Development Framework Documentation downloads page](https://edf.docs.amd.com/en/latest/downloads-and-release-notes.html):
+  * Downloaded `amd-edf-glibc-x86_64-meta-edf-app-sdk-cortexa72-cortexa53-amd-cortexa72-common-toolchain`, run script on terminal and set path output to `<path-to-design>/yocto_artifacts/amd-cortexa72-common_meta-edf-app-sdk/sdk`.
+  
+  ```
+[shell]% ./amd-edf-glibc-x86_64-meta-edf-app-sdk-cortexa72-cortexa53-amd-cortexa72-common-toolchain-26.11+development-S09300005.sh 
+AMD Embedded Development Framework Linux distribution SDK installer version 26.11+development-S09300005
+===================================================================================================
+Enter target directory for SDK (default: /opt/amd-edf/26.11+development-S09300005): <path-to-design>/yocto_artifacts/amd-cortexa72-common_meta-edf-app-sdk/sdk/
+```
+
+  * Downloaded and extract VCK190 QEMU prebuilt image `amd-cortexa72-common_vck190_qemu_prebuilt.tar.gz` and move into `<path-to-design>/yocto_artifacts/`. 
+  * Download and move VCK190 prebuilt EDF image `edf-platform-disk-image-amd-cortexa72-common+versal-vck190-multidomain.rootfs.wic.xz` into `<path-to-design>/yocto_artifacts/versal-vck190-multidomain_edf-platform-disk-image`.
+
+  ### Folder structure
+
+```
+[shell]% cd $YOCTO_ARTIFACTS
+[shell]% tree -L 3 . | grep -v ' -> '
+.
+├── amd-cortexa72-common_meta-edf-app-sdk
+│   └── sdk
+│       ├── environment-setup-cortexa72-cortexa53-amd-linux
+│       ├── site-config-cortexa72-cortexa53-amd-linux
+│       ├── sysroots
+│       └── version-cortexa72-cortexa53-amd-linux
+├── amd-cortexa72-common_vck190_qemu_prebuilt
+│   ├── BOOT-versal-vck190-multidomain-20260609231841.bin
+│   ├── BOOT-versal-vck190-multidomain-20260609231841.qemuboot.conf
+│   ├── combined.qemuboot.conf
+│   ├── edf-platform-disk-image-amd-cortexa72-common.rootfs-20260609231841.qemuboot.conf
+│   ├── edf-platform-disk-image-amd-cortexa72-common.rootfs-20260609231841.wic.qemu-sd
+│   ├── qemu-hw-devicetrees
+│   ├── qemu-qspi-versal-vck190-multidomain-20260609231841.bin
+└── versal-vck190-multidomain_edf-platform-disk-image
+    └── edf-platform-disk-image-amd-cortexa72-common+versal-vck190-multidomain.rootfs.wic.xz
+```
 
 The remaining environment variables are configured in the top level Makefile ```<path-to-design>/04-Polyphase-Channelizer/Makefile``` file.
 
 ```
-RELEASE=2026.1
+RELEASE=2026.2
 
 TOP_DIR                   ?= $(shell readlink -f .)
-PLATFORM_NAME              = xilinx_vck190_base_202610_1
+PLATFORM_NAME              = vck190_base
 PLATFORM_PATH              = ${PLATFORM_REPO_PATHS}
 
 export PLATFORM            = ${PLATFORM_PATH}/${PLATFORM_NAME}/${PLATFORM_NAME}.xpfm
-export SYSROOT             = ${COMMON_IMAGE_VERSAL}/sysroots/cortexa72-cortexa53-amd-linux
-export KERNEL_IMAGE        = ${COMMON_IMAGE_VERSAL}/Image
-export ROOTFS              = ${COMMON_IMAGE_VERSAL}/rootfs.ext4
-export PREBUILT_LINUX_PATH = ${COMMON_IMAGE_VERSAL}
+export SYSROOT             = ${YOCTO_ARTIFACTS}/amd-cortexa72-common_meta-edf-app-sdk/sdk/sysroots/cortexa72-cortexa53-amd-linux
 ```
 
 ### Hardware Emulation
@@ -209,11 +246,11 @@ You can build the channelizer design for hardware emulation using the Makefile a
 [shell]% make all TARGET=hw_emu
 ```
 
-This takes about 90 minutes to run. The build process generates the ```04-Polyphase-Channelizer/package``` folder containing all the files required for hardware emulation. This can be run as shown below. An optional `-g` can be applied to the ```launch_hw_emu.sh``` command to launch the Vivado waveform GUI to observe the top-level AXI signal ports in the design.
+This takes about 90 minutes to run. The build process generates the ```04-Polyphase-Channelizer/package``` folder containing all the files required for hardware emulation. This can be run as shown below. An optional `-g` can be applied to the ```launch_hw_emu.sh``` command to launch the Vivado waveform GUI to observe the top-level AXI signal ports in the design. `-g` added in 2nd command `make run_emu_graphic -C vitis/final TARGET=hw_emu`.
 
 ```
-[shell]% cd <path-to-design>/04-Polyphase-Channelizer/package
-[shell]% ./launch_hw_emu.sh -run-app embedded_exec.sh
+[shell]% make run_emu -C vitis/final TARGET=hw_emu
+[shell]% make run_emu_graphic -C vitis/final TARGET=hw_emu
 ```
 
 ### Hardware
