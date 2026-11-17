@@ -13,7 +13,7 @@
 
 # HLS Micro-Optimization Tutorial using Beamformer IP
 
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
 ## Tutorial Overview
 
