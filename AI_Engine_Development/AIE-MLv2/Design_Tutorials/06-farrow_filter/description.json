@@ -3,6 +3,8 @@
     "description": "05-Farrow-Filter-GMIO",
     "gui": "false",
     "flow": "versal",
+    "configuration": "segmented",
+    "compilation": "edf",
     "platform_allowlist": ["^vek385_base$"],
     "platform_blocklist": [],
     "testinfo": {
@@ -24,12 +26,12 @@
         ],
         "category": "canary",
 	"make_options": [
-            "EMU_CMD=\\\"./launch_hw_emu.sh -qemu-config ../vitis/base_camp_images/combined.qemuboot.conf -login "amd-edf" -password "amd-edf" -run-app " mount /dev/sda2 /media; cd /media; ./embedded_exec.sh" \\\"",
+            "EMU_CMD=\\\"./launch_hw_emu.sh -qemu-config ../vitis/${QEMU_COMBINED}/combined.qemuboot.conf -login \\\"amd-edf\\\" -password \\\"amd-edf\\\" -run-app \\\"mount /dev/sda2 /media; cd /media; ./embedded_exec.sh\\\"\\\"",
             "EMBEDDED_PACKAGE_OUT=./package", 
             "EMBEDDED_EXEC_SCRIPT=./embedded_exec.sh"
 	    ],
         "custom_build_target": {
-            "all": "all"
+            "all": "all -C designs/farrow_final_aie-ml"
         },
         "custom_board_target": "run_test",
         "tasks": {
