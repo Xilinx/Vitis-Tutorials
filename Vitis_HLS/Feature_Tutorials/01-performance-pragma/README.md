@@ -56,9 +56,9 @@ The [design](./src/filter2d_hw.cpp) follows a typical image processing pipeline:
 ```mermaid
 flowchart LR
     M[Global Memory] --> R[ReadFromMem]
-    R -->|coeff_stream| C[Window2D]
-    R -->|pixel_stream| C
-    C -->|window_stream| F[Filter2D]
+    R -->|pixel_stream| C[Window2D]
+    R -->|coefs_stream| F[Filter2D]
+    C -->|window_stream| F
     F -->|output_stream| W[WriteToMem]
     W --> M
 ```
