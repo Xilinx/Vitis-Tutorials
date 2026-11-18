@@ -3,8 +3,10 @@
     "description": "02-Prime-Factor-FFT-AIE-ML",
     "gui": "false",
     "flow": "versal",
+    "configuration": "edf",
+    "compilation": "edf",
 
-    "platform_allowlist": [ "xilinx_vek280_base_2"],
+    "platform_allowlist": [ "^vek280_base$"],
     "platform_blocklist": [],
 
     "testinfo": {

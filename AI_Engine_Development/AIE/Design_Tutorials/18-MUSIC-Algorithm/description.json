@@ -3,8 +3,10 @@
     "description": "18-MUSIC-Algorithm",
     "gui": "false",
     "flow": "versal",
+    "configuration": "edf",
+    "compilation": "edf",
 
-    "platform_allowlist": [ "xilinx_vck190_base_2"],
+    "platform_allowlist": [ "^vck190_base$"],
     "platform_blocklist": [],
 
     "testinfo": {
