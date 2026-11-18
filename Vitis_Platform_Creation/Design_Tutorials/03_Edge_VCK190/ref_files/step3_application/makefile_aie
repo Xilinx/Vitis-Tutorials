@@ -1,22 +1,71 @@
 #/*
-#Copyright (C) 2023, Advanced Micro Devices, Inc. All rights reserved.
+#Copyright (C) 2023-2025, Advanced Micro Devices, Inc. All rights reserved.
 #SPDX-License-Identifier: MIT
 #*/
 
 ############################## Setting up Project Variables ##############################
 TARGET := hw_emu
-SYSROOT := $(EDGE_COMMON_SW)/sysroots/cortexa72-cortexa53-amd-linux
-SD_IMAGE_FILE := $(EDGE_COMMON_SW)/Image
+ROOT_DIR := $(realpath $(dir $(lastword $(MAKEFILE_LIST))))
+SYSROOT := $(YOCTO_ARTIFACTS)/amd-cortexa72-common_meta-edf-app-sdk/sdk/sysroots/cortexa72-cortexa53-amd-linux
+
+# Every generated artifact is scoped by TARGET.  hw_emu and hw produce
+# different .xo/.xsa/.xclbin content under the same basenames, so sharing one
+# output directory makes a hw build silently reuse the hw_emu artifacts.
+TEMP_DIR := ./_x.$(TARGET)
+BUILD_DIR := ./build_dir.$(TARGET)
+AIE_WORKDIR := ./Work.$(TARGET)
+
+# =============================================================================
+# EDF QEMU Configuration
+# =============================================================================
+# The EDF flow boots a Yocto rootfs WIC under QEMU instead of an assembled
+# SD-card image: artifacts are injected with `wic cp` and QEMU is driven by
+# the EDF combined.qemuboot.conf.
+QEMU_COMBINED := edf_qemu_images
+COMBINED := combined
+WIC_FILE := edf-platform-disk-image-amd-cortexa72-common.rootfs.wic.qemu-sd
+WIC_PARTITION := $(WIC_FILE):2
+WIC_BOOT_PARTITION := $(WIC_FILE):1
+
+DISK_IMAGES := amd-cortexa72-common_edf-platform-disk-image
+QEMU_IMAGES := amd-cortexa72-common_vck190_qemu_prebuilt
+# Boot metadata archive prepared by Step 1.  This makefile is copied into
+# aie_work/, so ROOT_DIR is that work dir and step1_vivado/ is two levels up,
+# not one.  step3_application/Makefile normally passes an absolute BMA in,
+# which overrides this default.
+BMA ?= $(ROOT_DIR)/../../step1_vivado/build/vivado/metadata.bma
+
+# BOOT.bin is built by v++ --package out of the boot-metadata archive (bma)
+# embedded in the platform XSA: v++ substitutes this design's PDI and its
+# generated device tree -- which carries the zocl node -- for the EDF reference
+# design's placeholders, then runs bootgen.  copy_bin installs the result over
+# the EDF prebuilt bootloader in the QEMU combined dir.
+VPP_BOOT_BIN = $(PACKAGE_OUT)/BOOT.bin
+BOOT_BIN_BOARD = $(QEMU_COMBINED)/$(COMBINED)/BOOT-versal-vck190-multidomain.bin
+
+# v++ and aiecompiler take the extensible XSA directly; no .xpfm is needed.
+# Both compile and link must use the XSA matching TARGET: handed a bare XSA,
+# v++ validates the target against it and rejects the hardware XSA for a
+# hw_emu build with "[v++ 60-2453] This platform does not support the 'hw_emu'
+# target".  HW_XSA and EMU_XSA are passed in by step3_application/Makefile.
+ifeq ($(TARGET),hw_emu)
+TARGET_XSA := $(EMU_XSA)
+else
+TARGET_XSA := $(HW_XSA)
+endif
 
 EMU_PS := QEMU
 ifeq ($(TARGET), sw_emu)
 EMU_PS := X86
 endif
 
+# Must be := not ?=: CXX is a GNU make built-in default ("g++"), so ?= never
+# takes effect and the host g++ would be used against the aarch64 sysroot.
+# A command-line CXX=... still overrides this.
 ifeq ($(EMU_PS),X86)
-CXX ?= g++
+CXX := g++
 else
-CXX ?= $(XILINX_VITIS)/gnu/aarch64/lin/aarch64-linux/bin/aarch64-linux-gnu-g++
+CXX := $(XILINX_VITIS)/gnu/aarch64/lin/aarch64-linux/bin/aarch64-linux-gnu-g++
 endif
 
 #Check for EMU_PS
@@ -26,21 +75,24 @@ $(error For hw_emu and hw, the design has to run on QEMU. Thus, please give EMU_
 endif
 endif
 
-# Makefile input options
-LINK_OUTPUT := adder.xsa
-XCLBIN := krnl_adder.xclbin
+# Makefile input options.  The basenames are what end up on the guest rootfs,
+# since `wic cp` keeps the basename of the file it copies.
+LINK_OUTPUT := $(BUILD_DIR)/adder.xsa
+XCLBIN := $(BUILD_DIR)/krnl_adder.xclbin
+EMCONFIG := $(BUILD_DIR)/emconfig.json
 
 
 
 # File names and locations
 GRAPH := ./src/graph.cpp
-GRAPH_O := libadf.a
+GRAPH_O := $(BUILD_DIR)/libadf.a
 
 KERNEL := s2mm.cpp mm2s.cpp polar_clip.cpp
-KERNEL_XO := s2mm.xo mm2s.xo polar_clip.xo
+KERNEL_XO := $(TEMP_DIR)/s2mm.xo $(TEMP_DIR)/mm2s.xo $(TEMP_DIR)/polar_clip.xo
 
 HOST_SRCS := ./src/host.cpp
-EXECUTABLE = ./aie_adder
+HOST_OBJ := $(BUILD_DIR)/main.o
+EXECUTABLE = $(BUILD_DIR)/aie_adder
 
 # SoC variables
 RUN_APP_SCRIPT = run_aie.sh
@@ -48,7 +100,7 @@ PACKAGE_OUT = ./package.$(TARGET)
 
 LAUNCH_EMULATOR = $(PACKAGE_OUT)/launch_$(TARGET).sh
 RESULT_STRING = TEST PASSED
-CMD_ARGS = krnl_adder.xclbin
+CMD_ARGS = $(XCLBIN)
 
 CONFIG_FILE := system.cfg
 
@@ -59,7 +111,7 @@ AIECC := aiecompiler
 AIESIM := aiesimulator
 
 AIE_INCLUDE_FLAGS := -include="$(XILINX_VITIS)/aietools/include" -include="./src/" -include="./data" -include="./"
-AIE_FLAGS := --platform $(PLATFORM) $(AIE_INCLUDE_FLAGS) --pl-freq=100 -workdir=./Work
+AIE_FLAGS := --platform $(TARGET_XSA) $(AIE_INCLUDE_FLAGS) --pl-freq=100 --workdir=$(AIE_WORKDIR) --output-archive=$(GRAPH_O)
 
 ifeq ($(TARGET),sw_emu)
 	AIE_FLAGS += --target=x86sim -Xpreproc='-DNDEBUG'       
@@ -67,19 +119,23 @@ else
 	AIE_FLAGS += --target=hw
 endif
 
-VPP_XO_FLAGS := -c -t $(TARGET) --platform $(PLATFORM) --save-temps -g 
-VPP_LINK_FLAGS := -l --platform $(PLATFORM) $(KERNEL_XO) $(GRAPH_O) -t $(TARGET) --save-temps -g --config $(CONFIG_FILE) -o $(LINK_OUTPUT)
+VPP_XO_FLAGS := -c -t $(TARGET) --platform $(TARGET_XSA) --save-temps -g --temp_dir $(TEMP_DIR)
+VPP_LINK_FLAGS := -l --platform $(TARGET_XSA) $(KERNEL_XO) $(GRAPH_O) -t $(TARGET) --save-temps -g --temp_dir $(TEMP_DIR) --config $(CONFIG_FILE) -o $(LINK_OUTPUT)
 
-GCC_FLAGS := -Wall -c \
+# No trailing "-MD -MT": -MT takes an argument, so it would swallow the first
+# flag of GCC_INCLUDES and silently drop that include directory.
+GCC_FLAGS := -Wall -Wextra -c \
+			 -std=c++17 \
 			 -Wno-int-to-pointer-cast \
-			 --sysroot=$(SYSROOT) -Wall -Wextra -O0 -g3 -std=c++17 -MD -MT
+			 -O0 -g3 \
+			 --sysroot=$(SYSROOT)
 
-GCC_INCLUDES := -I${XILINX_VITIS}/include \
-				-I$(SYSROOT)/usr/include/xrt \
+GCC_INCLUDES := -I$(SYSROOT)/usr/include/xrt \
+				-I$(SYSROOT)/usr/include \
 				-I./ -I./src/ \
 				-I${XILINX_VITIS}/aietools/include \
-				-I${XILINX_VITIS}/include
-
+				-I${XILINX_VITIS}/include \
+				-I$(SYSROOT)/usr/include/xrt
 
 GCC_LIB := -lxrt_core -lxrt_coreutil \
 		   -L$(SYSROOT)/usr/lib \
@@ -96,15 +152,74 @@ else
 endif
 endif
 
-.PHONY: all clean cleanall docs emconfig
+.PHONY: all clean cleanall ultraclean docs emconfig kernels graph build host sd_card run test qemu_combined copy_bin insert_image start_emu
 ifeq ($(EMU_PS), X86)
 all:  kernels graph build host emconfig sd_card
 else
 all:   kernels graph build host emconfig sd_card
 endif
 
-emconfig:
-	emconfigutil --platform $(PLATFORM) --od .
+# Generated from the linked XSA (not the .xpfm) so the topology matches the
+# design the guest actually boots, as in Versal_w_EDF/VCK190.
+emconfig: $(EMCONFIG)
+$(EMCONFIG): $(LINK_OUTPUT)
+	emconfigutil --platform $(LINK_OUTPUT) --od $(BUILD_DIR) --nd 1
+
+# =============================================================================
+# EDF QEMU Helpers
+# =============================================================================
+qemu_combined:
+	@echo "Preparing QEMU combined images..."
+	rm -rf $(QEMU_COMBINED)
+	@mkdir -p $(QEMU_COMBINED)/$(COMBINED)
+	@if ls $(YOCTO_ARTIFACTS)/$(DISK_IMAGES)/*.wic* >/dev/null 2>&1; then \
+		cp -prf $(YOCTO_ARTIFACTS)/$(DISK_IMAGES)/* $(QEMU_COMBINED)/$(COMBINED)/; \
+		cp -prf $(YOCTO_ARTIFACTS)/$(QEMU_IMAGES)/* $(QEMU_COMBINED)/$(COMBINED)/; \
+	else \
+		echo "Error: Required WIC files not found under $(YOCTO_ARTIFACTS)/$(DISK_IMAGES)."; \
+		exit 1; \
+	fi
+
+# Boot the BOOT.bin we just built, not the generic EDF prebuilt one.  Only our
+# BOOT.bin contains this design's PDI and a device tree with the zyxclmm_drm
+# (xlnx,zocl-versal) node; without it zocl never binds and the host application
+# dies with "No such device with index '0'".
+copy_bin:
+	@if [ -f $(VPP_BOOT_BIN) ]; then \
+		echo "Installing locally-built $(VPP_BOOT_BIN) as $(BOOT_BIN_BOARD)"; \
+		cp -f $(VPP_BOOT_BIN) $(BOOT_BIN_BOARD); \
+		rm -f $(QEMU_COMBINED)/$(COMBINED)/boot.bin; \
+		ln -sf $(notdir $(BOOT_BIN_BOARD)) $(QEMU_COMBINED)/$(COMBINED)/boot.bin; \
+	else \
+		echo "ERROR: $(VPP_BOOT_BIN) not found -- v++ did not generate BOOT.bin."; \
+		echo "       The platform XSA's metadata.bma is probably malformed (see"; \
+		echo "       v++ 82-12113).  Booting the generic EDF BOOT.BIN instead would"; \
+		echo "       give a device tree with no zocl node, so XRT would report"; \
+		echo "       'No such device with index 0'."; \
+		exit 1; \
+	fi
+
+insert_image:
+	@echo "Inserting images into base WIC..."
+	@bash -c '\
+	unset LD_LIBRARY_PATH; \
+	source $(XILINX_VITIS)/data/emulation/qemu/comp/qemu_edf/environment-setup-x86_64-amdedfsdk-linux; \
+	wic cp --sector-size=512 ./$(QEMU_COMBINED)/$(COMBINED)/boot.bin ./$(QEMU_COMBINED)/$(COMBINED)/$(WIC_BOOT_PARTITION); \
+	wic cp --sector-size=512 ../$(RUN_APP_SCRIPT) ./$(QEMU_COMBINED)/$(COMBINED)/$(WIC_PARTITION); \
+	wic cp --sector-size=512 $(EXECUTABLE) ./$(QEMU_COMBINED)/$(COMBINED)/$(WIC_PARTITION); \
+	wic cp --sector-size=512 $(XCLBIN) ./$(QEMU_COMBINED)/$(COMBINED)/$(WIC_PARTITION); \
+	if [ -f $(EMCONFIG) ]; then \
+	  wic cp --sector-size=512 $(EMCONFIG) ./$(QEMU_COMBINED)/$(COMBINED)/$(WIC_PARTITION); \
+	else \
+	  echo "WARNING: emconfig.json not found (XRT cosim may not find the device)"; \
+	fi; \
+	echo "Images inserted into $(WIC_FILE)"'
+
+start_emu:
+	$(ROOT_DIR)/$(PACKAGE_OUT)/launch_hw_emu.sh \
+		-qemu-config $(ROOT_DIR)/$(QEMU_COMBINED)/$(COMBINED)/$(COMBINED).qemuboot.conf \
+		-login "amd-edf" -password "amd-edf" \
+		-run-app "mount /dev/mmcblk0p2 /media; cd /media; ./$(RUN_APP_SCRIPT)" | tee run_app.log; exit $${PIPESTATUS[0]}
 
 ######################################################
 # This step compiles the HLS C kernels and creates an ADF Graph
@@ -113,21 +228,25 @@ emconfig:
 kernels: $(KERNEL_XO)
 	@echo "COMPLETE: Kernels Created."	
 
-s2mm.xo: src/s2mm.cpp
+$(TEMP_DIR)/s2mm.xo: src/s2mm.cpp $(TARGET_XSA)
+	@mkdir -p $(TEMP_DIR)
 	$(VPP) $(VPP_XO_FLAGS) -k $(basename $(notdir $<)) $< -o $@
-mm2s.xo: src/mm2s.cpp
+$(TEMP_DIR)/mm2s.xo: src/mm2s.cpp $(TARGET_XSA)
+	@mkdir -p $(TEMP_DIR)
 	$(VPP) $(VPP_XO_FLAGS) -k $(basename $(notdir $<)) $< -o $@
-polar_clip.xo: src/polar_clip.cpp
+$(TEMP_DIR)/polar_clip.xo: src/polar_clip.cpp $(TARGET_XSA)
+	@mkdir -p $(TEMP_DIR)
 	$(VPP) $(VPP_XO_FLAGS) -k $(basename $(notdir $<)) $< -o $@
 
 graph:  $(GRAPH_O)
 
 aiesim: $(GRAPH_O)
-	$(AIESIM) --pkg-dir=./Work 
+	$(AIESIM) --pkg-dir=$(AIE_WORKDIR)
 
-$(GRAPH_O): $(GRAPH)
+$(GRAPH_O): $(GRAPH) $(TARGET_XSA)
+	@mkdir -p $(BUILD_DIR)
 	$(AIECC) $(AIE_FLAGS) $(GRAPH)
-	@echo "COMPLETE: libadf.a created."      
+	@echo "COMPLETE: $(GRAPH_O) created."
 #####################################################
 
 ########################################################
@@ -136,8 +255,9 @@ $(GRAPH_O): $(GRAPH)
 # that will be used to run the design on the platform.
 build:  $(LINK_OUTPUT)
 
-$(LINK_OUTPUT): $(KERNEL_XO) $(GRAPH_O) 
-	$(VPP) $(VPP_LINK_FLAGS) || (echo "task: [xclbin] failed error code: $$?"; exit 1)       
+$(LINK_OUTPUT): $(KERNEL_XO) $(GRAPH_O) $(TARGET_XSA)
+	@mkdir -p $(BUILD_DIR)
+	$(VPP) $(VPP_LINK_FLAGS) || (echo "task: [xclbin] failed error code: $$?"; exit 1)
 	@echo "COMPLETE:.xsa created"
 ########################################################
 
@@ -145,11 +265,12 @@ $(LINK_OUTPUT): $(KERNEL_XO) $(GRAPH_O)
 # For hardware and hardware emulation, compile the PS code and generate the aie_adder executable. This is needed for creating the sd_card.
 host: $(EXECUTABLE)
 
-$(EXECUTABLE): $(HOST_SRCS) 
-ifneq ($(EMU_PS), X86)
-endif 
-		$(CXX) $(HOST_SRCS) $(GCC_FLAGS) $(GCC_INCLUDES) -o main.o
-		$(CXX) *.o $(GCC_LIB) -o $(EXECUTABLE)
+# Link the object we just built rather than a *.o glob: the glob picks up
+# stale objects left over from an earlier target and silently links them in.
+$(EXECUTABLE): $(HOST_SRCS)
+	@mkdir -p $(BUILD_DIR)
+	$(CXX) $(HOST_SRCS) $(GCC_FLAGS) $(GCC_INCLUDES) -o $(HOST_OBJ)
+	$(CXX) $(HOST_OBJ) $(GCC_LIB) -o $(EXECUTABLE)
 	@echo "COMPLETE: Host application created."
 ############################################################################################################################
 
@@ -157,41 +278,37 @@ endif
 # Depending on the TARGET, it'll either generate the PDI for hw_emu or hw.
 sd_card:  $(LINK_OUTPUT) $(XCLBIN)	
 
-$(XCLBIN): $(GRAPH_O) $(KERNEL_XO) $(EXECUTABLE)
+$(XCLBIN): $(GRAPH_O) $(KERNEL_XO) $(EXECUTABLE) $(BMA)
 ifeq ($(TARGET),$(filter $(TARGET),sw_emu hw_emu))
 ifeq ($(EMU_PS), X86)
 	v++ $(VPP_PFLAGS) -p -t $(TARGET) \
-                 --package.defer_aie_run \
-                 --platform $(PLATFORM) \
-                 --package.out_dir $(PACKAGE_OUT) \
-                 $(LINK_OUTPUT) $(GRAPH_O) -o $(XCLBIN)
-else
-	v++ $(VPP_PFLAGS) -p -t $(TARGET) \
-		--platform $(PLATFORM) \
-		--package.out_dir $(PACKAGE_OUT) \
-		--package.rootfs $(EDGE_COMMON_SW)/rootfs.ext4 \
-		--package.generate_sdcard \
-		--package.image_format=ext4 \
-		--package.boot_mode=sd \
-		--package.kernel_image $(SD_IMAGE_FILE) \
 		--package.defer_aie_run \
-		--package.sd_file ../$(RUN_APP_SCRIPT) \
-		--package.sd_file aie_adder $(LINK_OUTPUT) $(GRAPH_O) -o $(XCLBIN)
+		--platform $(TARGET_XSA) \
+		--package.bma $(BMA) \
+		--package.out_dir $(PACKAGE_OUT) \
+		$(LINK_OUTPUT) $(GRAPH_O) -o $(XCLBIN)
+else
+# EDF: package against the linked (fixed) XSA with -f rather than against the
+# original platform.  The BMA supplies the boot components and board metadata;
+# v++ combines them with this design's PDI and generated device tree.
+# No --package.rootfs/.kernel_image/.bl31/.uboot: v++ 2026.2 deprecates them
+# for EDF platforms.  The rootfs is the EDF Yocto WIC, populated separately by
+# insert_image, and the design is loaded by XRT from the xclbin at run time.
+	rm -rf $(PACKAGE_OUT)
+	v++ $(VPP_PFLAGS) -p -t $(TARGET) \
+		--package.bma $(BMA) \
+		--package.out_dir $(PACKAGE_OUT) \
+		--package.defer_aie_run \
+		-s -f $(LINK_OUTPUT) $(GRAPH_O) -o $(XCLBIN)
 	@echo "COMPLETE: emulation package created."
 endif
 else
+	rm -rf $(PACKAGE_OUT)
 	v++ $(VPP_PFLAGS) -p -t hw \
-		--platform $(PLATFORM) \
+		--package.bma $(BMA) \
 		--package.out_dir $(PACKAGE_OUT) \
-		--package.rootfs $(EDGE_COMMON_SW)/rootfs.ext4 \
-		--package.generate_sdcard \
-		--package.image_format=ext4 \
-		--package.boot_mode=sd \
-		--package.kernel_image=$(SD_IMAGE_FILE) \
 		--package.defer_aie_run \
-		--package.sd_file ../$(RUN_APP_SCRIPT) \
-		--package.sd_file aie_adder $(LINK_OUTPUT) $(GRAPH_O) -o $(XCLBIN)
-
+		-s -f $(LINK_OUTPUT) $(GRAPH_O) -o $(XCLBIN)
 	@echo "COMPLETE: hw package created."
 endif
 
@@ -205,7 +322,10 @@ ifeq ($(TARGET),$(filter $(TARGET),sw_emu hw_emu))
 ifeq ($(EMU_PS), X86)
 	XCL_EMULATION_MODE=$(TARGET) $(EXECUTABLE) $(CMD_ARGS)
 else
-	bash -c '$(LAUNCH_EMULATOR) -run-app $(RUN_APP_SCRIPT) | tee run_app.log; exit $${PIPESTATUS[0]}'
+	$(MAKE) qemu_combined
+	$(MAKE) copy_bin
+	$(MAKE) insert_image
+	$(MAKE) start_emu
 endif
 else
 	@echo "Hardware build, no emulation executed."
@@ -216,26 +336,28 @@ ifeq ($(TARGET),$(filter $(TARGET),sw_emu hw_emu))
 ifeq ($(EMU_PS), X86)
 	XCL_EMULATION_MODE=$(TARGET) $(EXECUTABLE) $(CMD_ARGS)
 else
-	bash -c '$(LAUNCH_EMULATOR) -run-app $(RUN_APP_SCRIPT) | tee run_app.log; exit $${PIPESTATUS[0]}'
+	$(MAKE) qemu_combined
+	$(MAKE) copy_bin
+	$(MAKE) insert_image
+	$(MAKE) start_emu
 endif
 else
 	@echo "Hardware build, no emulation executed."
 endif
 
-check_edge_sw:
-ifndef EDGE_COMMON_SW
-	$(error EDGE_COMMON_SW variable is not set, please download and use the pre-built image from https://www.xilinx.com/support/download/index.html/content/xilinx/en/downloadNav/embedded-platforms.html)
-endif
-
 ############################## Cleaning Rules ##############################
-# Cleaning stuff
+# Remove only this TARGET's outputs, so the other target's build survives.
 clean:
-	-$(RMDIR) $(EXECUTABLE) $(XCLBIN)/{*sw_emu*,*hw_emu*} 
-	-$(RMDIR) profile_* TempConfig system_estimate.xtxt *.rpt *.csv *.o *.xo *.xpe *.xsa cfg qemu_dts_files emu_qemu_scripts *.db sim *.sh *.a 
-	-$(RMDIR) /src/sw/*.ll /src/pl_kernels/*.ll src/aie/*.ll *v++* .Xil emconfig.json dltmp* xmltmp* *.log *.jou *.wcfg *.wdb *bin* *summary* *.BIN *.bif *.exe Work *.log *.txt 
+	-rm -rf $(BUILD_DIR) $(TEMP_DIR) $(AIE_WORKDIR) $(PACKAGE_OUT)
+	-rm -rf profile_* TempConfig system_estimate.xtxt *.rpt *.csv *.xpe cfg qemu_dts_files emu_qemu_scripts *.db sim
+	-rm -rf *v++* .Xil dltmp* xmltmp* *.log *.jou *.wcfg *.wdb *summary*
 
+# Remove the outputs of every target, plus the QEMU scratch area.
 cleanall: clean
-	-$(RMDIR) build_dir* sd_card*
-	-$(RMDIR) package.* run_app.sh 
-	-$(RMDIR) _x* *xclbin.run_summary qemu-memory-_* emulation _vimage start_simulation.sh *.xclbin
+	-rm -rf build_dir.* _x.* Work.* package.* sd_card*
+	-rm -rf $(QEMU_COMBINED) run_app.log
+	-rm -rf *xclbin.run_summary qemu-memory-_* emulation _vimage start_simulation.sh
+
+# The top-level Makefile's ultraclean target recurses into this directory.
+ultraclean: cleanall
 

@@ -1,0 +1,9 @@
+{
+    "main_board_dtsi": "versal-vck190-reva.dtsi",
+    "apu_linux_yamls": [
+      "vck190-linux-overlay.yaml",
+      "versal-linux-only-base.yaml"
+    ],
+    "domain_yaml": "vck190-linux-overlay.yaml",
+    "hier_name": "VitisRegion"
+}

@@ -17,8 +17,8 @@
 
 The AMD Versal™ adaptive SoC platform has various boot stages. You need to isolate the failing stage to find more details of trouble shooting.
 
-- For ***Xilinx Versal Platform Loader and Manager*** stage issues, it loads PDI file and initialize each components. Check the the AMD Vivado™ Design Sutie settings if this step halts or report errors.
-- If the boot hangs at the U-boot stage, check the device tree configuration. If SD card circuit does not support high-speed, add no-1-8-v for the SD controller node. U-boot will look for `boot.scr` and `system.dtb` on the fat32 partition of SD card if it is in the SD boot mode. Make sure these two files are available.
+- For ***Xilinx Versal Platform Loader and Manager*** stage issues, it loads PDI file and initialize each components. Check the the AMD Vivado™ Design Suite settings if this step halts or report errors.
+- If the boot hangs at the U-boot stage, check the device tree configuration. If SD card circuit does not support high-speed, add no-1-8-v for the SD controller node. Under the EDF flow U-boot and the device tree are carried inside `BOOT.BIN`, which is assembled by `v++ --package` from the boot-metadata archive embedded in the platform XSA, so make sure the `BOOT.bin` written to the boot partition is the one `v++` generated rather than the generic EDF prebuilt.
 
 ## Why can't my platform boot on hardware emulation?
 
@@ -42,7 +42,7 @@ AI Engine has two run methods: configure during boot or load graph in host appli
 
 ## Why does my AIE system application hang?
 
-If you test the platform with the PL+AIE system application and it hangs on the board with following error message, pressing Ctrl+C reports command stall, you are probably using the **sd_card.img** in **package_aie_debug** directory rather than **package** directory. The application in the package directory is used for debugging. It will stop after loading and wait for debugger to connect to it.
+If you test the platform with the PL+AIE system application and it hangs on the board with the following error message, verify that you used the non-debug application package and the EDF WIC image populated with the generated `BOOT.bin`, xclbin, and run script. The debug package is intended to stop after loading while it waits for a debugger connection.
 
 ```
 [   52.262013] [drm] Pid 715 opened device

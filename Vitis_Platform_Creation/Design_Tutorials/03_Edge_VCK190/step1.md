@@ -13,7 +13,7 @@
 
 # Step 1: Create a Hardware Platform for the Customer's VCK190
 
-In this step, you will create a hardware design using the AMD Versal™ Adaptive SoC Extensible Embedded Part Support Example Platform for customer's VCK190 board (as mentioned, you will regard VCK190 as a customer's board). As a part support design for Versal adaptive SoCs, it has already added the CIPS, NOC, NOC DDR, AI Engine, and other platform required IPs. And board-level configurations are reserved, e.g., PS side peripherals, clock, and DDR-related parameters for you to configure due to different boards have different peripherals. After you configure the PS side CIPS, DDR-related parameters, and other platform related properties, the XSA file will be exported.
+In this step, you will create a hardware design using the AMD Versal™ Adaptive SoC Extensible Embedded Part Support Example Platform for the customer's VCK190 board (as mentioned, you will regard VCK190 as a customer's board). As a part support design for Versal adaptive SoCs, it has already added the CIPS, NOC, NOC DDR, AI Engine, and other platform required IPs. And board-level configurations are reserved, e.g., PS side peripherals, clock, and DDR-related parameters for you to configure due to different boards have different peripherals. After you configure the PS side CIPS, DDR-related parameters, and other platform related properties, the XSA file will be exported.
 
 ## Create the Vivado Project
 
@@ -57,7 +57,7 @@ In this step, you will create a hardware design using the AMD Versal™ Adaptive
    - Review the new project summary and click **Finish**.
    - After a while, you will see the design example has been generated.
 
-   The generated design is simliar to the following:
+   The generated design is similar to the following:
 
    ![Vivado Design Block Diagram](images/step1/vivado_design_diagram.PNG)
 
@@ -123,7 +123,7 @@ In this step, you will create a hardware design using the AMD Versal™ Adaptive
 
       ![STEP0](./images/step1/vivado_project_noc0lpddr4basic.PNG)
 
-   - Click the **DDR Memory** tab, enable the **Flipped Pinout** option like the foolowing:
+   - Click the **DDR Memory** tab, enable the **Flipped Pinout** option like the following:
 
       ![STEP0](./images/step1/vivado_project_noc0lpddr4memory.PNG)
 
@@ -141,7 +141,7 @@ In this step, you will create a hardware design using the AMD Versal™ Adaptive
    As customer board has no ready-made board file, which contains the pin placement data. Pin location file in XDC file format, which contains the DDR, clocks, and resets-related pin placement, is required for the hardware design. In this case, you have two external ports related to DDR on your design which should be declared about the PIN connections. Therefore, a [ddr.xdc](./ref_files/step1_vivado/ddr.xdc) file for DDR pin placement is prepared in advance to illustrate how to prepare the XDC file. Use the following steps to add the XDC format constraint file.
 
 - Copy the DDR.xdc file to the **WorkSpace** directory
-  - Click the **source** under the **BLOCK DESIGN** dialog, select the **conttraints** by clicking your right button on your mouse, selct **Add source**.
+  - Click the **source** under the **BLOCK DESIGN** dialog, select the **constraints** by clicking your right button on your mouse, select **Add source**.
   - In Add source set dialog, click **Next**.
   - Click **Add files**, then browse to **WorkSpace** directory and select **ddr.xdc file**
   - Keep the option of **copy the constraint files into  project** checked.
@@ -228,6 +228,81 @@ Some blocks in the block design has multiple types of simulation models. Vitis e
 
 2. Review the simulation model property for NOC and AI Engine in the block design.
 
+### Prepare and Import the Boot Metadata Archive (BMA)
+
+#### What is the BMA?
+
+Under the 2026.2 EDF flow the platform carries no boot BSP, BIF or pre-built image directory. Instead, the XSA carries a **boot metadata archive (BMA)**, `metadata.bma`: a zip file with everything `v++ --package` needs to build `BOOT.BIN` and a device tree for your design. `v++` takes your design's PDI and the board metadata from it, regenerates the device tree (including the `zocl` node that XRT needs), and runs `bootgen` with the EDF boot components.
+
+The BMA has two halves and **both are required**:
+
+| Content in the archive | What it is | Where to get it |
+| --- | --- | --- |
+| `bma.json`, `versal-vck190-reva.dtsi`, `vck190-linux-overlay.yaml`, `versal-linux-only-base.yaml`, `include/` | Board metadata: the VCK190 board DTSI, the APU Linux overlay YAML files and the device-tree `include/` tree. They tell `v++` how to generate the `zocl` (`zyxclmm_drm`) node. | Provided with this tutorial in [`ref_files/step1_vivado/zocl_dtsi_extracted`](./ref_files/step1_vivado/zocl_dtsi_extracted). They are the same files that the official VCK190 base platform sources use to build their own BMA (see the [Vitis Embedded Platform Source](https://github.com/Xilinx/Vitis_Embedded_Platform_Source) repository). For your own board, supply the equivalent files for your board. |
+| `boot.bin-extracted/` (a *subdirectory*) | EDF boot components: `bl31.elf`, `u-boot.elf`, `plmfw.elf`, `psmfw.elf`, `bootgen.bif`, `base-design.pdi`, `cortexa72-linux.dtb` | The `versal-vck190-multidomain_packagegroup-boot-artifacts` package of the EDF Yocto artifacts, from the [AMD EDF downloads and release notes page](https://edf.docs.amd.com/en/latest/downloads-and-release-notes.html). Select the release that matches Vitis 2026.2. |
+
+#### Create the BMA
+
+1. Download the EDF Yocto artifacts for the VCK190 and extract them into one directory, `WorkSpace/yocto_artifacts/`. See [Prepare the EDF Yocto Artifacts](./step2.md#prepare-the-edf-yocto-artifacts) in Step 2 for the full list of packages. For the BMA you need the boot-artifacts package, which contains `versal-vck190-multidomain_packagegroup-boot-artifacts/boot.bin-extracted/`.
+2. Stage the two halves in one folder and zip it. Replace `<tutorial>` with the path to this tutorial in your clone of the repository:
+
+   ```bash
+   cd WorkSpace
+   export YOCTO_ARTIFACTS=$PWD/yocto_artifacts
+
+   mkdir bma_staging
+   # 1. Board metadata
+   cp -r <tutorial>/ref_files/step1_vivado/zocl_dtsi_extracted/. bma_staging/
+   # 2. EDF boot components, as a subdirectory
+   cp -r ${YOCTO_ARTIFACTS}/versal-vck190-multidomain_packagegroup-boot-artifacts/boot.bin-extracted bma_staging/
+
+   # Zip the content of the folder (not the folder itself) into metadata.bma
+   cd bma_staging
+   zip -r ../metadata.bma .
+   cd ..
+   ```
+
+3. Check the layout of `metadata.bma`. `bma.json` must be at the root of the archive, and `boot.bin-extracted/` must be a subdirectory:
+
+   ```text
+   metadata.bma
+   ├── bma.json
+   ├── versal-vck190-reva.dtsi
+   ├── vck190-linux-overlay.yaml
+   ├── versal-linux-only-base.yaml
+   ├── include/
+   └── boot.bin-extracted/
+       ├── base-design.pdi
+       ├── bl31.elf
+       ├── bootgen.bif
+       ├── cortexa72-linux.dtb
+       ├── plmfw.elf
+       ├── psmfw.elf
+       └── u-boot.elf
+   ```
+
+   ```bash
+   unzip -l metadata.bma | head -30     # check the layout
+   ```
+
+   > **Important:** If `boot.bin-extracted/` is flattened into the archive root, or the board metadata is missing, `v++` skips `BOOT.BIN` with only a warning (`[v++ 82-12113] Failed to generate BOOT.bin: A required data directory does not exist in bma from XSA`). The board then boots the generic EDF `BOOT.BIN`, which has no `zocl` node, and the application fails with `No such device with index '0'`.
+
+   The fast-track script (`ref_files/step1_vivado/run.tcl`) performs these same steps automatically.
+
+#### Import the BMA into the Vivado Project
+
+Import the archive into the Vivado project **before** you export the XSAs, so that both XSAs carry it.
+
+1. In the Vivado **Flow Navigator**, click **Add Sources** (or select **File -> Add Sources...**).
+2. Select **Add or create design sources** and click **Next**.
+3. Click **Add Files**, browse to `WorkSpace/metadata.bma` (set the file filter to **All Files**), and click **OK**.
+4. Make sure **Copy sources into project** is enabled, and click **Finish**.
+5. Confirm that `metadata.bma` is listed in the **Sources** window.
+
+   The equivalent Tcl command is `import_files -fileset sources_1 -norecurse ./metadata.bma`.
+
+If you change the hardware design and export again, make sure `metadata.bma` is still in the project before you export.
+
 ### Export Hardware XSA
 
 1. Validate the block design by clicking ***Validate Design*** button
@@ -245,7 +320,7 @@ Some blocks in the block design has multiple types of simulation models. Vitis e
    Because you have changed the block design, the top module wrapper file should be updated.
 
    - In **Sources** tab, right-click the **ext_platform_part_wrapper** file.
-   - Select **Remove file from project** and slect **also delete the project local file form disk** and click **OK**.
+   - Select **Remove file from project** and select **also delete the project local file from disk** and click **OK**.
 
       ![STEP1](./images/step1/update_wrapper.PNG)
 
@@ -256,7 +331,7 @@ Some blocks in the block design has multiple types of simulation models. Vitis e
 
 3. Select **Generate Block Design** from Flow Navigator. Set **Synthesis Options** to **Global**. It will skip IP synthesis during generation. Then, click **Generate**.
 
-4. Export hardware platform with the following scripts
+4. Export hardware platform. Make sure you have imported `metadata.bma` as described in [Import the BMA into the Vivado Project](#import-the-bma-into-the-vivado-project) before you export.
 
    - Click **File -> Export -> Export Platform**. Alternative ways are: **Flow Navigator** window: **IP Integrator -> Export Platform**, or the **Export Platform** button on the bottom of **Platform Setup** tab.
    - Click **Next** on Export Hardware Platform page.
@@ -280,6 +355,10 @@ Some blocks in the block design has multiple types of simulation models. Vitis e
    You can also execute the following scripts to export the platform.
 
    ```tcl
+   # Import the BMA before exporting either XSA. The fast-track script creates
+   # metadata.bma from the board metadata and EDF boot-artifacts package.
+   import_files -fileset sources_1 -norecurse ./metadata.bma
+
    # Setting platform properties
    set_property pfm_name {xilinx:vck190_es:VCK190_Custom_Platform:0.0} [get_files -norecurse *.bd]
    set_property platform.default_output_type "sd_card" [current_project]
@@ -320,13 +399,13 @@ A top level all in one build script is also provided. To build everything (step 
 
 ```bash
 cd ref_files
-make all COMMON_IMAGE_VERSAL=<path/to/common_image/>  #Specify the path of the common image
+make all YOCTO_ARTIFACTS=<path/to/yocto_artifacts/>  #Specify the path of the EDF Yocto artifacts
 ```
 
-This command is to generate platform with pre-built software components and do software emulation by running vadd applicationand aie_adder to test this platform.
+This command is to generate platform with pre-built software components and do software emulation by running vadd application and aie_adder to test this platform.
 
 ```
-make sd_card COMMON_IMAGE_VERSAL=<path/to/common_image/>  #Specify the path of the common image
+make sd_card YOCTO_ARTIFACTS=<path/to/yocto_artifacts/>  #Specify the path of the EDF Yocto artifacts
 ```
 
 This command is to generate platform with pre-built software components and do hardware test on board by running vadd and aie_adder application to test this platform.
@@ -339,7 +418,7 @@ make clean
 
 ### Next Step
 
-Now you have a hardware design. Next, you will go to [Step 2: Create the Vitis Platform with Common Image](./step2.md).
+Now you have a hardware design. Next, you will go to [Step 2: Prepare the EDF Software Components](./step2.md).
 
 <p class="sphinxhide" align="center"><sub>Copyright © 2020–2025 Advanced Micro Devices, Inc.</sub></p>
 

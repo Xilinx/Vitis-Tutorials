@@ -1,23 +1,18 @@
 name: PFM_D_03-VCK190
 category: canary
-platform: [xilinx_vck190_base_202620_1]
-flow: vitis
+platform: [vck190_base]
+flow: versal
 env:
-  build: env_setup_versal.sh
-  board: env_setup_versal.sh
+  build: env_setup_yocto_edf.sh
 targets:
   vitis_hw_emu:
-    timeout: 200m
-    run: make all TARGET=hw_emu CXX=${XILINX_VITIS}/gnu/aarch64/lin/aarch64-linux/bin/aarch64-linux-gnu-g++ HOST_ARCH=aarch64
-      EDGE_COMMON_SW=${EDGE_COMMON_SW} ROOTFS=${EDGE_COMMON_SW}/rootfs.ext4 IMAGE=${EDGE_COMMON_SW}/Image EMU_CMD="./launch_hw_emu.sh
-      -run-app run_app.sh" EMBEDDED_PACKAGE_OUT=./step3_application/vadd_work/package.hw/ EMBEDDED_EXEC_SCRIPT=./run_vadd.sh
+    timeout: 300m
+    memory: 64GB
+    run: make all EMU_CMD="./step3_application/vadd_work/package.hw_emu/launch_hw_emu.sh -qemu-config ./step3_application/vadd_work/edf_qemu_images/combined/combined.qemuboot.conf
+      -login 'amd-edf' -password 'amd-edf' -run-app 'mount /dev/mmcblk0p2 /media; cd /media; ./run_vadd.sh'" EMBEDDED_PACKAGE_OUT=./step3_application/vadd_work/package.hw/
+      EMBEDDED_EXEC_SCRIPT=./run_vadd.sh
   vitis_hw_build:
     timeout: 480m
-    run: make sd_card TARGET=hw CXX=${XILINX_VITIS}/gnu/aarch64/lin/aarch64-linux/bin/aarch64-linux-gnu-g++ HOST_ARCH=aarch64
-      EDGE_COMMON_SW=${EDGE_COMMON_SW} ROOTFS=${EDGE_COMMON_SW}/rootfs.ext4 IMAGE=${EDGE_COMMON_SW}/Image EMU_CMD="./launch_hw_emu.sh
-      -run-app run_app.sh" EMBEDDED_PACKAGE_OUT=./step3_application/vadd_work/package.hw/ EMBEDDED_EXEC_SCRIPT=./run_vadd.sh
-  vitis_hw_run:
-    timeout: 60m
-    run: make run_test TARGET=hw CXX=${XILINX_VITIS}/gnu/aarch64/lin/aarch64-linux/bin/aarch64-linux-gnu-g++ HOST_ARCH=aarch64
-      EDGE_COMMON_SW=${EDGE_COMMON_SW} ROOTFS=${EDGE_COMMON_SW}/rootfs.ext4 IMAGE=${EDGE_COMMON_SW}/Image EMU_CMD="./launch_hw_emu.sh
-      -run-app run_app.sh" EMBEDDED_PACKAGE_OUT=./step3_application/vadd_work/package.hw/ EMBEDDED_EXEC_SCRIPT=./run_vadd.sh
+    memory: 64GB
+    run: make sd_card EMBEDDED_PACKAGE_OUT=./step3_application/vadd_work/package.hw/
+      EMBEDDED_EXEC_SCRIPT=./run_vadd.sh

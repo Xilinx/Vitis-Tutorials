@@ -31,6 +31,19 @@ proc numberOfCPUs {} {
     # Fall back to returning 1; there must be at least that because we're running on it!
     return 1
 }
+# EDF_BOOT_DIR holds the EDF boot-artifacts directory (the one containing
+# boot.bin-extracted/), used below to build the boot-metadata archive (bma).
+# The Makefile passes it as the first -tclargs value; fall back to the
+# environment variable of the same name so the script also works when invoked
+# directly.
+if { $argc >= 1 } {
+    set EDF_BOOT_DIR [lindex $argv 0]
+} elseif { [info exists ::env(EDF_BOOT_DIR)] } {
+    set EDF_BOOT_DIR $::env(EDF_BOOT_DIR)
+} else {
+    set EDF_BOOT_DIR ""
+}
+
 if {[file exists local_user_repo]} {
                file delete -force local_user_repo
                }
@@ -54,7 +67,7 @@ xhub::install [xhub::get_xitems *ext_platform_part*]
 
 
 # ------ Create Vivado Project ------
-create_project project_1 ./project_1 -part xcvc1902-vsva2197-2MP-e-S 
+create_project project_1 ./project_1 -part xcvc1902-vsva2197-2MP-e-S -force
 create_bd_design "ext_platform_part" -mode batch
 instantiate_example_design -template xilinx.com:design:ext_platform_part:1.0 -design ext_platform_part -options { Include_AIE.VALUE true Include_DDR.VALUE true}
 # Other options are default
@@ -99,6 +112,44 @@ add_files -norecurse ./project_1/project_1.gen/sources_1/bd/ext_platform_part/hd
 
 generate_target all [get_files ext_platform_part.bd]
 update_compile_order -fileset sources_1
+
+# Build and embed the EDF boot-metadata archive (bma), mirroring the official
+# 2026.2 platform sources (Xilinx_Official_Platforms/vck190_base/hw/
+# xsa_scripts/boot_metadata.tcl).  v++'s --package step pulls this archive
+# back out of the platform XSA to assemble BOOT.BIN: it reuses the bootgen.bif
+# template and static partitions (bl31.elf, u-boot.elf, plmfw.elf, psmfw.elf)
+# embedded here, substituting the application's own PDI/DTB for the EDF
+# reference design's base-design.pdi/cortexa72-linux.dtb placeholders.
+#
+# The archive has two halves, and BOTH are required:
+#   1. The board metadata checked in alongside this script under
+#      zocl_dtsi_extracted/ -- bma.json, the board DTSI, the APU-Linux overlay
+#      YAMLs (which carry the xlnx,zocl-alloc reserved-memory nodes) and the
+#      dt-bindings include/ tree.  These are what let v++ generate a DTB with a
+#      zyxclmm_drm (xlnx,zocl-versal) node, so zocl binds and XRT sees a device.
+#   2. The EDF boot artifacts, copied in as a boot.bin-extracted/ SUBDIRECTORY.
+# Flattening boot.bin-extracted/ into the archive root, or omitting the board
+# metadata, makes v++ skip BOOT.BIN entirely with
+# "[v++ 82-12113] Failed to generate BOOT.bin: A required data directory does
+# not exist in bma from XSA" -- the guest then boots the generic EDF image,
+# whose device tree has no zocl node, and XRT reports "No such device".
+set ZOCL_DTSI_SRC [file join [file dirname [file normalize [info script]]] zocl_dtsi_extracted]
+if { ![file isdirectory $ZOCL_DTSI_SRC] } {
+    puts "ERROR: board metadata directory not found: $ZOCL_DTSI_SRC"
+    exit 1
+}
+if { $EDF_BOOT_DIR eq "" || ![file isdirectory ${EDF_BOOT_DIR}/boot.bin-extracted] } {
+    puts "ERROR: EDF_BOOT_DIR/boot.bin-extracted not found (EDF_BOOT_DIR=$EDF_BOOT_DIR)."
+    puts "Pass the EDF boot-artifacts directory as the first -tclargs value, or"
+    puts "set the EDF_BOOT_DIR environment variable, before running this script."
+    exit 1
+}
+file delete -force zocl_dtsi_extracted metadata.bma
+file copy -force $ZOCL_DTSI_SRC zocl_dtsi_extracted
+file copy -force ${EDF_BOOT_DIR}/boot.bin-extracted/ zocl_dtsi_extracted/boot.bin-extracted/
+exec sh -c "cd zocl_dtsi_extracted && zip -r ../metadata.bma ."
+import_files -fileset sources_1 -norecurse ./metadata.bma
+
 write_hw_platform -force ./custom_hardware_platform_hw.xsa
 write_hw_platform -hw_emu -force ./custom_hardware_platform_hwemu.xsa
 

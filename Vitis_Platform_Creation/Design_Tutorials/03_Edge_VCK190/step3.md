@@ -11,11 +11,11 @@
   </tr>
 </table>
 
-# Step 3: Run Application on the Platform
+# Step 3: Run Applications from the Extensible XSA
 
 ## Application 1: Run a PL Acceleration Application
 
-You will create an acceleration application with PL kernel running on the platform created in step 2 and run it on this custom-VCK190 board.
+You will create an acceleration application with PL kernel built directly from the extensible XSAs exported in step 1 and run it on this custom-VCK190 board.
 
 1. Creating Vector Addition Application
    - Go to `WorkSpace` directory created in step1
@@ -24,18 +24,32 @@ You will create an acceleration application with PL kernel running on the platfo
       ![example.PNG](./images/step3/example.PNG)
    - Click **Create Application from Template**. The project creation wizard would pop up. 
       - Input the **System project name** as `vadd` and use the default location for **System project location**. Then click **Next**.
-      - Select **custom_platform** platform, click **Next**.
-         >Note If the platform component is not in the current workspace user could click **+** button to add the platform component.
-      - Set **Kernel Image** to ```xilinx-versal-common-v2026.1/Image```.
-      - Set **Root FS** to ```xilinx-versal-common-v2026.1/rootfs.ext4```.
-      - Set **Sysroot** to ```xilinx-versal-common-v2026.1/sysroots/cortexa72-cortexa53-amd-linux```. Then click **Next**.
+      - On the hardware page, select **Hardware Design (XSA)** instead of a platform. Click **Browse** and select the hardware-emulation extensible XSA exported in [step 1](./step1.md): `WorkSpace/custom_hardware_platform/custom_hardware_platform_hwemu.xsa`. Click **Next**.
+         >Note: No Vitis platform component or XPFM is needed. The extensible XSA is used directly. Select the XSA that matches the target you build: `custom_hardware_platform_hwemu.xsa` for hardware emulation and `custom_hardware_platform_hw.xsa` for hardware. To build for hardware as well, create a second system project the same way with `custom_hardware_platform_hw.xsa`.
+      - Leave **Kernel Image** and **Root FS** empty: under EDF these come from the Yocto disk image, not from the application package.
+      - Set **Sysroot** to ```<yocto_artifacts>/amd-cortexa72-common_meta-edf-app-sdk/sdk/sysroots/cortexa72-cortexa53-amd-linux```. Then click **Next**.
       - Review the summary of your `vadd` system project and click **Finish**.
 
-      >Note: In the platform selecting page if the platform you want to use is not in the current list, you can click **+** button to add the platform to the list.
+         After seconds the vadd system project, vadd host component and vadd kernel component will be ready in the component view. 
 
-   After seconds the vadd system project, vadd host component and vadd kernel component will be ready in the component view. 
+2. Pass the BMA to the `v++` package step
 
-2. Building Vector Addition Application
+   The packaging step builds `BOOT.bin` and the device tree for your design from the boot metadata archive (BMA) that you prepared in [step 1](./step1.md#prepare-the-boot-metadata-archive-bma). Tell `v++` where to find it:
+
+   - In the **Flow** navigator, expand the `vadd` system project and open **Settings** -> `package.cfg`.
+   - Under the `[package]` section, add the path to the BMA:
+
+     ```ini
+     [package]
+     bma=<path-to-WorkSpace>/metadata.bma
+     ```
+
+     This is the same as the `--package.bma <path-to-WorkSpace>/metadata.bma` option of the `v++ --package` command line.
+   - Save the file.
+
+   >Note: The BMA is also embedded in the extensible XSA by step 1. Passing it explicitly to the package step makes sure that `v++` builds the `BOOT.bin` and device tree from the board metadata and EDF boot components that you prepared. Without it, `v++` may skip `BOOT.bin` (`[v++ 82-12113] Failed to generate BOOT.bin`) and the application fails on the target with `No such device with index '0'`.
+
+3. Building Vector Addition Application
 
    Vadd system project supports three targets: Software emulation, Hardware emulation and Hardware. User could select the target accordingly following steps below. 
 
@@ -48,9 +62,9 @@ You will create an acceleration application with PL kernel running on the platfo
 
       ![build_application.PNG](./images/step3/build_component.PNG)
 
-   After compilation is finished. Users can locate the `sd_card.img` by expanding the Output directory. This provides a logical view of the output. The actual path of `sd_card.img` file is located in `WrokSpace/vadd/build/<TARGET>/package/package/` directory. For example, if user targets hardware emulation, the `sd_card.img` file is in located in `WrokSpace/vadd/build/hw_emu/package/package/`. Users can also view the complete path of the `sd_card.img` file by simply hovering the mouse pointer over the image file.
+   After compilation is finished, the packaged output is in `WorkSpace/vadd/build/<TARGET>/package/`. Under EDF, `v++ --package` receives the Step 1 archive with `--package.bma <path-to-metadata.bma>`. It produces `BOOT.bin` together with the xclbin; it no longer produces an `sd_card.img`. The EDF rootfs WIC image is then populated with the application, xclbin, and run script using `wic cp`.
 
-3. Running Hardware Emulation 
+4. Running Hardware Emulation 
 
    After the compilation for hardware emulation is finished, please follow steps below to run hardware emulation.
    - Click **Start Emulator** under **HARDWARE EMULATION** target. The Start Emulator setup page would be popped up. Then click **Start**.
@@ -61,11 +75,22 @@ You will create an acceleration application with PL kernel running on the platfo
       ![build_application.PNG](./images/step3/stop_emulator.PNG)
    
 
-4. Running the Application on Hardware
+5. Running the Application on Hardware
 
-   1. Copy `WrokSpace/vadd/build/hw/package/package/sd_card.img` to local if you build the project on a remote server or virtual machine.
+   1. Copy the EDF rootfs WIC image, `yocto_artifacts/amd-cortexa72-common_edf-platform-disk-image/edf-platform-disk-image-amd-cortexa72-common.rootfs.wic`, to local if you build the project on a remote server or virtual machine.
 
-   2. Program the `sd_card.img` to a SD card. Refer to [AR#73711](https://www.xilinx.com/support/answers/73711.html) for detailed steps.
+   2. Add the application files and the generated `BOOT.bin` to the image with `wic cp` (partition 1 is the boot partition, partition 2 the rootfs), then program it to an SD card. Refer to [AR#73711](https://www.xilinx.com/support/answers/73711.html) for detailed steps.
+
+      ```bash
+      unset LD_LIBRARY_PATH
+      source $XILINX_VITIS/data/emulation/qemu/comp/qemu_edf/environment-setup-x86_64-amdedfsdk-linux
+      wic cp --sector-size=512 package.hw/BOOT.bin <wic-image>:1
+      wic cp --sector-size=512 simple_vadd         <wic-image>:2
+      wic cp --sector-size=512 krnl_vadd.xclbin    <wic-image>:2
+      wic cp --sector-size=512 run_vadd.sh         <wic-image>:2
+      ```
+
+      > **Note:** only the `BOOT.bin` produced by `v++ --package` contains your design's PDI and a device tree with the `zocl` node. Booting the generic EDF `BOOT.BIN` leaves XRT reporting `No such device with index '0'`.
 
       > **NOTE:** The programmed SD card has two partitions. The FAT32 partition with boot components and the EXT4 partition with Linux root file system. By default, the Windows system cannot see the contents of EXT4 partition.
 
@@ -82,30 +107,31 @@ You will create an acceleration application with PL kernel running on the platfo
    <details>
    <summary><strong>Use the following steps to run the application</strong></summary>
 
-     You will need to log in with user `petalinux` first and set up a new password (it is then also the sudo password):
+     The EDF image uses the `amd-edf` account (password `amd-edf`):
 
      - Log into the system
 
          ```bash
-         petalinux login:petalinux
+         amd-edf login: amd-edf
          You are required to change your password immediately (administrator enforced).
          New password:
          Retype new password:
-         petalinux:~$ sudo su
+         amd-edf:~$ sudo su
          We trust you have received the usual lecture from the local System
          Administrator. It usually boils down to these three things:
                #1) Respect the privacy of others.
                #2) Think before you type.
                #3) With great power comes great responsibility.
          Password:
-         petalinux:/home/petalinux#
+         amd-edf:/home/amd-edf#
          ```
 
-     - Go to auto mounted FAT32 partition and run the application as:
+     - Mount the rootfs partition and run the application as:
 
          ```
-         petalinux:/home/petalinux# cd /run/media/sd-mmcblk0p1
-         petalinux:/home/petalinux# ./simple_vadd krnl_vadd.xclbin
+         amd-edf:/home/amd-edf# mount /dev/mmcblk0p2 /media
+         amd-edf:/home/amd-edf# cd /media
+         amd-edf:/media# ./run_vadd.sh
          ```
    </details>  
 
@@ -115,8 +141,7 @@ You will create an acceleration application with PL kernel running on the platfo
    <summary><b>Show Log</b></summary>
 
    ```
-   root@petalinux:/run/media/mmcblk0p1# ./vadd binary_container_1.xclbin
-   EXE: /run/media/mmcblk0p1/simple_vadd
+   EXE: /media/simple_vadd
    [XRT] WARNING: The xrt.ini flag "opencl_summary" is deprecated and will be removed in a future release.  A summary file is generated when when any profiling is enabled, so please use the appropriate settings from "opencl_trace=true", "device_counter=true", and "device_trace=true."
    [XRT] WARNING: The xrt.ini flag "opencl_device_counter" is deprecated and will be removed in a future release.  Please use the equivalent flag "device_counter."
    INFO: Reading krnl_vadd.xclbin
@@ -155,7 +180,7 @@ You will create an acceleration application with PL kernel running on the platfo
 
    </details>
 
-   >**NOTE**: The `[   35.116279] [drm]` messages are print from XRT for debugging purpose. It only shows up on UART. It will now print on ssh. This debugging message can be turned off by turning down the system dmesg reporting level.
+   >**NOTE**: The `[   35.116279] [drm]` messages are printed from XRT for debugging purposes. They only show up on UART. They will not print on ssh. This debugging message can be turned off by turning down the system dmesg reporting level.
 
    ```
    echo "4" > /proc/sys/kernel/printk
@@ -173,22 +198,36 @@ To verify the platform functionality, you will create a project with AIE + PL ke
       ![example.PNG](./images/step3/example.PNG)
    - Click **Create Application from Template**. The project creation wizard would pop up. 
       - Use the default setting for **System project name** and **System project location**. Then click **Next**.
-      - Select **custom_platform** platform, click **Next**.
-         >Note If the platform component is not in the current workspace user could click **+** button to add the platform component.
-      - Set **Kernel Image** to ```xilinx-versal-common-v2026.1/Image```.
-      - Set **Root FS** to ```xilinx-versal-common-v2026.1/rootfs.ext4```.
-      - Set **Sysroot** to ```xilinx-versal-common-v2026.1/sysroots/cortexa72-cortexa53-amd-linux```. Then click **Next**.
-      - Review the summary of your `vadd` system project and click **Finish**.
+      - On the hardware page, select **Hardware Design (XSA)** instead of a platform. Click **Browse** and select the hardware-emulation extensible XSA exported in [step 1](./step1.md): `WorkSpace/custom_hardware_platform/custom_hardware_platform_hwemu.xsa`. Click **Next**.
+         >Note: No Vitis platform component or XPFM is needed. The extensible XSA is used directly. Select the XSA that matches the target you build: `custom_hardware_platform_hwemu.xsa` for hardware emulation and `custom_hardware_platform_hw.xsa` for hardware. To build for hardware as well, create a second system project the same way with `custom_hardware_platform_hw.xsa`.
+      - Leave **Kernel Image** and **Root FS** empty: under EDF these come from the Yocto disk image, not from the application package.
+      - Set **Sysroot** to ```<yocto_artifacts>/amd-cortexa72-common_meta-edf-app-sdk/sdk/sysroots/cortexa72-cortexa53-amd-linux```. Then click **Next**.
+      - Review the summary of your `aie_sys_design` system project and click **Finish**.
 
-      >Note: In the platform selecting page if the platform you want to use is not in the current list, you can click **+** button to add the platform to the list.
+         After seconds the aie_sys_design system project, host component and kernel component will be ready in the component view. 
 
-   After seconds the vadd system project, vadd host component and vadd kernel component will be ready in the component view. 
+2. Pass the BMA to the `v++` package step
 
-2. Building AIE + PL Application
+   The packaging step builds `BOOT.bin` and the device tree for your design from the boot metadata archive (BMA) that you prepared in [step 1](./step1.md#prepare-the-boot-metadata-archive-bma). Tell `v++` where to find it:
 
-   Vadd system project supports three targets: Software emulation, Hardware emulation and Hardware. User could select the target accordingly following steps below. 
+   - In the **Flow** navigator, expand the `aie_sys_design` system project and open **Settings** -> `package.cfg`.
+   - Under the `[package]` section, add the path to the BMA:
 
-   - Go to flow navigator and select vadd system project.
+     ```ini
+     [package]
+     bma=<path-to-WorkSpace>/metadata.bma
+     ```
+
+     This is the same as the `--package.bma <path-to-WorkSpace>/metadata.bma` option of the `v++ --package` command line.
+   - Save the file.
+
+   >Note: The BMA is also embedded in the extensible XSA by step 1. Passing it explicitly to the package step makes sure that `v++` builds the `BOOT.bin` and device tree from the board metadata and EDF boot components that you prepared. Without it, `v++` may skip `BOOT.bin` (`[v++ 82-12113] Failed to generate BOOT.bin`) and the application fails on the target with `No such device with index '0'`.
+
+3. Building AIE + PL Application
+
+   The AIE system project supports three targets: Software emulation, Hardware emulation and Hardware. User could select the target accordingly following steps below. 
+
+   - Go to flow navigator and select the aie_sys_design system project.
 
       ![build_application.PNG](./images/step3/build_application.PNG)
 
@@ -197,9 +236,9 @@ To verify the platform functionality, you will create a project with AIE + PL ke
 
       ![build_application.PNG](./images/step3/build_component.PNG)
 
-   After compilation is finished. Users can locate the `sd_card.img` by expanding the Output directory. This provides a logical view of the output. The actual path of `sd_card.img` file is located in `WrokSpace/aie_sys_design/build/<TARGET>/package/package/` directory. For example, if user targets hardware emulation, the `sd_card.img` file is in located in `WrokSpace/aie_sys_design/build/hw_emu/package/package/`. Users can also view the complete path of the `sd_card.img` file by simply hovering the mouse pointer over the image file.
+   After compilation is finished, the packaged output is in `WorkSpace/aie_sys_design/build/<TARGET>/package/`. The AIE package also passes `--package.bma <path-to-metadata.bma>` to `v++`; under EDF it produces `BOOT.bin` together with the xclbin, while the application files are inserted into the EDF rootfs WIC image with `wic cp`.
 
-3. Running Hardware Emulation 
+4. Running Hardware Emulation 
 
    After the compilation for hardware emulation is finished, please follow steps below to run hardware emulation.
 
@@ -214,16 +253,16 @@ To verify the platform functionality, you will create a project with AIE + PL ke
 
    Vitis runs PS emulation in QEMU, PL and AIE emulation in XSIM. They can communicate with each other. When running the emulation, Vitis downloads executable and xclbin to Remote Working Directory and launch it.
 
-4. Running the Application on Hardware
+5. Running the Application on Hardware
    After the compilation for hardware is finished, please follow steps below to run on hardware.
 
-   1. Copy the `sd_card.img` from `WrokSpace/aie_sys_design/build/hw/package/package/` directory to local, if the project is run on a server or virtual machine.
+   1. Copy the EDF rootfs WIC image from `yocto_artifacts/amd-cortexa72-common_edf-platform-disk-image/` to local, if the project is run on a server or virtual machine.
 
       > **NOTE:** Vitis will generate images with aie_debug enabled and disabled. The image with aie_debug disabled will run freely; the image with aie_debug enabled will halt AI Engine and wait for the debugger to connect to it.
 
-   2. Program `sd_card.img` to the SD card. Refer to [AR#73711](https://www.xilinx.com/support/answers/73711.html) for detailed steps.
+   2. Add the application files and the generated `BOOT.bin` to the image with `wic cp`, then program it to the SD card. Refer to [AR#73711](https://www.xilinx.com/support/answers/73711.html) for detailed steps.
 
-      > **NOTE:** The programmed SD card has two partitions: the FAT32 partition with boot components and the EXT4 partition with Linux root file system. By default, the Windows system cannot see the contents of EXT4 partition.
+      > **NOTE:** The programmed SD card has two partitions: partition 1 holds the boot components and partition 2 the Linux root file system. By default, the Windows system cannot see the contents of the rootfs partition.
 
       > **NOTE:** Eject the SD card properly from the system after programming it.
 
@@ -236,30 +275,31 @@ To verify the platform functionality, you will create a project with AIE + PL ke
       <details>
       <summary><strong>Use the following steps to run the application</strong></summary>
 
-      You will need to login with user `petalinux` first, and set up a new password (it is then also the sudo password):
+      The EDF image uses the `amd-edf` account (password `amd-edf`):
 
       - Log into the system.
 
             ```bash
-            petalinux login:petalinux
+            amd-edf login: amd-edf
             You are required to change your password immediately (administrator enforced).
             New password:
             Retype new password:
-            petalinux:~$ sudo su
+            amd-edf:~$ sudo su
             We trust you have received the usual lecture from the local System
             Administrator. It usually boils down to these three things:
                   #1) Respect the privacy of others.
                   #2) Think before you type.
                   #3) With great power comes great responsibility.
             Password:
-            petalinux:/home/petalinux#
+            amd-edf:/home/amd-edf#
             ```
 
-      - Go to the auto mounted FAT32 partition and run the application :
+      - Mount the rootfs partition and run the application:
 
             ```
-            petalinux:/home/petalinux# cd /run/media/sd-mmcblk0p1
-            petalinux:/home/petalinux# ./plaie binary_container_1.xclbin
+            amd-edf:/home/amd-edf# mount /dev/mmcblk0p2 /media
+            amd-edf:/home/amd-edf# cd /media
+            amd-edf:/media# ./run_aie.sh
             ```
       </details> 
 
@@ -269,7 +309,6 @@ To verify the platform functionality, you will create a project with AIE + PL ke
    <summary><b>Show Log</b></summary>
 
       ```
-      root@petalinux:/mnt/sd-mmcblk0p1# ./plaie binary_container_1.xclbin
       Initializing ADF API...
       [   39.786629] zocl-drm axi:zyxclmm_drm: zocl_create_client: created KDS client for pid(697), ret: 0
       [   39.795569] zocl-drm axi:zyxclmm_drm: zocl_destroy_client: client exits pid(697)
