@@ -8,6 +8,9 @@ ECHO                  := @echo
 
 TARGET                ?= hw
 
+# Platform Selection...
+EXTENSIBLE_XSA         = ${VITIS_PLATFORM_DIR}/${TARGET}/${TARGET}.xsa
+
 IP_DIR                := ../aie/channelizer
 DATA_DIR              := ../aie/channelizer/data
 XO_VSS                := ../hls/packet_sender/packet_sender_wrapper.xo \
@@ -21,7 +24,7 @@ XO                    := ../hls/channelizer_dma_src/channelizer_dma_src_wrapper.
                          ../hls/channelizer_dma_snk/channelizer_dma_snk_wrapper.xo
 
 GRAPH_O               := ${IP_DIR}/libadf.a
-XSA                   := my.xsa
+FIXED_XSA             := my.xsa
 export STIMULUS_IO    := ${DATA_DIR}/sig_o.txt ${DATA_DIR}/sig_i.txt
 export PS_EXE         := ../ps_apps/host.exe
 
@@ -85,15 +88,15 @@ ${BUILD_DIR}:
 ${BUILD_DIR}/${VSS}: ${BUILD_DIR} ${GRAPH_O} ${XO_VSS} ${VSSCFG}
 	v++ --link --mode vss --part ${PART} --save-temps --out_dir ${VSS} --config ${VSSCFG} ${GRAPH_O} ${XO_VSS}
 
-${BUILD_DIR}/${XSA}: ${BUILD_DIR}/${VSS} ${XO} ${SYSTEM_CFG}
+${BUILD_DIR}/${FIXED_XSA}: ${BUILD_DIR}/${VSS} ${XO} ${SYSTEM_CFG}
 	cd ${BUILD_DIR} && \
 		v++ --link --debug --save-temps \
 			--target ${TARGET} \
-			--platform ${PLATFORM} \
+			--platform ${EXTENSIBLE_XSA} \
 			$(addprefix --config ../, ${SYSTEM_CFG}) \
 			$(addprefix ../, ${XO}) \
 			$(addprefix ../, ${VSSFILE}) \
-			--output ${XSA} \
+			--output ${FIXED_XSA} \
 			2>&1 | tee vpp_link.log
 
 ${EMBD_EXC}:
@@ -127,16 +130,14 @@ endif
 	@echo echo '"INFO: Embedded host run completed."'                                          >> ${EMBD_EXC}
 	@chmod 755 ${EMBD_EXC}
 
-${SD_CARD}: ${BUILD_DIR}/${XSA} ${PS_EXE} ${STIMULUS_IO} ${EMBD_EXC}
+${SD_CARD}: ${BUILD_DIR}/${FIXED_XSA} ${PS_EXE} ${STIMULUS_IO} ${EMBD_EXC}
 	cd ${BUILD_DIR} && \
 		v++ --package --debug --save-temps \
 			--target ${TARGET} \
-			--platform ${PLATFORM} \
+			--platform ${FIXED_XSA} \
 			--package.out_dir ${SD_CARD} \
-			--package.boot_mode=sd \
 			--package.defer_aie_run \
 			../${GRAPH_O} \
-			${XSA} \
 			-o ${SD_CARD}/${XCLBIN} \
 			2>&1 | tee vpp_pack.log
 

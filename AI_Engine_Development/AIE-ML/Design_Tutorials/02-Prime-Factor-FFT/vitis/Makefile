@@ -8,6 +8,9 @@ ECHO                  := @echo
 
 TARGET                ?= hw
 
+# Platform Selection...
+EXTENSIBLE_XSA         = ${VITIS_PLATFORM_DIR}/${TARGET}/${TARGET}.xsa
+
 IP_DIR                := ../aie/pfa1008
 XO                    := ../hls/pfa1008_dma_src/pfa1008_dma_src_wrapper.xo \
                          ../hls/pfa1008_dma_snk/pfa1008_dma_snk_wrapper.xo \
@@ -15,7 +18,7 @@ XO                    := ../hls/pfa1008_dma_src/pfa1008_dma_src_wrapper.xo \
 			 ../hls/pfa1008_permute_o/pfa1008_permute_o_wrapper.xo
 
 GRAPH_O               := ${IP_DIR}/libadf.a
-XSA                   := my.xsa
+FIXED_XSA             := my.xsa
 export STIMULUS_IO    := ${IP_DIR}/data/sig_i.txt ${IP_DIR}/data/sig_o.txt
 export PS_EXE         := ../ps_apps/hw_emu/host.exe
 
@@ -71,16 +74,16 @@ endif
 ${BUILD_DIR}:
 	mkdir ${BUILD_DIR}
 
-${BUILD_DIR}/${XSA}: ${XO} ${GRAPH_O} ${SYSTEM_CFG} | ${BUILD_DIR}
+${BUILD_DIR}/${FIXED_XSA}: ${XO} ${GRAPH_O} ${SYSTEM_CFG} | ${BUILD_DIR}
 	mkdir -p ${BUILD_DIR}
 	cd ${BUILD_DIR} && \
 		v++ --link --debug --save-temps \
 			--target ${TARGET} \
-			--platform ${PLATFORM} \
+			--platform ${EXTENSIBLE_XSA} \
 			$(addprefix --config ../, ${SYSTEM_CFG}) \
 			$(addprefix ../, ${XO}) \
 			../${GRAPH_O} \
-			--output ${XSA} \
+			--output ${FIXED_XSA} \
 			2>&1 | tee vpp_link.log
 
 ${EMBD_EXC}:
@@ -108,16 +111,14 @@ endif
 	@echo ""                                                                                   >> ${EMBD_EXC}
 	@echo "./host.exe a.xclbin"                                                          	   >> ${EMBD_EXC}
 
-${SD_CARD}: ${BUILD_DIR}/${XSA} ${PS_EXE} ${GRAPH_O} ${STIMULUS_IO} ${EMBD_EXC}
+${SD_CARD}: ${BUILD_DIR}/${FIXED_XSA} ${PS_EXE} ${GRAPH_O} ${STIMULUS_IO} ${EMBD_EXC}
 	cd ${BUILD_DIR} && \
 		v++ --package --debug --save-temps \
 			--target ${TARGET} \
-			--platform ${PLATFORM} \
+			--platform ${FIXED_XSA} \
 			--package.out_dir ${SD_CARD} \
-			--package.boot_mode=sd \
 			--package.defer_aie_run \
 			../${GRAPH_O} \
-			${XSA} \
 			-o ${SD_CARD}/${XCLBIN} \
 			2>&1 | tee vpp_pack.log
 

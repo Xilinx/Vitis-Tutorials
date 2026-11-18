@@ -8,11 +8,14 @@ ECHO                  := @echo
 
 TARGET                ?= hw
 
+# Platform Selection...
+EXTENSIBLE_XSA         = ${VITIS_PLATFORM_DIR}/${TARGET}/${TARGET}.xsa
+
 IP_DIR                := ../aie
 XO                    := ../hls/mm2s/mm2s.xo ../hls/s2mm/s2mm.xo
 
 GRAPH_O               := ${IP_DIR}/libadf.a
-XSA                   := my.xsa
+FIXED_XSA             := my.xsa
 export PS_EXE         := ../ps_apps/host_app
 export EMBD_EXC       := embedded_exec.sh
 
@@ -67,28 +70,26 @@ endif
 ${BUILD_DIR}:
 	mkdir ${BUILD_DIR}
 
-${BUILD_DIR}/${XSA}: ${XO} ${GRAPH_O} ${SYSTEM_CFG} | ${BUILD_DIR}
+${BUILD_DIR}/${FIXED_XSA}: ${XO} ${GRAPH_O} ${SYSTEM_CFG} | ${BUILD_DIR}
 	mkdir -p ${BUILD_DIR}
 	cd ${BUILD_DIR} && \
 		v++ --link --debug --save-temps \
 			--target ${TARGET} \
-			--platform ${PLATFORM} \
+			--platform ${EXTENSIBLE_XSA} \
 			$(addprefix --config ../, ${SYSTEM_CFG}) \
 			$(addprefix ../, ${XO}) \
 			../${GRAPH_O} \
-			--output ${XSA} \
+			--output ${FIXED_XSA} \
 			2>&1 | tee vpp_link.log
 
-${SD_CARD}: ${BUILD_DIR}/${XSA} ${PS_EXE} ${GRAPH_O} ${EMBD_EXC}
+${SD_CARD}: ${BUILD_DIR}/${FIXED_XSA} ${PS_EXE} ${GRAPH_O} ${EMBD_EXC}
 	cd ${BUILD_DIR} && \
 		v++ --package --debug --save-temps \
 			--target ${TARGET} \
-			--platform ${PLATFORM} \
+			--platform ${FIXED_XSA} \
 			--package.out_dir ${SD_CARD} \
-			--package.boot_mode=sd \
 			--package.defer_aie_run \
 			../${GRAPH_O} \
-			${XSA} \
 			-o ${SD_CARD}/${XCLBIN} \
 			2>&1 | tee vpp_pack.log
 

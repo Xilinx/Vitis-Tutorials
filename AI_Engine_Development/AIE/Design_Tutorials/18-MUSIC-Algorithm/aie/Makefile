@@ -18,8 +18,7 @@ MY_SOURCES        := ${MY_APP}.cpp doa/doa.cpp doa/doa.h \
                      scanner/scanner_graph.h scanner/scanner.cpp scanner/scanner.h \
                      svd/svd_graph.h svd/svd.cpp svd/svd.h
 
-PLATFORM_USE      := xilinx_vck190_base_202620_1
-PLATFORM          ?= ${PLATFORM_REPO_PATHS}/${PLATFORM_USE}/${PLATFORM_USE}.xpfm
+PART              := xcvc1902-vsva2197-2MP-e-S
 
 CHECK_FIFO        := --aie.evaluate-fifo-depth --aie.Xrouter=disablePathBalancing
 
@@ -28,7 +27,7 @@ INCLUDES 	  := --include=doa --include=finder --include=io_adapter --include=qrd
 
 AIE_OUTPUT := libadf.a
 
-AIE_FLAGS :=	${INCLUDES} --platform=${PLATFORM} ${MY_APP}.cpp --aie.output-archive=${AIE_OUTPUT}
+AIE_FLAGS :=	${INCLUDES} --part=${PART} ${MY_APP}.cpp --aie.output-archive=${AIE_OUTPUT}
 AIE_SIM_FLAGS := 
 #AIE_SIM_FLAGS :=    --hang-detect-time=10000 --display-run-interval=1000
 

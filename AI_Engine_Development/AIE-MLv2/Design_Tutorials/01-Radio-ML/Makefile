@@ -8,7 +8,8 @@
 export TARGET          ?= hw_emu
 export SYSROOT          = ${YOCTO_ARTIFACTS}/amd-cortexa78-mali-common_meta-edf-app-sdk/sdk/sysroots/cortexa72-cortexa53-amd-linux
 
-export PLATFORM         = ${PLATFORM_REPO_PATHS}/vek385_base/vek385_base.xpfm
+export VERSAL_VITIS_PLATFORM = vek385_base
+export VITIS_PLATFORM_DIR    = ${PLATFORM_REPO_PATHS}/${VERSAL_VITIS_PLATFORM}
 
 ##############
 # Build Flow #

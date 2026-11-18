@@ -8,11 +8,9 @@ ECHO                               = @echo
 export TARGET                      ?= hw_emu
 
 # Platform Selection...
-VERSAL_VITIS_PLATFORM      = vek280_base
-VITIS_PLATFORM_DIR         = ${PLATFORM_REPO_PATHS}/${VERSAL_VITIS_PLATFORM}
-export VITIS_PLATFORM_XPFM = ${VITIS_PLATFORM_DIR}/${VERSAL_VITIS_PLATFORM}.xpfm
+export VERSAL_VITIS_PLATFORM = vek280_base
+export VITIS_PLATFORM_DIR    = ${PLATFORM_REPO_PATHS}/${VERSAL_VITIS_PLATFORM}
 
-export PLATFORM         = ${VITIS_PLATFORM_XPFM}
 export SYSROOT          = ${YOCTO_ARTIFACTS}/amd-cortexa72-common_meta-edf-app-sdk/sdk/sysroots/cortexa72-cortexa53-amd-linux
 
 ##############

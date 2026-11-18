@@ -15,6 +15,9 @@ export XCLBIN    = ${DUT}.xclbin
 
 TARGET         ?= hw
 
+# Platform Selection...
+EXTENSIBLE_XSA         = ${VITIS_PLATFORM_DIR}/${TARGET}/${TARGET}.xsa
+
 # The QEMU prebuilt ships the UFS image (4096-byte sectors); the board boots the
 # plain SD image (512-byte sectors). parted cannot read either partition table
 # at the other sector size, so both names must track ${TARGET}.
@@ -41,7 +44,7 @@ XO                    := ${TOP_DIR}/hls/channelizer_dma_src/channelizer_dma_src_
                          ${TOP_DIR}/hls/channelizer_dma_snk/channelizer_dma_snk_wrapper.xo
 
 GRAPH_O               := ${IP_DIR}/libadf.a
-XSA                   := my.xsa
+FIXED_XSA             := my.xsa
 export APP_EXE         := ${TOP_DIR}/ps_apps/host.exe
 
 VSS                   := channelizer
@@ -81,15 +84,15 @@ ${BUILD_DIR}:
 ${BUILD_DIR}/${VSS}: ${BUILD_DIR} ${GRAPH_O} ${XO_VSS} ${VSSCFG}
 	v++ --link --mode vss --part ${PART} --save-temps --out_dir ${VSS} --config ${VSSCFG} ${GRAPH_O} ${XO_VSS}
 
-${BUILD_DIR}/${XSA}: ${BUILD_DIR}/${VSS} ${XO} ${SYSTEM_CFG}
+${BUILD_DIR}/${FIXED_XSA}: ${BUILD_DIR}/${VSS} ${XO} ${SYSTEM_CFG}
 	cd ${BUILD_DIR} && \
 		v++ --link --debug --save-temps \
 			--target ${TARGET} \
-			--platform ${PLATFORM} \
+			--platform ${EXTENSIBLE_XSA} \
 			$(addprefix --config ../, ${SYSTEM_CFG}) \
 			${XO} \
 			$(addprefix ../, ${VSSFILE}) \
-			--output ${XSA} \
+			--output ${FIXED_XSA} \
 			2>&1 | tee vpp_link.log
 
 ${EMBD_EXC}:
@@ -124,8 +127,8 @@ endif
 	@echo echo '"INFO: Embedded host run completed."'                                          >> ${EMBD_EXC}
 	@chmod 755 ${EMBD_EXC}
     
-${SD_CARD}: ${BUILD_DIR}/${XSA} ${APP_EXE} ${EMBD_EXC}
-	cd ${BUILD_DIR} && v++ -p -s -t ${TARGET} -f ${XSA} --package.out_dir ${SD_CARD} --package.defer_aie_run ${GRAPH_O} -o ${XCLBIN} 2>&1 | tee vpp_pack.log
+${SD_CARD}: ${BUILD_DIR}/${FIXED_XSA} ${APP_EXE} ${EMBD_EXC}
+	cd ${BUILD_DIR} && v++ -p -s -t ${TARGET} -f ${FIXED_XSA} --package.out_dir ${SD_CARD} --package.defer_aie_run ${GRAPH_O} -o ${XCLBIN} 2>&1 | tee vpp_pack.log
 ifeq (${TARGET},hw)
 	cp -rf ${BUILD_DIR}/${DUT}.xclbin ${SD_CARD}/.
 	cp -rf ${DATA_DIR}/sig_i.txt ${SD_CARD}/.

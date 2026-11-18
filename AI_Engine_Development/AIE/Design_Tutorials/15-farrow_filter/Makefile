@@ -9,11 +9,9 @@ export TARGET                      ?= hw_emu
 
 export AIE_SIM_ONLY                := false
 
-VERSAL_VITIS_PLATFORM      = vck190_base
-VITIS_PLATFORM_DIR         = ${PLATFORM_REPO_PATHS}/${VERSAL_VITIS_PLATFORM}
-export VITIS_PLATFORM_XPFM = ${VITIS_PLATFORM_DIR}/${VERSAL_VITIS_PLATFORM}.xpfm
+export VERSAL_VITIS_PLATFORM = vck190_base
+export VITIS_PLATFORM_DIR    = ${PLATFORM_REPO_PATHS}/${VERSAL_VITIS_PLATFORM}
 
-export PLATFORM            = ${VITIS_PLATFORM_XPFM}
 export SYSROOT             = ${YOCTO_ARTIFACTS}/amd-cortexa72-common_meta-edf-app-sdk/sdk/sysroots/cortexa72-cortexa53-amd-linux
 
 ##############

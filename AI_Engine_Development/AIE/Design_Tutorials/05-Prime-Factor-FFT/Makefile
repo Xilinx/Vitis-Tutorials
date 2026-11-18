@@ -10,10 +10,9 @@ export TARGET                      ?= hw
 RELEASE=2026.2
 
 TOP_DIR                   ?= $(shell readlink -f .)
-PLATFORM_NAME              = vck190_base
-PLATFORM_PATH              = ${PLATFORM_REPO_PATHS}
+export VERSAL_VITIS_PLATFORM = vck190_base
+export VITIS_PLATFORM_DIR    = ${PLATFORM_REPO_PATHS}/${VERSAL_VITIS_PLATFORM}
 
-export PLATFORM            = ${PLATFORM_PATH}/${PLATFORM_NAME}/${PLATFORM_NAME}.xpfm
 export SYSROOT             = ${YOCTO_ARTIFACTS}/amd-cortexa72-common_meta-edf-app-sdk/sdk/sysroots/cortexa72-cortexa53-amd-linux
 
 ##############
