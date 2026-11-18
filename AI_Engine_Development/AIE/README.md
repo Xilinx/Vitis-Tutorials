@@ -707,7 +707,7 @@ These tutorials target the **VCK190** board. The following table lists the tutor
  <td> </td>
  </tr>
  <tr>
- <td align="center"><a href="./Design_Tutorials/16-1M-Point-FFT-32Gsps/">1M Point float FFT @ 32 Gsps</a></td>
+ <td align="center"><a href="./Design_Tutorials/16-1M-Point-FFT-32Gsps/">1M Point float FFT @ 30.5 Gsps</a></td>
  <td>Custom</td>
  <td>Baremetal</td>
  <td> </td>

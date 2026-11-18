@@ -6,13 +6,13 @@
 TARGET       ?= hw
 LIBNAME      ?= ../aie_src/libadf.a
 PF_STDNAME   ?= base_pfm_vck190
-PLATFORMNAME ?= platform/workspace/$(PF_STDNAME)/export/$(PF_STDNAME)/$(PF_STDNAME).xpfm
+EXTENSIBLE_XSA ?= platform/custom_pfm_vck190/custom_platform_vck190.xsa
 
 XO_NAME   = ../demo_ip/demo_ip.xo
-XSA       = $(PF_STDNAME).xsa
+FIXED_XSA = $(PF_STDNAME).xsa
 BUILD_DIR = build_$(TARGET)
-SOURCES   = system.cfg $(XO_NAME) $(LIBNAME) ../$(PLATFORMNAME)
-THIS_XSA  = $(BUILD_DIR)/$(XSA)
+SOURCES   = system.cfg $(XO_NAME) $(LIBNAME) ../$(EXTENSIBLE_XSA)
+THIS_XSA  = $(BUILD_DIR)/$(FIXED_XSA)
 
 .PHONY: all clean cleanall
 
@@ -26,9 +26,9 @@ $(THIS_XSA):	$(SOURCES)
 	cd $(BUILD_DIR) && \
 	v++ --link --debug --save-temps \
 	    --target $(TARGET) \
-	    --platform ../../$(PLATFORMNAME) \
+	    --platform ../../$(EXTENSIBLE_XSA) \
 	    --config ../system.cfg \
-	    --output $(XSA) \
+	    --output $(FIXED_XSA) \
 	    ../$(XO_NAME) \
 	    ../$(LIBNAME)
 

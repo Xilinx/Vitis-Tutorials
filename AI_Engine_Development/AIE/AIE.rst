@@ -202,7 +202,7 @@ These tutorials target the **VCK190** board. The table below lists the tutorials
    ":doc:`Implementing FFT and DFT Designs on AI Engines <./Design_Tutorials/13-FFT-DFT-on-AIE/README>`","Base","Linux","","","","Yes","Yes","","","","",""
    ":doc:`Bitonic SIMD Sorting on AI Engine for float Datatypes <./Design_Tutorials/14-Bitonic-Sorting/README>`","Base","Linux","","","","Yes","Yes","","","","",""
    ":doc:`Fractional Delay Farrow Filter <./Design_Tutorials/15-farrow_filter/README>`","Base","Linux","","","","Yes","Yes","","","","",""
-   ":doc:`1 Million Point float FFT @ 32 Gsps on AI Engine <./Design_Tutorials/16-1M-Point-FFT-32Gsps/README>`","Base","Linux","","","","Yes","Yes","","","","",""
+   ":doc:`1 Million Point float FFT @ 30.5 Gsps on AI Engine <./Design_Tutorials/16-1M-Point-FFT-32Gsps/README>`","Base","Linux","","","","Yes","Yes","","","","",""
    ":doc:`System Partitioning of a Hough Transform on AI Engine <./Design_Tutorials/17-Hough-Transform/README>`","Base","Linux","","","","Yes","Yes","","","","",""
    ":doc:`MUSIC Algorithm <./Design_Tutorials/18-MUSIC-Algorithm/README>`","Base","Linux","","MM2S / S2MM","","","","","","Yes","",""
    ":doc:`Softmax Function <./Design_Tutorials/19-Softmax-Function/README>`","Base","Linux","","","","Yes","Yes","","","","",""

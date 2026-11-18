@@ -6,19 +6,19 @@
 TARGET      ?= hw
 PF_STDNAME  ?= base_pfm_vck190
 
-XSA          = $(PF_STDNAME).xsa
+FIXED_XSA    = $(PF_STDNAME).xsa
 BUILD_DIR    = build_$(TARGET)
 MAIN_ELF     = main.elf
 
 HOST_GCC 	 ?= aarch64-none-elf-gcc
 
 SW_PLATFORM  = ../link/workspace/sw_platform/export/sw_platform/sw
-SOURCES      = ../link/$(BUILD_DIR) ../link/$(BUILD_DIR)/$(XSA)
+SOURCES      = ../link/$(BUILD_DIR) ../link/$(BUILD_DIR)/$(FIXED_XSA)
 
 #------------------------------------
 # Define Test Iterations
 #------------------------------------
-ifeq ($(TARGET),"hw")
+ifeq ($(TARGET),hw)
 	NUMITE_MIN_HW  = 10000
         NUMITE_STP_HW  = 10000
         NUMTST_HW      = 4

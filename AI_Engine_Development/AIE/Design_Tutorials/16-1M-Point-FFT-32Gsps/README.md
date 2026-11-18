@@ -13,9 +13,9 @@
   </tr>
 </table>
 
-# 1 Million Point `float` FFT @ 32 Gsps on AI Engine
+# 1 Million Point `float` FFT @ 30.5 Gsps on AI Engine
 
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
 ## Table of Contents
 
@@ -35,7 +35,7 @@
 
 A 1D fast Fourier transform (FFT) implements on the AI Engine array using a 2D FFT algorithm with higher efficiency overall. This "divide & conquer" approach provides a better solution because it relies less on "butterfly routing", and you can break large $N$ point sizes into much smaller factors of size $\sqrt N$. This results in a significant reduction in AI Engine tile memory and overall usage of fewer compute tiles.
 
-This tutorial uses this approach to design a 1M-pt FFT for `float` data types that achieves an impressive throughput rate exceeding 32 Gsps. The design partitions all compute to the AI Engine array and uses UltraRam resources in the programmable logic (PL) to implement the sample reordering needed for the "matrix transpose" operation.
+This tutorial uses this approach to design a 1M-pt FFT for `float` data types that achieves an impressive throughput rate of 30.5 Gsps. The design partitions all compute to the AI Engine array and uses UltraRam resources in the programmable logic (PL) to implement the sample reordering needed for the "matrix transpose" operation.
 
 ## MATLAB Models
 
@@ -138,9 +138,33 @@ To build the design for hardware, execute the following steps:
 
 The build process generates the SD card image in `<path-to-design>/package/build_hw/sd_card.img`. The full build process typically takes up to 2.5 hours on a high-performance server.
 
-The following figure shows a screen capture of the application when run on the VCK190. It shows an overall measured throughput of 32.5 Gsps and a measured latency of ~44 μs on each of the PLIO streams. Find the full log captured from the board [here](images/1M_point_FFT_log.txt).
+The following output shows the application running on the VCK190, with an overall measured throughput of 30.5 Gsps and a measured latency of ~46 μs on each of the PLIO streams. Find the full log captured from the board [here](images/1M_point_FFT_log.txt).
 
-![figure](images/throughput-latency-measurement.png)
+```
+50   46.070-46.072  477.2Msps    6557007872           0   PASS
+51   46.082-46.084  477.2Msps    6557007872           0   PASS
+52   46.109-46.113  477.2Msps    6557007872           0   PASS
+53   46.118-46.118  477.2Msps    6557007872           0   PASS
+54   46.118-46.120  477.2Msps    6557007872           0   PASS
+55   46.126-46.128  477.2Msps    6557007872           0   PASS
+56   46.084-46.088  477.2Msps    6557007872           0   PASS
+57   46.084-46.086  477.2Msps    6557007872           0   PASS
+58   46.099-46.105  477.2Msps    6557007872           0   PASS
+59   46.093-46.097  477.2Msps    6557007872           0   PASS
+60   46.128-46.130  477.2Msps    6557007872           0   PASS
+61   46.134-46.136  477.2Msps    6557007872           0   PASS
+62   46.136-46.140  477.2Msps    6557007872           0   PASS
+63   46.143-46.145  477.2Msps    6557007872           0   PASS
+------------------------------------------------------------------
+
+ Measured Throughput = 30.5 Gsps
+
+PASS!
+
+Finished!
+
+(Press CTRL-\ to exit.)
+```
 
 ## References
 

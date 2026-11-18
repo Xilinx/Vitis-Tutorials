@@ -3,9 +3,7 @@
 # SPDX-License-Identifier: MIT
 #
 
-PLATFORMDIR  ?= platform/workspace
-PF_STDNAME   ?= base_pfm_vck190
-PLATFORMNAME ?= $(PLATFORMDIR)/$(PF_STDNAME)/export/$(PF_STDNAME)/$(PF_STDNAME).xpfm
+PART_NUMBER  ?= xcvc1902-vsva2197-2MP-e-S
 
 INCLUDES           = --include=./ --include=./inc --include=./kernels
 TEST_BENCH         = ./test_ssrfft_1m.cpp
@@ -35,13 +33,13 @@ testvectors:
 libadf.a:	$(SOURCES)
 	echo "#define NUM_ITERATION (32 * $(NUM_ITERATION))" > test_cfg.h ;\
 	awk -f gen_shim_constrain.awk ./shim_loc.cfg > ./shim_loc.json ;\
-	v++ --compile --mode aie --target=hw --aie.verbose $(INCLUDES) $(TEST_BENCH) $(OTHER_OPTS) $(ROUTER_OPTS) --platform=../$(PLATFORMNAME) 2>&1 | tee -a $(LOG_FILE)
+	v++ --compile --mode aie --target=hw --aie.verbose $(INCLUDES) $(TEST_BENCH) $(OTHER_OPTS) $(ROUTER_OPTS) --part=$(PART_NUMBER) 2>&1 | tee -a $(LOG_FILE)
 
 x86_compile:
 	@rm -rf Work *.a ;\
 	echo "#define NUM_ITERATION (32 * $(NUM_ITERATION))" > test_cfg.h ;\
 	awk -f gen_shim_constrain.awk ./shim_loc.cfg > ./shim_loc.json ;\
-	v++ --compile --mode aie --target=x86sim --aie.verbose $(INCLUDES) $(TEST_BENCH) $(OTHER_OPTS) $(ROUTER_OPTS) --platform=../$(PLATFORMNAME) 2>&1 | tee -a $(LOG_FILE)
+	v++ --compile --mode aie --target=x86sim --aie.verbose $(INCLUDES) $(TEST_BENCH) $(OTHER_OPTS) $(ROUTER_OPTS) --part=$(PART_NUMBER) 2>&1 | tee -a $(LOG_FILE)
 
 aie_sim:
 	@rm -rf aiesimulator_output ;\

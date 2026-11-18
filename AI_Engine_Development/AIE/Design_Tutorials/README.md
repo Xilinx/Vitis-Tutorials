@@ -99,8 +99,8 @@ The **[README](../README.md)** of AI Engine development contains important infor
  <td>This Versal system example implements a variable fractional delay algorithm using the Farrow Filter structure. It explains common AI Engine design optimization techniques. The design uses both AI Engine and PL kernels working cooperatively. AI Engine elements are hand-coded using AIE API. PL elements use Vitis HLS. The new v++ Unified Command Line flow manages system integration in the Vitis platform.</td>
  </tr>
  <tr>
- <td align="center"><a href="./16-1M-Point-FFT-32Gsps/">1 Million Point float FFT @ 32 GSPS on AI Engine</a></td>
- <td>This tutorial implements a 1M-point FFT for `cfloat` data types that achieves an impressive throughput rate exceeding 32 GSPS using a large portion of the AI Engine array for compute and PL URAM resources to implement a matrix transpose operation.</td>
+ <td align="center"><a href="./16-1M-Point-FFT-32Gsps/">1 Million Point float FFT @ 30.5 Gsps on AI Engine</a></td>
+ <td>This tutorial implements a 1M-point FFT for `cfloat` data types that achieves a throughput rate of 30.5 Gsps using a large portion of the AI Engine array for compute and PL URAM resources to implement a matrix transpose operation.</td>
  </tr>
  <tr>
  <td align="center"><a href="./17-Hough-Transform/">System Partitioning of a Hough Transform on AI Engine</a></td>
