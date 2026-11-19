@@ -41,10 +41,10 @@
         "tasks": {
             "board" : {
                 "disabled": 1,
-                "pre_exec" : ["./env_setup_versal.sh"]
+                "pre_exec" : ["./env_setup_yocto_edf.sh"]
             },
            "build": {
-               "pre_exec": ["./env_setup_versal.sh"]
+               "pre_exec": ["./env_setup_yocto_edf.sh"]
            }
         }
     }

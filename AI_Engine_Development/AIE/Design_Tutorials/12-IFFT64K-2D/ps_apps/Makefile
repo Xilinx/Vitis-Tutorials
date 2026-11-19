@@ -12,7 +12,7 @@ APP_SRC          := ${APP_NAME}.cpp
 APP_SRC_DEP      := ./*
 APP_SRC_CTRL     := ./../aie/ifft64k/Work/ps/c_rts/aie_control_xrt.cpp
 
-CXX              ?= ${XILINX_VITIS}/gnu/aarch64/lin/aarch64-linux/bin/aarch64-linux-gnu-g++
+CXX              ?= ${YOCTO_ARTIFACTS}/amd-cortexa72-common_meta-edf-app-sdk/sdk/sysroots/x86_64-amdedfsdk-linux/usr/bin/aarch64-amd-linux/aarch64-amd-linux-g++
 
 GCC_INCLUDES     := -I${SYSROOT}/usr/include \
                     -I${SYSROOT}/usr/include/xrt \

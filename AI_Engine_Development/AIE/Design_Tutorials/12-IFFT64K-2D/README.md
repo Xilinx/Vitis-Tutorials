@@ -15,7 +15,7 @@
 
 # 64K-Pt IFFT @ 2 GSPS Using a 2D Architecture
 
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
 ## Introduction
 
@@ -134,38 +134,69 @@ The following figure summarizes the AI Engine and PL resources required to imple
 
 ### Setup & Initialization
 
-IMPORTANT: Before beginning the tutorial, install the Vitis™ 2026.1 software platform. Also, download the Common Images for Embedded Vitis Platforms from [this link](https://www.xilinx.com/support/download/index.html/content/xilinx/en/downloadNav/embedded-platforms.html).
+IMPORTANT: This tutorial uses the EDF flow. Before building the tutorial, verify you have:
 
-Set the environment variable ```COMMON_IMAGE_VERSAL``` to the full path where you have downloaded the Common Images. Then set the environment variable ```PLATFORM_REPO_PATHS``` to the value ```$XILINX_VITIS/base_platforms```. You can find more information on this process [here](../../../AIE#environment-settings).
+* Installed AMD Vitis™ 2026.2 software and set `PLATFORM_REPO_PATHS` to the value `<Vitis_tools>/base_platforms`.
+* Created directory `<path-to-design>/yocto_artifacts` and set environment variable YOCTO_ARTIFACTS to that path:
+```
+[shell]% export YOCTO_ARTIFACTS=<path-to-design>/yocto_artifacts
+```
+* From [AMD Embedded Development Framework Documentation downloads page](https://edf.docs.amd.com/en/latest/downloads-and-release-notes.html):
+  * Downloaded `amd-edf-glibc-x86_64-meta-edf-app-sdk-cortexa72-cortexa53-amd-cortexa72-common-toolchain`, run script on terminal and set path output to `<path-to-design>/yocto_artifacts/amd-cortexa72-common_meta-edf-app-sdk/sdk`.
 
-The remaining environment variables are configured in the top level Makefile ```<path-to-design>/12-IFFT64K-2D/Makefile``` file.
+```
+[shell]% ./amd-edf-glibc-x86_64-meta-edf-app-sdk-cortexa72-cortexa53-amd-cortexa72-common-toolchain-26.11+development-S09300005.sh 
+AMD Embedded Development Framework Linux distribution SDK installer version 26.11+development-S09300005
+===================================================================================================
+Enter target directory for SDK (default: /opt/amd-edf/26.11+development-S09300005): <path-to-design>/yocto_artifacts/amd-cortexa72-common_meta-edf-app-sdk/sdk/
+```
 
-```text
-RELEASE=2026.1
+  * Download and extract VCK190 QEMU prebuilt image `amd-cortexa72-common_vck190_qemu_prebuilt.tar.gz` and move into `<path-to-design>/yocto_artifacts/`. 
+  * Download and move VCK190 prebuilt EDF image `edf-platform-disk-image-amd-cortexa72-common+versal-vck190-multidomain.rootfs.wic.xz` into `<path-to-design>/yocto_artifacts/versal-vck190-multidomain_edf-platform-disk-image`. 
+  
+### Folder structure
 
-TOP_DIR                   ?= $(shell readlink -f .)
-PLATFORM_NAME              = xilinx_vck190_base_202610_1
-PLATFORM_PATH              = ${PLATFORM_REPO_PATHS}
-
-export PLATFORM            = ${PLATFORM_PATH}/${PLATFORM_NAME}/${PLATFORM_NAME}.xpfm
-export SYSROOT             = ${COMMON_IMAGE_VERSAL}/sysroots/cortexa72-cortexa53-amd-linux
-export KERNEL_IMAGE        = ${COMMON_IMAGE_VERSAL}/Image
-export ROOTFS              = ${COMMON_IMAGE_VERSAL}/rootfs.ext4
-export PREBUILT_LINUX_PATH = ${COMMON_IMAGE_VERSAL}
+```
+[shell]% cd $YOCTO_ARTIFACTS
+[shell]% tree -L 2 . | grep -v ' -> '
+.
+├── amd-cortexa72-common_meta-edf-app-sdk
+│   └── sdk
+│       ├── environment-setup-cortexa72-cortexa53-amd-linux
+│       ├── site-config-cortexa72-cortexa53-amd-linux
+│       ├── sysroots
+│       └── version-cortexa72-cortexa53-amd-linux
+├── amd-cortexa72-common_vck190_qemu_prebuilt
+│   ├── BOOT-versal-vck190-multidomain-20260609231841.bin
+│   ├── BOOT-versal-vck190-multidomain-20260609231841.qemuboot.conf
+│   ├── combined.qemuboot.conf
+│   ├── edf-platform-disk-image-amd-cortexa72-common.rootfs-20260609231841.qemuboot.conf
+│   ├── edf-platform-disk-image-amd-cortexa72-common.rootfs-20260609231841.wic.qemu-sd
+│   ├── qemu-hw-devicetrees
+│   ├── qemu-qspi-versal-vck190-multidomain-20260609231841.bin
+└── versal-vck190-multidomain_edf-platform-disk-image
+    └── edf-platform-disk-image-amd-cortexa72-common+versal-vck190-multidomain.rootfs.wic.xz
 ```
 
 ### Hardware Emulation
 
 ```shell
 [shell]% cd <path-to-design>/12-IFFT64K-2D
-[shell]% make all TARGET=hw_emu
+[shell]% make clean all TARGET=hw_emu
 ```
 
-This takes about 90 minutes to run. The build process generates a folder ```12-IFFT64K-2D/package``` containing all the files required for hardware emulation. You can run the emulation as shown below. You can also apply an optional `-g` to the ```launch_hw_emu.sh``` command to launch the Vivado waveform GUI to observe the top-level AXI signal ports in the design.
+This takes about 90 minutes to run. The build process generates ```12-IFFT64K-2D/package``` and ```12-IFFT64K-2D/vitis/edf_qemu_images``` containing all the files required for hardware emulation. You can run the emulation as shown below.
 
 ```shell
-[shell]% cd <path-to-design>/12-IFFT64K-2D/package
-[shell]% ./launch_hw_emu.sh -run-app embedded_exec.sh
+[shell]% cd <path-to-design>/12-IFFT64K-2D
+[shell]% make run_emu -C vitis TARGET=hw_emu
+```
+
+An optional `-g` can be applied to the ```launch_hw_emu.sh``` command to launch the Vivado waveform GUI to observe the top-level AXI signal ports in the design.
+
+```shell
+[shell]% cd <path-to-design>/12-IFFT64K-2D
+[shell]% make run_emu_graphic -C vitis TARGET=hw_emu
 ```
 
 ### Hardware
@@ -174,10 +205,67 @@ Build the design for the VCK190 board using the Makefile as follows:
 
 ```shell
 [shell]% cd <path-to-design>/12-IFFT64K-2D
-[shell]% make all TARGET=hw
+[shell]% make clean all TARGET=hw
 ```
 
-The build process generates the SD card image in the ```<path-to-design>/12-IFFT64K-2D/package/sd_card``` folder.
+The build process generates the wic image in the ```<path-to-design>/12-IFFT64K-2D/vitis/edf_sd_card_images``` folder.
+
+After flashing the wic image into the sd card, power on the board and run the following commands on terminal:
+
+```
++q6E616D65
+AMD Embedded Development Framework Linux distribution 26.11+release-S11031943 amd-edf ttyAMA0
+
+amd-edf login: amd-edf
+You are required to change your password immediately (administrator enforced).
+New password:
+AMD Embedded Development Framework
+
+WARNING: Embedded Development Framework is a reference Yocto Project
+distribution intended for testing and development purposes only.
+
+amd-edf:~$
+amd-edf:~$ sudo su
+Password:
+root@amd-edf:~# mount /dev/mmcblk0p2 /media
+root@amd-edf:~# cd /media/
+amd-edf:/media# ./embedded_exec.sh
+/dev/dri/renderD128
+Initializing ADF API...
+PASSED:  auto my_device = xrt::device(0)
+XAIEFAL: INFO: Resource group Avail is created.
+XAIEFAL: INFO: Resource group Static is created.
+XAIEFAL: INFO: Resource group Generic is created.
+PASSED:  auto xclbin_uuid = my_device.load_xclbin(a.xclbin)
+PASSED:  auto my_graph  = xrt::graph(my_device, xclbin_uuid, "aie_dut")
+PASSED:  my_graph.reset()
+PASSED:  my_graph.run( NUM_ITER=-1 )
+PASSED:  auto dma_src = xrt::kernel(my_device, xclbin_uuid, "ifft_dma_src_wrapper:{dma_src}")
+PASSED:  auto dma_snk = xrt::kernel(my_device, xclbin_uuid, "ifft_dma_snk_wrapper:{dma_snk}")
+PASSED:  xrt::run dma_src_run = xrt::run(dma_src)
+PASSED:  xrt::run dma_snk_run = xrt::run(dma_snk)
+PASSED:  dma_src_bo = xrt::bo(my_device, DDR_BUFFSIZE_I_BYTES, dma_src.group_id(0) (=2))
+PASSED:  auto dma_src_bo_mapped = dma_src_bo.map<TT_DATA*>()
+PASSED:  dma_snk_bo = xrt::bo(my_device, DDR_BUFFSIZE_O_BYTES, dma_snk.group_id(0) (=2))
+PASSED:  auto dma_snk_bo_mapped = dma_snk_bo.map<TT_DATA*>()
+PASSED:  Successfully read input file sig_i.txt
+PASSED:  xrt::aie::profiling hdl_prof(my_device);
+PASSED:  dma_src_run.set_arg( 0, dma_src_bo )
+PASSED:  dma_src_run.set_arg( 1, LOOP_CNT_I=8 )
+PASSED:  dma_snk.run.set_arg( 0, dma_snk_bo )
+PASSED:  dma_snk_run.set_arg( 1, LOOP_SEL=0 )
+PASSED:  dma_snk_run.set_arg( 2, LOOP_CNT_O=8 )
+PASSED:  dma_snk_run.start()
+PASSED:  dma_src_run.start()
+
+INFO:    Waiting for kernels to end...
+
+PASSED:  dma_src_run.wait()
+PASSED:  dma_snk_run.wait()
+PASSED:  dma_snk_bo.sync(XCL_BO_SYNC_BO_FROM_DEVICE)
+INFO:    --- PASSED ---
+amd-edf:/media#
+```
 
 ## References
 
