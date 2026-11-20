@@ -8,58 +8,47 @@
 
 ***Version: Vitis 2026.2***
 
-The Vitis Unified IDE is ready to use with AMD Versal™ evaluation boards (EVB) out of the box. You do not create a platform and you do not write a design. Everything you need is pre-built and delivered with the tools:
+The Vitis Unified IDE is ready to use with AMD Versal™ evaluation boards (EVB) with minimal setup. You do not create a platform and you do not write a design. The building blocks are pre-built: the Vitis installer delivers the base platform and the example templates by default, and you download the EDF binaries once (see [Environment setup](./environment_setup.md)).
 
-* A **base platform** from the Vitis installation (`<Vitis_install>/base_platforms/<board>_base/<board>_base.xpfm`).
-* The **Embedded Development Framework (EDF)** binaries: the application SDK (sysroot), the platform disk image, and the QEMU prebuilt images.
-* An **example template** in the IDE that creates a complete design.
+* A **base platform** from the Vitis installation (`<Vitis_install>/base_platforms/<board>_base/<board>_base.xpfm`). The installer delivers it by default.
+* An **example template** in the IDE that creates a complete design. The installer delivers the templates by default, together with the base platform.
+* The **Embedded Development Framework (EDF)** binaries, which you download separately: the application SDK (sysroot), the QEMU prebuilt images, and the platform disk image (WIC). A WIC image is an SD card image that you write to an SD card to deploy and run the design on the hardware.
 
-You create a system project from the template, build it, and then either:
+You create a system project from the template, build it, and then either run it in **hardware emulation** (QEMU) directly from the IDE, or build the **hardware binaries** and boot them on the evaluation board.
 
-* launch **hardware emulation** (QEMU) directly from the IDE, or
-* build the **hardware binaries** and boot them on the evaluation board.
+## How This Folder Is Organized
+
+The flow is the same for every board, so it is described once. Only the board-specific values and results are in the board folders.
+
+| Where | What it has |
+|---|---|
+| [Environment setup](./environment_setup.md) | **Do this once.** Vitis, `PLATFORM_REPO_PATHS`, and the EDF artifacts: application SDK, QEMU prebuilt, and WIC/disk images. |
+| [GUI flow](./gui_flow.md) | The reusable flow: **Create → Build → Run in hardware emulation → Run on hardware**, and the scripted equivalent. |
+| Board folders (table below) | The values for the board (platform, template, project names, artifacts, QEMU config, boot mode), the expected output, the result screenshots, and a `vitis_flow.py` script for the board. |
 
 ## Supported Boards and Templates
 
-| Board | Base platform | Template | Tutorial |
+| Board | Base platform | Template | Guide |
 |---|---|---|---|
 | VCK190 | `vck190_base` | AI Engine, PL and PS System Design (`aie_sys_design`) | [VCK190](./VCK190/README.md) |
 | VEK280 | `vek280_base` | AI Engine-ML, PL and PS System Design (`aie-ml_sys_design`) | [VEK280](./VEK280/README.md) |
 | VRK160 | `vrk160_base` | AI Engine, PL and PS System Design (`aie_sys_design`) | [VRK160](./VRK160/README.md) |
 | VEK385 | `vek385_base` | AI Engine-ML, PL and PS System Design (`aie-ml_sys_design`) | [VEK385](./VEK385/README.md) |
-| VCK190 (DFX) | `vck190_base_dfx` | AI Engine DFX System Design (`aie_dfx_design`) | [VCK190 DFX](./VCK190_DFX/README.md) |
+| VCK190 (DFX) | `vck190_base_dfx` | DFX System Design with Multiple Binary Containers (`aie_dfx_design`) | [VCK190 DFX](./VCK190_DFX/README.md) |
 
-Each tutorial lists the exact EDF artifacts for its board and walks through the flow with screenshots. The flow is the same for all boards.
+## The Path
 
-## Prerequisites
+1. **Set up the environment once:** [environment_setup.md](./environment_setup.md).
+2. **Create** the system project from the template of your board.
+3. **Build** the integration project and the system project.
+4. **Run in hardware emulation** with **Start Emulator** and the `launch.json` run configuration. The run ends with `TEST PASSED`.
+5. **Run on hardware:** build the `_sys_hw` system project, boot the evaluation board, and click **Run**. The IDE downloads the application directly to the board.
 
-1. Vitis 2026.2 installed and `settings64.sh` sourced.
-2. `PLATFORM_REPO_PATHS` unset, or pointing to `<Vitis_install>/base_platforms`. The IDE stores only the platform name, and another platform repository in this variable can take precedence.
-3. The EDF artifacts for your board, downloaded from the [Embedded Development Framework (EDF) downloads page](https://www.xilinx.com/support/download/index.html/content/xilinx/en/downloadNav/embedded-design-tools.html) and unzipped into a folder referenced by `YOCTO_ARTIFACTS`:
+Steps 2 to 5 are in the [GUI flow](./gui_flow.md). Then open the guide of your board for its values and results.
 
-   | Artifact | Used for |
-   |---|---|
-   | `*_meta-edf-app-sdk` | Sysroot for the host application build |
-   | `*_<board>_qemu_prebuilt` | QEMU boot images and `combined.qemuboot.conf` for hardware emulation |
-   | `*_edf-platform-disk-image` | Root file system image for the board SD card |
+## Adding a Board
 
-4. A private, writable copy of the QEMU prebuilt in your workspace. The IDE copies the design `BOOT.bin` into it when you start the emulator, so it must not be the shared read-only copy.
-
-## The Flow
-
-1. **Create the system project from a template.** In the Welcome page choose **Examples** → **System Design Examples** → **Installed Examples Repository**, select the template for your board, and click **Create System Project from Template**. Select the base platform, the **EDF** packaging mode, and the EDF sysroot. The template creates the integration project, the AI Engine, host and HLS components, and two system projects: `_sys_hw_emu` and `_sys_hw`.
-2. **Build the integration project.** Build the containers for `hw_emu` and `hw`.
-3. **Build the `_sys_hw_emu` system project** to package the design for hardware emulation.
-4. **Run hardware emulation.** Click **Start Emulator**, point **QEMU Config File** to `combined.qemuboot.conf` in your private QEMU prebuilt copy (the IDE prepares the boot image automatically), then run the `launch.json` configuration to execute the host application in QEMU. The run ends with `TEST PASSED`.
-5. **Build the hardware binaries.** Build the `_sys_hw` system project. Write the resulting boot image and the EDF disk image to the board boot media, boot the evaluation board, and run the application.
-
-## Scripted Flow
-
-Each tutorial includes a `vitis_flow.py` script that runs the same steps with the Vitis Python API:
-
-```bash
-vitis -s vitis_flow.py --workspace ./<workspace> --steps all
-```
+To add a board, create a folder `<BOARD>/` with a `README.md` that has the board values and results, an `images/` folder with the result screenshot, and a `vitis_flow.py` (copy the script of a similar board and change the constants at the top). Add the board artifacts to the table in the [environment setup](./environment_setup.md). The GUI flow does not change.
 
 ## What Next?
 

@@ -1,0 +1,15 @@
+name: GS_VEK385
+category: canary
+platform: [vek385_base]
+flow: versal
+env:
+  build: env_setup_yocto_edf.sh
+targets:
+  vitis_hw_emu:
+    timeout: 300m
+    memory: 64GB
+    run: vitis -s vitis_flow.py --workspace ./ws --steps prepare,create,build,package
+  vitis_hw_build:
+    timeout: 480m
+    memory: 64GB
+    run: vitis -s vitis_flow.py --workspace ./ws --steps prepare,create,build,package_hw
