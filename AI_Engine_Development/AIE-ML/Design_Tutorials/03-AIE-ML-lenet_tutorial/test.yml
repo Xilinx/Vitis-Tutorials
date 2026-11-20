@@ -1,10 +1,10 @@
 name: AIE-ML_D_03-LeNet
 category: canary
-platform: [xilinx_vek280_base]
+platform: [vek280_base]
 flow: versal
 env:
-  build: env_setup_versal.sh
-  board: env_setup_versal.sh
+  build: env_setup_yocto_edf.sh
+  board: env_setup_yocto_edf.sh
 targets:
   vitis_hw_build:
     timeout: 500m
@@ -19,4 +19,3 @@ targets:
     memory: 75GB
     run: make run TARGET=hw_emu EN_TRACE=1 LAUNCH_HW_EMU_EXEC=1
 sync_sd_card: true
-# PLATFORM is auto-resolved by regression framework via resolve_platform.sh

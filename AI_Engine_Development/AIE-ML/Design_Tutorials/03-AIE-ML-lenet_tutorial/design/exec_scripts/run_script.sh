@@ -1,5 +1,5 @@
 #!/bin/bash
-#Copyright (C) 2025, Advanced Micro Devices, Inc. All rights reserved.
+#Copyright (C) 2026, Advanced Micro Devices, Inc. All rights reserved.
 #SPDX-License-Identifier: MIT
 
 echo ""
@@ -7,8 +7,17 @@ date
 echo ""
 SECONDS=0
 
-#export XLC_EMULATION_MODE=hw_emu
-#export XILINX_XRT=/usr
+export XILINX_XRT=/usr
+
+# Wait for ZOCL DRM device readiness
+for i in $(seq 1 60); do
+    ls /dev/dri/renderD* 2>/dev/null && break
+    sleep 1
+done
+if ! ls /dev/dri/renderD* >/dev/null 2>&1; then
+    echo "ERROR: DRM device not ready after 60s"
+    exit 1
+fi
 
 # Executing the elf...
 ./lenet_aie_xrt.elf a.xclbin

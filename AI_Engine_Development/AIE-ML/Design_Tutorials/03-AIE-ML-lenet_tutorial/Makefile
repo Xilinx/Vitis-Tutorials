@@ -1,4 +1,4 @@
-#Copyright (C) 2025, Advanced Micro Devices, Inc. All rights reserved.
+#Copyright (C) 2026, Advanced Micro Devices, Inc. All rights reserved.
 #SPDX-License-Identifier: MIT
 
 %.PHONY: help
@@ -119,6 +119,15 @@ LAUNCH_HW_EMU_EXEC := 0
 # default 100
 # #########################################################
 MAX_CYCLES   := 100000
+
+# =========================================================
+# EDF Yocto SDK Configuration
+# =========================================================
+VERSAL_VITIS_PLATFORM := vek280_base
+EDF_SDK := $(YOCTO_ARTIFACTS)/amd-cortexa72-common_meta-edf-app-sdk/sdk
+SYSROOT := $(EDF_SDK)/sysroots/cortexa72-cortexa53-amd-linux
+CXX := $(EDF_SDK)/sysroots/x86_64-amdedfsdk-linux/usr/bin/aarch64-amd-linux/aarch64-amd-linux-g++
+
 # =========================================================
 # Source directories
 # =========================================================
@@ -153,6 +162,26 @@ XPE_FILE         := $(BLD_XPE_DIR)/graph_$(VCD_FILE_NAME).xpe
 
 EMBEDDED_PACKAGE_OUT := $(BUILD_TARGET_DIR)/package
 EMBEDDED_EXEC_SCRIPT := run_script.sh
+
+# =========================================================
+# EDF QEMU / WIC Configuration
+# =========================================================
+QEMU_IMAGES     := amd-cortexa72-common_vek280_qemu_prebuilt
+VEK280_PREBUILT := versal-vek280-multidomain_edf-platform-disk-image
+
+ifeq ($(TARGET),hw_emu)
+EDF_COMBINED     := $(PROJECT_REPO)/edf_qemu_images
+WIC_FILE         := edf-platform-disk-image-amd-cortexa72-common.rootfs.wic.qemu-sd
+else
+EDF_COMBINED     := $(PROJECT_REPO)/edf_sd_card_images
+WIC_FILE         := edf-platform-disk-image-amd-cortexa72-common+versal-vek280-multidomain.rootfs.wic
+endif
+
+VPP_BOOT_BIN     = $(EMBEDDED_PACKAGE_OUT)/BOOT.bin
+QEMU_DEFAULT_BIN = $(EDF_COMBINED)/BOOT-versal-vek280-multidomain.bin
+
+WIC_PARTITION      := $(WIC_FILE):2
+WIC_BOOT_PARTITION := $(WIC_FILE):1
 
 WORK_DIR := Work
 
@@ -229,19 +258,21 @@ GCC_FLAGS += -DXAIE_DEBUG
 GCC_FLAGS += -DITER_CNT=$(ITER_CNT)
 GCC_FLAGS += -DLENET_INSTS=$(LENET_INSTS)
 
-GCC_INC_FLAGS := -I$(SDKTARGETSYSROOT)/usr/include/xrt
+GCC_INC_FLAGS := --sysroot=$(SYSROOT)
+GCC_INC_FLAGS += -I$(SYSROOT)/usr/include/xrt
 GCC_INC_FLAGS += -I$(XILINX_VITIS)/aietools/include/
-GCC_INC_FLAGS += -I$(SDKTARGETSYSROOT)/usr/include 
-GCC_INC_FLAGS += -I$(SDKTARGETSYSROOT)/usr/lib
+GCC_INC_FLAGS += -I$(SYSROOT)/usr/include
+GCC_INC_FLAGS += -I$(SYSROOT)/usr/lib
 GCC_INC_FLAGS += -I$(AIE_SRC_REPO)
 GCC_INC_FLAGS += -I$(HOST_APP_SRC_REPO)
 
-GCC_INC_LIB := -L$(SDKTARGETSYSROOT)/usr/lib 
-GCC_INC_LIB += -L$(XILINX_VITIS)/aietools/lib/aarch64.o 
+GCC_INC_LIB := --sysroot=$(SYSROOT)
+GCC_INC_LIB += -L$(SYSROOT)/usr/lib
+GCC_INC_LIB += -L$(XILINX_VITIS)/aietools/lib/aarch64.o
 GCC_INC_LIB += -L$(XILINX_VITIS)/aietools/lib/lnx64.o
 
-GCC_INC_LIB += -ladf_api_xrt 
-GCC_INC_LIB += -lxrt_coreutil 
+GCC_INC_LIB += -ladf_api_xrt
+GCC_INC_LIB += -lxrt_coreutil
 
 # =========================================================
 # Kernel Compiler and Linker Flags
@@ -280,34 +311,16 @@ endif
 #VPP_LINK_FLAGS += --vivado.impl.jobs 20
 
 # =========================================================
-# Packaging Flags
+# Packaging Flags (EDF flow — no rootfs/kernel_image)
 # ========================================================
 PKG_FLAGS := -t $(TARGET)
 PKG_FLAGS += --save-temps
 PKG_FLAGS += --temp_dir $(BUILD_TARGET_DIR)/_x
-PKG_FLAGS += -f $(PLATFORM)
-PKG_FLAGS += --package.rootfs $(COMMON_IMAGE_VERSAL)/rootfs.ext4
-PKG_FLAGS += --package.kernel_image $(COMMON_IMAGE_VERSAL)/Image
-PKG_FLAGS += --package.boot_mode=sd
-PKG_FLAGS += --package.generate_sdcard
+PKG_FLAGS += -f $(BUILD_TARGET_DIR)/$(XSA)
 PKG_FLAGS += --package.out_dir $(EMBEDDED_PACKAGE_OUT)
-PKG_FLAGS += --package.image_format=ext4
-PKG_FLAGS += --package.sd_file $(BUILD_TARGET_DIR)/$(APP_ELF) $(BUILD_TARGET_DIR)/$(XSA) $(LIBADF_A)
-PKG_FLAGS += --package.sd_file $(EXEC_SCRIPTS_REPO)/$(EMBEDDED_EXEC_SCRIPT)
-
-ifeq ($(EN_TRACE),1)
-   ifeq ($(TARGET),hw)
-      PKG_FLAGS += --package.sd_file $(PROFILING_CONFIGS_REPO)/xrt.ini
-   
-   endif
-endif
-
-ifdef XRT_ROOT
-   PKG_FLAGS += --package.sd_dir $(XRT_ROOT)
-
-endif
-
 PKG_FLAGS += --package.defer_aie_run
+PKG_FLAGS += $(LIBADF_A)
+PKG_FLAGS += -o $(EMBEDDED_PACKAGE_OUT)/a.xclbin
 
 # =========================================================
 # Step 1. Kernel XO File Generation
@@ -420,18 +433,43 @@ $(BUILD_TARGET_DIR)/$(APP_ELF): $(HOST_APP_SRC)/* $(LIBADF_A)
 # 	v++_package.log 
 package: application xsa $(EMBEDDED_PACKAGE_OUT)
 
-$(EMBEDDED_PACKAGE_OUT): $(PROFILING_CONFIGS_REPO)/* $(EXEC_SCRIPTS_REPO)/* $(ALL_APP_ELFS)
+$(EMBEDDED_PACKAGE_OUT):
 	rm -rf $(EMBEDDED_PACKAGE_OUT)
 	cd $(BUILD_TARGET_DIR);	\
 	v++ -p $(PKG_FLAGS)
-	#cp -rf $(EMBEDDED_PACKAGE_OUT) $(EMBEDDED_PACKAGE_OUT)_backup
 
 # =========================================================
-# Step 6. Run Hardware Emulation 
+# Step 6. EDF QEMU Setup and Hardware Emulation
 # ========================================================
-# If the target is for HW_EMU, launch the emulator
-# If the target is for HW, you'll have to follow the
-# instructions in the README.md
+qemu_combined:
+	rm -rf $(EDF_COMBINED)
+	mkdir -p $(EDF_COMBINED)
+	cp -Lf $(YOCTO_ARTIFACTS)/$(QEMU_IMAGES)/combined.qemuboot.conf $(EDF_COMBINED)/
+	cp -Lf $(YOCTO_ARTIFACTS)/$(QEMU_IMAGES)/qemu-ospi.bin $(EDF_COMBINED)/
+	cp -Lf $(YOCTO_ARTIFACTS)/$(QEMU_IMAGES)/$(WIC_FILE) $(EDF_COMBINED)/
+	cp -rLf $(YOCTO_ARTIFACTS)/$(QEMU_IMAGES)/qemu-hw-devicetrees $(EDF_COMBINED)/
+
+copy_bin: $(EMBEDDED_PACKAGE_OUT)
+	rm -f $(QEMU_DEFAULT_BIN)
+	cp $(VPP_BOOT_BIN) $(QEMU_DEFAULT_BIN)
+	rm -f $(EDF_COMBINED)/boot.bin
+	ln -sf BOOT-versal-vek280-multidomain.bin $(EDF_COMBINED)/boot.bin
+
+insert_image: $(EMBEDDED_PACKAGE_OUT)
+	@bash -c '\
+	unset LD_LIBRARY_PATH; \
+	source $(YOCTO_ARTIFACTS)/amd-cortexa72-common_meta-edf-app-sdk/sdk/environment-setup-cortexa72-cortexa53-amd-linux; \
+	wic cp --sector-size=512 $(EDF_COMBINED)/boot.bin $(EDF_COMBINED)/$(WIC_BOOT_PARTITION); \
+	wic cp --sector-size=512 $(EXEC_SCRIPTS_REPO)/$(EMBEDDED_EXEC_SCRIPT) $(EDF_COMBINED)/$(WIC_PARTITION); \
+	wic cp --sector-size=512 $(BUILD_TARGET_DIR)/$(APP_ELF) $(EDF_COMBINED)/$(WIC_PARTITION); \
+	wic cp --sector-size=512 $(EMBEDDED_PACKAGE_OUT)/a.xclbin $(EDF_COMBINED)/$(WIC_PARTITION); \
+	echo "Images inserted into $(WIC_FILE)"'
+
+sd_card_combined:
+	rm -rf $(EDF_COMBINED)
+	mkdir -p $(EDF_COMBINED)
+	xz -dc $(YOCTO_ARTIFACTS)/$(VEK280_PREBUILT)/edf-platform-disk-image-amd-cortexa72-common*vek280-multidomain*.wic.xz > $(EDF_COMBINED)/$(WIC_FILE)
+
 run_emu:
 ifeq ($(TARGET),hw_emu)
 	@echo ""
@@ -442,12 +480,16 @@ ifeq ($(LAUNCH_HW_EMU_EXEC),0)
 	@echo "$(EMBEDDED_PACKAGE_OUT)"
 	@echo ""
 	@echo "and do:"
-	@echo "./launch_hw_emu.sh or ./launch_hw_emu.sh -g (for waveform viewer)..."
+	@echo "./launch_hw_emu.sh -qemu-config $(EDF_COMBINED)/combined.qemuboot.conf -login amd-edf -password amd-edf"
 	@echo ""
 
 else
 	cd $(EMBEDDED_PACKAGE_OUT); \
-	./launch_hw_emu.sh -run-app $(EMBEDDED_EXEC_SCRIPT) -no-reboot | tee embedded_run.log
+	./launch_hw_emu.sh \
+		-qemu-config $(EDF_COMBINED)/combined.qemuboot.conf \
+		-login "amd-edf" -password "amd-edf" \
+		-run-app "mount /dev/mmcblk0p2 /media; cd /media; ./$(EMBEDDED_EXEC_SCRIPT)" \
+		| tee embedded_run.log
 
 endif
 else
@@ -455,7 +497,7 @@ else
 	@echo "###########################################################################"
 	@echo "Hardware build, no emulation executed."
 	@echo ""
-	@echo "Use sd_card.img from below directory and, follow the steps in README.md for execution on board."
+	@echo "Use the WIC image from $(EDF_COMBINED) and follow the steps in README.md for execution on board."
 	@echo "$(EMBEDDED_PACKAGE_OUT)"
 	@echo ""
 
@@ -477,8 +519,12 @@ endif
 #Build the design without running the hardware emulation
 sd_card: package
 
-#Build the design and then run hardware emulation 
-run: sd_card run_emu
+#Build the design and then run hardware emulation (EDF flow)
+ifeq ($(TARGET),hw_emu)
+run: sd_card qemu_combined copy_bin insert_image run_emu
+else
+run: sd_card sd_card_combined insert_image
+endif
 
 #Same as "run" above, but include metrics generation and
 #vcd generation
@@ -493,6 +539,7 @@ clean_target:
 cleanall_blds:
 	rm -rf $(BASE_BLD_DIR)
 	rm -rf vivado* .Xil *.log vitis* core.*
+	rm -rf edf_qemu_images edf_sd_card_images
 
 #Clean_all xpes...
 cleanall_xpe_reports:

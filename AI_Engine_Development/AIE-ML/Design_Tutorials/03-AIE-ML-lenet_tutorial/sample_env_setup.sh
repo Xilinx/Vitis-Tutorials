@@ -1,27 +1,25 @@
 #!/bin/bash
 
-#Copyright (C) 2025, Advanced Micro Devices, Inc. All rights reserved.
+#Copyright (C) 2026, Advanced Micro Devices, Inc. All rights reserved.
 #SPDX-License-Identifier: MIT
 
 # =======================================================
-# Set Platform ,Vitis and Versal Image repo
+# Set Platform, Vitis and Yocto EDF Artifacts
 # =======================================================
-export PLATFORM_REPO_PATHS= <YOUR-2025.2-PLATFORM-DIRECTORY>
-export XILINX_VITIS = <YOUR-2025.2-VITIS-DIRECTORY>/2025.2
-export COMMON_IMAGE_VERSAL=<YOUR-XILINX-VERSAL-common-v2025.2-DIRECTORY>
+export PLATFORM_REPO_PATHS=<YOUR-2026.2-PLATFORM-DIRECTORY>
+export XILINX_VITIS=<YOUR-2026.2-VITIS-DIRECTORY>/2026.2
+export YOCTO_ARTIFACTS=<YOUR-YOCTO-EDF-ARTIFACTS-DIRECTORY>
 
 # ====================================================
-# Source Versal Image ,Vitis and Aietools
+# Source Vitis
 # ====================================================
-# Run the below command to setup environment and CXX
-source $COMMON_IMAGE_VERSAL/environment-setup-cortexa72-cortexa53-amd-linux
 source $XILINX_VITIS/settings64.sh
 
 # =========================================================
 # Platform Selection...
 # =========================================================
-tgt_plat=xilinx_vek280_base_202620_1
-export PLATFORM=$PLATFORM_REPO_PATHS/$tgt_plat/$tgt_plat\.xpfm
+tgt_plat=vek280_base
+export PLATFORM=$PLATFORM_REPO_PATHS/$tgt_plat/$tgt_plat.xpfm
 
 # ==========================================================
 # Validating Tool Installation

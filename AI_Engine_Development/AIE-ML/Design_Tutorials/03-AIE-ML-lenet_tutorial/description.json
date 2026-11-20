@@ -2,18 +2,20 @@
     "name": "AI_Engine_Development-03-AIE-ML-lenet_tutorial",
     "description": "lenet_aie_ml_tutorial",
     "flow": "versal",
-    
-    "platform_allowlist": [ "xilinx_vek280_base_2"],
+    "configuration": "edf",
+    "compilation": "edf",
+
+    "platform_allowlist": [ "vek280_base"],
     "platform_blocklist": [],
     
     "testinfo": {
         "test_name": "AIE-ML_D_03-LeNet",
         "tasks": {
            "build": {
-               "pre_exec": "./env_setup_versal.sh"
+               "pre_exec": ["./env_setup_yocto_edf.sh"]
            },
            "board": {
-               "pre_exec": "./env_setup_versal.sh"
+               "pre_exec": ["./env_setup_yocto_edf.sh"]
            }
         },
         "user": {
