@@ -13,7 +13,7 @@
 
 # Creating a Debuggable First Stage Boot Loader
 
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
 First Stage Boot Loader (FSBL) can initialize the SoC device, load the required application or data to memory, and launch applications on the target the CPU core. FSBL is optimized for size because it must fit in the OCM, which has limited space on the device. Size based optimization introduces some trouble, if you want to debug FSBL when you add customized code into FSBL. This chapter explains how you can use AMD Vitis™ Unified IDE to debug FSBL step by step.
 
@@ -201,6 +201,6 @@ You can either debug the FSBL like any other standalone application, or debug FS
 
 ------
 
-<p class="sphinxhide" align="center"><sub>Copyright © 2020–2024, Advanced Micro Devices, Inc. All rights reserved. SPDX-License-Identifier: X11</sub></p>
+<p class="sphinxhide" align="center"><sub>Copyright © 2020–2026, Advanced Micro Devices, Inc. All rights reserved. SPDX-License-Identifier: X11</sub></p>
 
 <p class="sphinxhide" align="center"><sup><a href="https://www.amd.com/en/legal/copyright.html">Terms and Conditions</a></sup></p>
