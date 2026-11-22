@@ -7,14 +7,14 @@
 .PHONY: all clean_all clean_atf clean_dtb clean_boot_script clean_platform clean_uboot create_xsa dtb make_platform
 
 SHELL := /bin/bash
-VERSION ?= 2026.1
+VERSION ?= 2026.2
 BOARD ?= zcu102-rev1.0
 XSA ?= ./zcu102/design_1_wrapper.xsa
 
 ATF_REPO ?= https://github.com/Xilinx/arm-trusted-firmware.git
-ATF_CHECKOUT ?= xilinx-v2025.2
+ATF_CHECKOUT ?= xilinx-v2026.1
 UBOOT_REPO ?= https://github.com/Xilinx/u-boot-xlnx.git
-UBOOT_CHECKOUT ?= xilinx-v2025.2
+UBOOT_CHECKOUT ?= xilinx-v2026.1
 SDT_OUT ?= sdt_out 
 USER_DTSI ?= prebuilt_linux/user_dts/system-user.dtsi 
 

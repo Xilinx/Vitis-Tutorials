@@ -13,7 +13,7 @@
 
 # User Managed Mode in Vitis Unified Embedded IDE
 
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
 This is a new feature with the Vitis Unified Embedded IDE, where users can add a makefile and argument that can be used to create custom builds. This allows the user more control over their project builds instead of letting the tools generate the components.
 
@@ -28,7 +28,7 @@ This tutorial describes three use cases for the **User Managed Mode**.
 
 ### Let’s get started
 
-Launch Vitis 2025.2, select **open_workspace**, and navigate to the `Vitis-Tutorials/Embedded_Software/Feature_Tutorials/01-user_managed_mode` directory. The workspace will load in the 'User Maged Mode' view.
+Launch Vitis 2026.2, select **open_workspace**, and navigate to the `Vitis-Tutorials/Embedded_Software/Feature_Tutorials/01-user_managed_mode` directory. The workspace will load in the 'User Maged Mode' view.
 
 ![](./images/user_managed_mode.PNG)
 
@@ -82,7 +82,7 @@ In this use case, we can build the example using the scripts given [here](https:
 
 ### Lets get started
 
-Launch Vitis 2025.2, select **open_workspace**, and navigate to the `Vitis-Tutorials/Embedded_Software/Feature_Tutorials/01-user_managed_mode` directory
+Launch Vitis 2026.2, select **open_workspace**, and navigate to the `Vitis-Tutorials/Embedded_Software/Feature_Tutorials/01-user_managed_mode` directory
 
 Select the **Open Explorer View**
 
@@ -123,7 +123,7 @@ Each section above can be built independently. For example, if users want to mak
 
 ### Lets get started
 
-Launch Vitis 2025.2, select **open_workspace**, and navigate to the `Vitis-Tutorials/Embedded_Software/Feature_Tutorials/01-user_managed_mode` directory
+Launch Vitis 2026.2, select **open_workspace**, and navigate to the `Vitis-Tutorials/Embedded_Software/Feature_Tutorials/01-user_managed_mode` directory
 
 Select the **Open Explorer View**
 
@@ -145,6 +145,9 @@ The build files we are using are within the **scripts** directory therefore you 
 
 ![](./images/jtag_boot_build_config.PNG)
 
+Following this you should see the FSBL and U-boot output in the terminal confirming the  JTAG downloads completed — FSBL actually ran and initialized hardware(its banner printed), BL31 initialized and handed off correctly, and U-Boot is executing and printing its own banner, board model, and silicon info. 
+
+![](./images/jtag_boot_output.PNG)
 
 ### Running a Build Configuration
 
@@ -165,7 +168,7 @@ If users are using Git to maintain their work, then users may want to maintain o
 
 The examples above should act as an introduction to how to utilize the User Managed Mode for different design flows. However, whether the users preference is to use the GUI or Command Line to build and maintain their Embedded System, they can still avail of all the debug features within Vitis Unified IDE with ease. 
 
-<p class="sphinxhide" align="center"><sub>Copyright © 2020–2025 Advanced Micro Devices, Inc.</sub></p>
+<p class="sphinxhide" align="center"><sub>Copyright © 2020–2026 Advanced Micro Devices, Inc.</sub></p>
 
 <p class="sphinxhide" align="center"><sup><a href="https://www.amd.com/en/legal/copyright.html">Terms and Conditions</a></sup></p>
 
