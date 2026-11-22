@@ -1,5 +1,5 @@
 /******************************************************************************
-* Copyright (c) 2025 Advanced Micro Devices, Inc. All rights reserved.
+* Copyright (c) 2026 Advanced Micro Devices, Inc. All rights reserved.
 * SPDX-License-Identifier: MIT
 ******************************************************************************/
 
@@ -64,8 +64,8 @@ static void ErrorHandler(void *CallBackRef, u32 Mask);
 
 static void lowercase(u8* bufptr, u32 size)
 {
-	Xil_AssertNonvoid(bufptr != NULL);
-	Xil_AssertNonvoid(size < SIZE);  
+	Xil_AssertVoid(bufptr != NULL);
+	Xil_AssertVoid(size < SIZE);  
 
 	for(u32 idx=0; idx<size; idx++) {
 		if((bufptr[idx] > 65) && (bufptr[idx] < 90)) {

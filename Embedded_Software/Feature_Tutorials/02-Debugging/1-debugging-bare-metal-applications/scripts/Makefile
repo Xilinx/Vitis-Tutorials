@@ -6,7 +6,7 @@
 
 SHELL := /bin/bash
 TOOLS ?= ""
-VERSION ?= 2026.1
+VERSION ?= 2026.2
 
 all: create_xsa unified_workspace
 
