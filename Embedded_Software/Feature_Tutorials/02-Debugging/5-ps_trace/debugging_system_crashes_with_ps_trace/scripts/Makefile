@@ -5,7 +5,7 @@
 # Author: Luke Millar
 
 SHELL := /bin/bash
-VERSION ?= 2025.2
+VERSION ?= 2026.2
 
 all: clean hw sw
 
