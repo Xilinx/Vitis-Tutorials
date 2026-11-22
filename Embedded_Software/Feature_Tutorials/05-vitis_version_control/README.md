@@ -8,7 +8,7 @@
 
 # Version Control in Vitis Unified IDE
 
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
 This guide is designed to help you understand and efficently use the built-in version control tools integrated within the Vitis Unified IDE. Version control among different teams is a key concept and therefore this tutorial will guide you through the essential workflows to streamline the development process within your own team. We will look at three different version control techniques within the Vitis Unified IDE
 
@@ -101,7 +101,7 @@ Note: You can see what git commands are being executed under the hood by selecti
 
 ### Step 1: Initialising the Git Repository
 
-Launch Vitis 2025.2, select **open workspace**, and select the workspace we have just created. Then we will need to intialise our workspace as a Git workspace. So once the workspace has loaded select **Terminal** -> **New Terminal** 
+Launch Vitis 2026.2, select **open workspace**, and select the workspace we have just created. Then we will need to intialise our workspace as a Git workspace. So once the workspace has loaded select **Terminal** -> **New Terminal** 
 
 ![](./images/select_terminal.PNG)
 
@@ -321,7 +321,7 @@ The objective of this example is to build a workspace within Vitis and export it
 
 The tutorial above should act as the perfect getting started guide for integrating your vitis projects with git either through the GUI or CLI. Furthermore, the import and export features are handy tools for when version control methods may not be feasible. Learn more about version control techniques within Vitis <a href="https://docs.amd.com/r/en-US/ug1400-vitis-embedded/Source-Control?tocId=az1NCfoBb9_ob5Yqe8LFSw">here</a>
 
-<p class="sphinxhide" align="center"><sub>Copyright © 2025 Advanced Micro Devices, Inc.</sub></p>
+<p class="sphinxhide" align="center"><sub>Copyright © 2026 Advanced Micro Devices, Inc.</sub></p>
 
 <p class="sphinxhide" align="center"><sup><a href="https://www.amd.com/en/legal/copyright.html">Terms and Conditions</a></sup></p>
 
