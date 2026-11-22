@@ -15,24 +15,85 @@
 
 # GMIO Tutorial
 
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
 ## Introduction
 
 A global memory input/output (GMIO) port attribute connects external memory-mapped interfaces to or from the global memory. You make these connections between AI Engine kernels or programmable logic (PL) kernels and the logical global memory ports of a hardware platform design. This tutorial guides you through using the GMIO interface in the AI Engine simulator and hardware flows.
 
->**IMPORTANT**: Before starting, make sure you installed the AMD Vitis™ 2026.1 software. This Vitis release includes all embedded base platforms, including the VCK190 base platform used in this tutorial. Also download the Common Images for Embedded Vitis Platforms from [this link](https://www.xilinx.com/support/download/index.html/content/xilinx/en/downloadNav/embedded-platforms.html).
+>**IMPORTANT**: Before starting this tutorial, set up the following.
 
-The common image package contains a prebuilt Linux kernel and root file system. You use it with the AMD Versal™ board for embedded design development in the Vitis software platform.
+### Vitis Software Platform
 
-Before starting this tutorial, run the following steps:
+Vitis base platform is delivered through the installer as default, no need to install base platform separately. Install the [Vitis Software Platform 2026.2](https://docs.amd.com/r/en-US/ug1701-vitis-accelerated-embedded/Vitis-Software-Platform-Installation).
 
-1. Go to the directory where you unzipped the Versal Common Image package.
-2. In a Bash shell, run ``/Common Images Dir/xilinx-versal-common-v2026.1/environment-setup-cortexa72-cortexa53-amd-linux``. This script sets the `SDKTARGETSYSROOT` and `CXX` variables. If the script is missing, run ``/Common Images Dir/xilinx-versal-common-v2026.1/sdk.sh``.
-3. Set `ROOTFS` and `IMAGE` to point to ``rootfs.ext4`` ``Image`` files located in the ``/Common Images Dir/xilinx-versal-common-v2026.1`` directory.
-4. Set your `PLATFORM_REPO_PATHS` environment variable to ``$XILINX_VITIS/base_platforms``.
+Set the environment:
 
-This tutorial targets VCK190 production board for 2026.1.
+```bash
+source <Vitis_install_path>/settings64.sh
+```
+
+### EDF Yocto Artifacts
+
+<details>
+<summary>EDF Yocto Artifacts: Download and Install</summary>
+
+#### *EDF Yocto Artifacts*: Download and Install
+
+The EDF (Embedded Development Framework) replaces PetaLinux common images. You need to download three artifacts from the [AMD EDF Documentation downloads page](https://edf.docs.amd.com/en/latest/downloads-and-release-notes.html):
+
+1. Create a directory for the artifacts and set the environment variable:
+
+```bash
+mkdir -p <path-to-design>/yocto_artifacts
+export YOCTO_ARTIFACTS=<path-to-design>/yocto_artifacts
+```
+
+2. **EDF Application SDK**: Download `amd-edf-glibc-x86_64-meta-edf-app-sdk-cortexa72-cortexa53-amd-cortexa72-common-toolchain` and run the installer script. Set the output path to `$YOCTO_ARTIFACTS/amd-cortexa72-common_meta-edf-app-sdk/sdk`.
+
+```bash
+./amd-edf-glibc-x86_64-meta-edf-app-sdk-cortexa72-cortexa53-amd-cortexa72-common-toolchain-*.sh
+# Enter target directory: <path-to-design>/yocto_artifacts/amd-cortexa72-common_meta-edf-app-sdk/sdk/
+```
+
+3. **VCK190 QEMU Prebuilt Images**: Download and extract `amd-cortexa72-common_vck190_qemu_prebuilt.tar.gz` into `$YOCTO_ARTIFACTS/`.
+
+```bash
+tar xzf amd-cortexa72-common_vck190_qemu_prebuilt.tar.gz -C $YOCTO_ARTIFACTS/
+```
+
+4. **VCK190 EDF Platform Disk Image**: Download `edf-platform-disk-image-amd-cortexa72-common+versal-vck190-multidomain.rootfs.wic.xz` into `$YOCTO_ARTIFACTS/versal-vck190-multidomain_edf-platform-disk-image/`.
+
+```bash
+mkdir -p $YOCTO_ARTIFACTS/versal-vck190-multidomain_edf-platform-disk-image
+cp edf-platform-disk-image-amd-cortexa72-common+versal-vck190-multidomain.rootfs.wic.xz \
+   $YOCTO_ARTIFACTS/versal-vck190-multidomain_edf-platform-disk-image/
+```
+
+#### Folder Structure
+
+After downloading and extracting, the `$YOCTO_ARTIFACTS` directory should have the following structure:
+
+```
+yocto_artifacts/
+├── amd-cortexa72-common_meta-edf-app-sdk/
+│   └── sdk/
+│       ├── environment-setup-cortexa72-cortexa53-amd-linux
+│       ├── sysroots/
+│       └── ...
+├── amd-cortexa72-common_vck190_qemu_prebuilt/
+│   ├── combined.qemuboot.conf
+│   ├── BOOT-versal-vck190-multidomain.bin
+│   ├── edf-platform-disk-image-amd-cortexa72-common.rootfs.wic.qemu-sd
+│   ├── qemu-hw-devicetrees/
+│   └── ...
+└── versal-vck190-multidomain_edf-platform-disk-image/
+    └── edf-platform-disk-image-amd-cortexa72-common+versal-vck190-multidomain.rootfs.wic.xz
+```
+
+</details>
+
+This tutorial targets VCK190 production board for 2026.2. For AIE-ML (VEK280) support, see [AIE-ML 02-using-gmio](../../../AIE-ML/Feature_Tutorials/02-using-gmio).
 
 ## Objectives
 

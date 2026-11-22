@@ -15,24 +15,87 @@
 
 # GMIO Tutorial
 
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
 ## Introduction
 
 This tutorial targets AIE-ML devices, but shares test cases and description files with [AIE 02-using-gmio](../../../AIE/Feature_Tutorials/02-using-gmio).
 
->**IMPORTANT**: Before beginning the tutorial, install the AMD Vitis™ unified software platform 2026.1. This Vitis release includes all the embedded base platforms including the VCK190 base platform that this tutorial uses. Also, download the Common Images for Embedded Vitis Platforms from [this link](https://www.xilinx.com/support/download/index.html/content/amd/en/downloadNav/embedded-platforms.html).
+>**IMPORTANT**: Before beginning the tutorial, install the AMD Vitis™ unified software platform 2026.2. This Vitis release includes all the embedded base platforms including the VEK280 base platform that this tutorial uses.
 
-The ‘common image’ package contains a prebuilt Linux kernel and root file system that you can use with AMD Versal™ boards for embedded design development using the Vitis software platform.
+This tutorial targets VEK280 board for 2026.2 version.
 
-Before starting this tutorial, run the following steps:
+## Prerequisites
 
-1. Go to the directory where you have unzipped the Versal Common Image package.
-2. In a Bash shell, run the ``/Common Images Dir/xilinx-versal-common-v2026.1/environment-setup-cortexa72-cortexa53-amd-linux`` script. This script sets up the SDKTARGETSYSROOT and CXX variables. If the script is not present, you must run the ``/Common Images Dir/xilinx-versal-common-v2026.1/sdk.sh``.
-3. Set up your ROOTFS and IMAGE to point to the ``rootfs.ext4`` and Image files located in the ``/Common Images Dir/xilinx-versal-common-v2026.1`` directory.
-4. Set up your PLATFORM_REPO_PATHS environment variable to ``$XILINX_VITIS/base_platforms``.
+### Vitis Software Platform
 
-This tutorial targets VEK280 board for 2026.1 version.
+Vitis base platform is delivered through the installer as default, no need to install base platform separately. Install the [Vitis Software Platform 2026.2](https://docs.amd.com/r/en-US/ug1701-vitis-accelerated-embedded/Vitis-Software-Platform-Installation).
+
+Set the environment:
+
+```bash
+source <Vitis_install_path>/settings64.sh
+```
+
+### EDF Yocto Artifacts
+
+<details>
+<summary>EDF Yocto Artifacts: Download and Install</summary>
+
+#### *EDF Yocto Artifacts*: Download and Install
+
+The EDF (Embedded Development Framework) replaces PetaLinux common images. You need to download three artifacts from the [AMD EDF Documentation downloads page](https://edf.docs.amd.com/en/latest/downloads-and-release-notes.html):
+
+1. Create a directory for the artifacts and set the environment variable:
+
+```bash
+mkdir -p <path-to-design>/yocto_artifacts
+export YOCTO_ARTIFACTS=<path-to-design>/yocto_artifacts
+```
+
+2. **EDF Application SDK**: Download `amd-edf-glibc-x86_64-meta-edf-app-sdk-cortexa72-cortexa53-amd-cortexa72-common-toolchain` and run the installer script. Set the output path to `$YOCTO_ARTIFACTS/amd-cortexa72-common_meta-edf-app-sdk/sdk`.
+
+```bash
+./amd-edf-glibc-x86_64-meta-edf-app-sdk-cortexa72-cortexa53-amd-cortexa72-common-toolchain-*.sh
+# Enter target directory: <path-to-design>/yocto_artifacts/amd-cortexa72-common_meta-edf-app-sdk/sdk/
+```
+
+3. **VEK280 QEMU Prebuilt Images**: Download and extract `amd-cortexa72-common_vek280_qemu_prebuilt.tar.gz` into `$YOCTO_ARTIFACTS/`.
+
+```bash
+tar xzf amd-cortexa72-common_vek280_qemu_prebuilt.tar.gz -C $YOCTO_ARTIFACTS/
+```
+
+4. **VEK280 EDF Platform Disk Image**: Download `edf-platform-disk-image-amd-cortexa72-common+versal-vek280-multidomain.rootfs.wic.xz` into `$YOCTO_ARTIFACTS/versal-vek280-multidomain_edf-platform-disk-image/`.
+
+```bash
+mkdir -p $YOCTO_ARTIFACTS/versal-vek280-multidomain_edf-platform-disk-image
+cp edf-platform-disk-image-amd-cortexa72-common+versal-vek280-multidomain.rootfs.wic.xz \
+   $YOCTO_ARTIFACTS/versal-vek280-multidomain_edf-platform-disk-image/
+```
+
+#### Folder Structure
+
+After downloading and extracting, the `$YOCTO_ARTIFACTS` directory should have the following structure:
+
+```
+yocto_artifacts/
+├── amd-cortexa72-common_meta-edf-app-sdk/
+│   └── sdk/
+│       ├── environment-setup-cortexa72-cortexa53-amd-linux
+│       ├── sysroots/
+│       └── ...
+├── amd-cortexa72-common_vek280_qemu_prebuilt/
+│   ├── combined.qemuboot.conf
+│   ├── BOOT-versal-vek280-multidomain.bin
+│   ├── edf-platform-disk-image-amd-cortexa72-common.rootfs.wic.qemu-sd
+│   ├── qemu-hw-devicetrees/
+│   └── ...
+└── versal-vek280-multidomain_edf-platform-disk-image/
+    └── edf-platform-disk-image-amd-cortexa72-common+versal-vek280-multidomain.rootfs.wic.xz
+```
+
+</details>
 
 ## Objectives
 
@@ -47,7 +110,7 @@ After completing this tutorial, you can:
 
 **Step 1 - AI Engine GMIO**: Copy test case from [Single AIE test cases](../../../AIE/Feature_Tutorials/02-using-gmio/single_aie_gmio).
 
-Follow instructions in [AIE GMIO Programming Model](../../../AIE/Feature_Tutorials/02-using-gmio/README.md#single-aie-kernel-gmio). But, **run all make commands with `ARCH=aie-ml`**. For example:
+Follow instructions in [AIE GMIO Programming Model](../../../AIE/Feature_Tutorials/02-using-gmio/single_aie_gmio.md). But, **run all make commands with `ARCH=aie-ml`**. For example:
 
 To build AIE graph, run:
 
@@ -64,25 +127,22 @@ make aiesim ARCH=aie-ml
 To run HW emulation, run:
 
 ```bash
-make run_hw_emu ARCH=aie-ml
+make run TARGET=hw_emu ARCH=aie-ml
 ```
 
-After Linux has booted, run the following commands at the Linux prompt. To exit QEMU press `Ctrl+A` and then press `x`. (this is only for HW cosim):
-
-```bash
-./host.exe a.xclbin
-```
+After Linux has booted, the application runs automatically. Login credentials: username: `amd-edf`, password: `amd-edf`. To exit QEMU press `Ctrl+A` and then press `x`.
 
 To build system design targeting HW flow, run:
 
 ```bash
-make package TARGET=hw ARCH=aie-ml
+make sd_card TARGET=hw ARCH=aie-ml
 ```
 
-To run in hardware, run the following commands at the Linux prompt after booting Linux. Login with username:`petalinux`, password:`petalinux`, then run `sudo su` with password:`petalinux` before running following commands:
+To run on hardware, boot the board with the WIC SD card image, then login with username: `amd-edf`, password: `amd-edf`, and run:
 
 ```bash
-cd /run/media/mm*1
+mount /dev/mmcblk0p2 /media
+cd /media
 ./host.exe a.xclbin
 ```
 

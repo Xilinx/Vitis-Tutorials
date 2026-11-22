@@ -1,0 +1,21 @@
+name: AIE-ML_F_02-gmio
+category: canary
+platform: [vek280_base]
+flow: versal
+deps: AI_Engine_Development/AIE/Feature_Tutorials/02-using-gmio
+env:
+  build: env_setup_yocto_edf.sh
+  board: env_setup_yocto_edf.sh
+targets:
+  vitis_hw_emu:
+    timeout: 200m
+    memory: 75GB
+    run: make -C ../../../AIE/Feature_Tutorials/02-using-gmio/single_aie_gmio/step3 run TARGET=hw_emu ARCH=aie-ml
+  vitis_hw_build:
+    timeout: 470m
+    memory: 75GB
+    run: make -C ../../../AIE/Feature_Tutorials/02-using-gmio/single_aie_gmio/step3 sd_card TARGET=hw ARCH=aie-ml
+  vitis_hw_run:
+    timeout: 30m
+    memory: 75GB
+    run: make -C ../../../AIE/Feature_Tutorials/02-using-gmio/single_aie_gmio/step3 run_test TARGET=hw ARCH=aie-ml

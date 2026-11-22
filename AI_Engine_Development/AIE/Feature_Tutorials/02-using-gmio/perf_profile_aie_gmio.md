@@ -167,16 +167,17 @@ The code is guarded by macro `__TIMER__`. To use this method of profiling, defin
 CXXFLAGS += -std=c++17 -D__TIMER__ ......
 ```
 
-To run it in hardware, use the following make command to build the hardware image:
-
-```cpp
-make package TARGET=hw
-```
-
-After the package is done, run the following commands in the Linux prompt after booting Linux from an SD card (use ``petalinux/petalinux`` to login):
+To build the SD card image for hardware, use the following make command:
 
 ```bash
-cd /run/media/mmcblk0p1
+make sd_card TARGET=hw
+```
+
+After the build is done, run the following commands in the Linux prompt after booting Linux from an SD card (use ``amd-edf/amd-edf`` to login):
+
+```bash
+mount /dev/mmcblk0p2 /media
+cd /media
 ./host.exe a.xclbin
 ```
 

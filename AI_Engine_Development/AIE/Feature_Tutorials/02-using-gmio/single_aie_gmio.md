@@ -15,7 +15,7 @@
 
 # AI Engine GMIO Programming Model
 
-***Version: Vitis 2025.2***
+***Version: Vitis 2026.2***
 
 This example introduces the AI Engine GMIO programming model. It includes three steps:
 
@@ -242,17 +242,26 @@ Click the **Trace** tab in the Vitis Analyzer. The events are displayed as shown
 
 It can be seen that the data transfer and kernel execution are overlapping.
 
-Run the following `make` command to build image for hardware:
+To run hardware emulation with EDF QEMU, run:
 
 ```bash
-make package TARGET=hw
+make run TARGET=hw_emu
 ```
 
-After the package is done, run the following commands at the Linux prompt after booting Linux from an SD card:
+After Linux has booted, the application runs automatically. Login credentials: username: `amd-edf`, password: `amd-edf`. To exit QEMU press `Ctrl+A` and then press `x`.
+
+To build the SD card image for hardware, run:
+
+```bash
+make sd_card TARGET=hw
+```
+
+After the build is done, run the following commands at the Linux prompt after booting Linux from an SD card (use ``amd-edf/amd-edf`` to login):
 
 ```bash
 export XILINX_XRT=/usr
-cd /run/media/mmcblk0p1
+mount /dev/mmcblk0p2 /media
+cd /media
 ./host.exe a.xclbin
 ```
 

@@ -1,14 +1,14 @@
 
-#Copyright (C) Advanced Micro Devices, Inc. All rights reserved.
+#Copyright (C) 2026, Advanced Micro Devices, Inc. All rights reserved.
 #SPDX-License-Identifier: MIT
 
 TARGET   = hw
 ARCH = aie
 
 ifeq ($(ARCH), aie)
-	PLATFORM ?= ${PLATFORM_REPO_PATHS}/xilinx_vck190_base_202620_1/xilinx_vck190_base_202620_1.xpfm
+	PLATFORM ?= ${XILINX_VITIS}/base_platforms/vck190_base/vck190_base.xpfm
 else ifeq ($(ARCH), aie-ml)
-	PLATFORM ?= ${PLATFORM_REPO_PATHS}/xilinx_vek280_base_202620_1/xilinx_vek280_base_202620_1.xpfm
+	PLATFORM ?= ${XILINX_VITIS}/base_platforms/vek280_base/vek280_base.xpfm
 else
 $(error ARCH is not supported)
 endif
@@ -28,35 +28,7 @@ LDCLFLAGS=
 
 .PHONY: aie aiesim clean
 
-###
-# Guarding Checks. Do not modify.
-###
-check_defined = \
-	$(strip $(foreach 1,$1, \
-		$(call __check_defined,$1,$(strip $(value 2)))))
-
-__check_defined = \
-	$(if $(value $1),, \
-		$(error Undefined $1$(if $2, ($2))))
-
-guard-PLATFORM_REPO_PATHS:
-	$(call check_defined, PLATFORM_REPO_PATHS, Set your where you downloaded xilinx_vck190_base_202620_1)
-
-guard-ROOTFS:
-	$(call check_defined, ROOTFS, Set to: xilinx-versal-common-v2025.2/rootfs.ext4)
-
-guard-IMAGE:
-	$(call check_defined, IMAGE, Set to: xilinx-versal-common-v2025.2/Image)
-
-guard-CXX:
-	$(call check_defined, CXX, Run: xilinx-versal-common-v2025.2/environment-setup-cortexa72-cortexa53-amd-linux)
-
-guard-SDKTARGETSYSROOT:
-	$(call check_defined, SDKTARGETSYSROOT, Run: xilinx-versal-common-v2025.2/environment-setup-cortexa72-cortexa53-amd-linux)
-
-###
-
-aie: guard-PLATFORM_REPO_PATHS ${LIBADF}
+aie: ${LIBADF}
 ${LIBADF}: aie/*
 	${AIE_CMPL_CMD}
 

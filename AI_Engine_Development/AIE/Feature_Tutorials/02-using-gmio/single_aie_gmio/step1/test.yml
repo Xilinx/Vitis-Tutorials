@@ -1,8 +1,0 @@
-name: AIE_F_02-gmio_step1
-category: canary
-platform: [xilinx_vck190_base]
-flow: versal
-targets:
-  vitis_aie_sim:
-    timeout: 50m
-    run: make aiesim TARGET=aiesim
