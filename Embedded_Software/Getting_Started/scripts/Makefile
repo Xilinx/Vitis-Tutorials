@@ -1,12 +1,12 @@
 
 #
-# Copyright (C) 2025, Advanced Micro Devices, Inc. All rights reserved.
+# Copyright (C) 2026, Advanced Micro Devices, Inc. All rights reserved.
 # SPDX-License-Identifier: MIT
 #
 # Author: Luke Millar
 
 SHELL := /bin/bash
-VERSION ?= 2025.2
+VERSION ?= 2026.2
 
 all: clean zcu102
 
