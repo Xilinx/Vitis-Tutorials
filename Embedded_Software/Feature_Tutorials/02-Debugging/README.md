@@ -13,7 +13,7 @@
 
 # Vitis Embedded Software Debugging Guide (UG1515)
 
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
 ## [Debugging Bare-Metal Applications](./1-debugging-bare-metal-applications/README.md)
 
@@ -41,6 +41,6 @@ This tutorial introduces PS Trace, a hardware-accelerated instruction tracing fe
 
 </hr class="sphinxhide">
 
-<p class="sphinxhide" align="center"><sub>Copyright © 2020–2025 Advanced Micro Devices, Inc.</sub></p>
+<p class="sphinxhide" align="center"><sub>Copyright © 2020–2026 Advanced Micro Devices, Inc.</sub></p>
 
 <p class="sphinxhide" align="center"><sup><a href="https://www.amd.com/en/legal/copyright.html">Terms and Conditions</a></sup></p>
