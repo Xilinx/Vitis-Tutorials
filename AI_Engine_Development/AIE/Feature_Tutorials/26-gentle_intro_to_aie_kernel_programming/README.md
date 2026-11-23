@@ -15,7 +15,7 @@
 
 # A "Gentle" Introduction to AI Engine Kernel Programming
 
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
 ## Overview
 
