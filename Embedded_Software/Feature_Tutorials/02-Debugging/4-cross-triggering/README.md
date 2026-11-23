@@ -12,7 +12,7 @@
 </table>
 
 # Cross Triggering in Vitis Unified Embedded IDE
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
 Embedded systems can be complex, that may contain multiple processors. You can also debug across software and hardware domains and can use PS-PL cross triggering. However, In this simple tutorial, you learn how we can debug over multiple processors using cross triggering.
 
@@ -61,7 +61,7 @@ int main()
 }
 ```
 
-Launch AMD Vitis™ Unified embedded tool in 2026.1 and open the **lab1** workspace.
+Launch AMD Vitis™ Unified embedded tool in 2026.2 and open the **lab1** workspace.
 
 ![](./images/applications.PNG)
 
@@ -205,7 +205,7 @@ Open the lab3 workspace in Vitis, and follow the steps below
 In the brief tutorial above, we explore the power debug feature available in the Vitis Unified IDE that allows users to cross probe across different processors and even across software and hardware domains.
 
 
-<p class="sphinxhide" align="center"><sub>Copyright © 2020–2025 Advanced Micro Devices, Inc.</sub></p>
+<p class="sphinxhide" align="center"><sub>Copyright © 2020–2026 Advanced Micro Devices, Inc.</sub></p>
 
 <p class="sphinxhide" align="center"><sup><a href="https://www.amd.com/en/legal/copyright.html">Terms and Conditions</a></sup></p>
 

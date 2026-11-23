@@ -5,7 +5,7 @@
 # Author: Stephen MacMahon
 
 SHELL := /bin/bash
-VERSION ?= 2026.1
+VERSION ?= 2026.2
 REMOTE ?= localhost
 PREBUILT ?= 0
 LAB ?= 1
