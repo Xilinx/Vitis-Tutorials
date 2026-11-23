@@ -15,7 +15,7 @@
 
 # AMD Versal™ AI Engine LeNet Tutorial
 
-***Version: Vitis 2025.2***
+***Version: Vitis 2026.2***
 
 ## Table of Contents
 
@@ -100,92 +100,79 @@ lenet
 
 ## Before You Begin
 
-Note: This tutorial targets the [VCK190 Production board](https://www.xilinx.com/products/boards-and-kits/vck190.html). If you have already purchased this board, download the necessary files from the website and ensure you have the correct licenses installed.
+>**IMPORTANT**: Before starting this tutorial, set up the following.
 
-<details>
+### Vitis Software Platform
 
-<summary>Documentation: Explore AI Engine Architecture</summary>
+Vitis base platform is delivered through the installer as default, no need to install base platform separately. Install the [Vitis Software Platform 2026.2](https://docs.amd.com/r/en-US/ug1701-vitis-accelerated-embedded/Vitis-Software-Platform-Installation).
 
-### *Documentation*: Explore AI Engine Architecture
-
-* [AM009 AI Engine Architecture Manual](https://docs.amd.com/r/en-US/am009-versal-ai-engine/Revision-History)
-
-* [Versal adaptive SoC AI Engines for Dummies](https://forums.xilinx.com/t5/Design-and-Debug-Techniques-Blog/Versal-ACAP-AI-Engines-for-Dummies/ba-p/1132493)
-
-</details>
-
-<details>
-
-<summary>Tools: Installing the Tools</summary>
-
-### *Tools*: Installing the Tools
-
-Tools Documentation:
-
-To build and run the LeNet tutorial, you need the following tools downloaded/installed:
-
-* Install the [Vitis Software Platform 2025.2](https://docs.amd.com/r/en-US/ug1701-vitis-accelerated-embedded/Vitis-Software-Platform-Installation)
-
-* Obtain a license to enable Beta Devices in AMD tools (to use the `xilinx_vck190_base_202610_1` platform)
-
-* Obtain licenses for AI Engine tools
-
-</details>
-
-<details>
-<summary>Environment: Setting Up the Shell Environment</summary>
-
-## Environment: Setting Up the Shell Environment
-
-After installing the elements of the Vitis software platform, update the shell environment script. Set the environment variables to your system-specific paths.
-
-Edit `sample_env_setup.sh` script with your file paths:
+Set the environment:
 
 ```bash
-export PLATFORM_REPO_PATHS=<YOUR-PLATFORM-DIRECTORY>
-
-source <XILNX-TOOLS-LOCATION>/Vitis/<TOOLS-BUILD>/settings64.sh
+source <Vitis_install_path>/settings64.sh
 ```
 
-Then source the environment script:
-
-```bash
-source sample_env_setup.sh
-```  
-
-</details>
+### EDF Yocto Artifacts
 
 <details>
-<summary>Validation: Confirming Tool Installation</summary>
+<summary>EDF Yocto Artifacts: Download and Install</summary>
 
-### Validation: Confirming Tool Installation
+#### *EDF Yocto Artifacts*: Download and Install
+
+The EDF (Embedded Development Framework) replaces PetaLinux common images. You need to download three artifacts from the [AMD EDF Documentation downloads page](https://edf.docs.amd.com/en/latest/downloads-and-release-notes.html):
+
+1. Create a directory for the artifacts and set the environment variable:
 
 ```bash
-which vitis
-which aiecompiler
+mkdir -p <path-to-design>/yocto_artifacts
+export YOCTO_ARTIFACTS=<path-to-design>/yocto_artifacts
 ```
 
-Confirm you have the VCK190 Production Base Platform.
+2. **EDF Application SDK**: Download `amd-edf-glibc-x86_64-meta-edf-app-sdk-cortexa72-cortexa53-amd-cortexa72-common-toolchain` and run the installer script. Set the output path to `$YOCTO_ARTIFACTS/amd-cortexa72-common_meta-edf-app-sdk/sdk`.
 
 ```bash
-platforminfo --list | grep -m 1 -A 9 vck190_base
+./amd-edf-glibc-x86_64-meta-edf-app-sdk-cortexa72-cortexa53-amd-cortexa72-common-toolchain-*.sh
+# Enter target directory: <path-to-design>/yocto_artifacts/amd-cortexa72-common_meta-edf-app-sdk/sdk/
 ```
 
-Output of the preceding command is as follows:
+3. **VCK190 QEMU Prebuilt Images**: Download and extract `amd-cortexa72-common_vck190_qemu_prebuilt.tar.gz` into `$YOCTO_ARTIFACTS/`.
 
 ```bash
-"baseName": "xilinx_vck190_base_202610_1",
-            "version": "1.0",
-            "type": "sdsoc",
-            "dataCenter": "false",
-            "embedded": "true",
-            "externalHost": "false",
-            "serverManaged": "false",
-            "platformState": "pre_synth",
-            "usesPR": "false",
+tar xzf amd-cortexa72-common_vck190_qemu_prebuilt.tar.gz -C $YOCTO_ARTIFACTS/
+```
+
+4. **VCK190 EDF Platform Disk Image**: Download `edf-platform-disk-image-amd-cortexa72-common+versal-vck190-multidomain.rootfs.wic.xz` into `$YOCTO_ARTIFACTS/versal-vck190-multidomain_edf-platform-disk-image/`.
+
+```bash
+mkdir -p $YOCTO_ARTIFACTS/versal-vck190-multidomain_edf-platform-disk-image
+cp edf-platform-disk-image-amd-cortexa72-common+versal-vck190-multidomain.rootfs.wic.xz \
+   $YOCTO_ARTIFACTS/versal-vck190-multidomain_edf-platform-disk-image/
+```
+
+#### Folder Structure
+
+After downloading and extracting, the `$YOCTO_ARTIFACTS` directory should have the following structure:
+
+```
+yocto_artifacts/
+├── amd-cortexa72-common_meta-edf-app-sdk/
+│   └── sdk/
+│       ├── environment-setup-cortexa72-cortexa53-amd-linux
+│       ├── sysroots/
+│       └── ...
+├── amd-cortexa72-common_vck190_qemu_prebuilt/
+│   ├── combined.qemuboot.conf
+│   ├── BOOT-versal-vck190-multidomain.bin
+│   ├── edf-platform-disk-image-amd-cortexa72-common.rootfs.wic.qemu-sd
+│   ├── qemu-hw-devicetrees/
+│   └── ...
+└── versal-vck190-multidomain_edf-platform-disk-image/
+    └── edf-platform-disk-image-amd-cortexa72-common+versal-vck190-multidomain.rootfs.wic.xz
 ```
 
 </details>
+
+This tutorial targets VCK190 production board for 2026.2.
 
 ## Building the LeNet Design
 
@@ -244,7 +231,7 @@ make run TARGET=hw_emu
 
 ### make kernels: Compile PL Kernels
 
-In this step, the Vitis compiler takes any Vitis compiler kernels (RTL or HLS C) in the PL region of the target platform (`xilinx_vck190_base_202610_1`) and the AI Engine kernels and graph. It then compiles them into their respective XO files. In this design, the `dma_hls` kernel compiles as an XO file and the `Lenet_kernel` has already been pre-compiled as an XO file. You can access the source code by unzipping the XO file.
+In this step, the Vitis compiler takes any Vitis compiler kernels (RTL or HLS C) in the PL region of the target platform (`vck190_base`) and the AI Engine kernels and graph. It then compiles them into their respective XO files. In this design, the `dma_hls` kernel compiles as an XO file and the `Lenet_kernel` has already been pre-compiled as an XO file. You can access the source code by unzipping the XO file.
 
 `unzip lenet_kernel.xo`
 
@@ -264,7 +251,7 @@ mkdir -p ./build/hw_emu
 cd ./build/hw_emu
 
 v++       --target hw_emu			     \
-          --platform xilinx_vck190_base_202610_1     \
+          --platform vck190_base     \
           --save-temps                               \
 	  --temp_dir _x	                             \
           --verbose                                  \
@@ -278,7 +265,7 @@ v++       --target hw_emu			     \
 |Switch|Description|
 |  ---  |  ---  |
 |--target \| -t [hw\|hw_emu]|Specifies the build target.|
-|--platform \| -f|Specifies the name of a supported acceleration platform as specified by the $PLATFORM_REPO_PATHS environment variable or the full path to the platform XPFM file.|
+|--platform \| -f|Specifies the name of a supported acceleration platform or the full path to the platform XPFM file.|
 |--save-temps \| -s|Directs the Vitis compiler command to save intermediate files/directories created during the compilation and link process. Use the `--temp_dir` option to specify a location to write the intermediate files to.|
 |--temp_dir <string>|Use to manage the location where the tool writes temporary files created during the build process. The Vitis compiler writes and then removes the temporary results, unless you specify the `--save-temps` option.|
 |--verbose|Display verbose/debug information.|
@@ -375,7 +362,7 @@ The expanded command is as follows:
 cd ./build/hw_emu;
 
 v++       -l                                                \
-          --platform xilinx_vck190_base_202610_1            \
+          --platform vck190_base            \
           --save-temps                                      \
 	  --temp_dir _x	                                    \
           --verbose                                         \
@@ -396,7 +383,7 @@ If EN_TRACE=1, the expanded command is as follows:
 cd ./build/hw;
 
 v++       -l                                                \
-          --platform xilinx_vck190_base_202610_1            \
+          --platform vck190_base            \
           --save-temps                                      \
 	  --temp_dir _x	                                    \
           --verbose                                         \
@@ -417,7 +404,7 @@ The options to run this step are as follows:
 
 |Switch|Description|
 |  ---  |  ---  |
-|--platform \| -f|Specifies the name of a supported acceleration platform as specified by the $PLATFORM_REPO_PATHS environment variable or the full path to the platform XPFM file.|
+|--platform \| -f|Specifies the name of a supported acceleration platform or the full path to the platform XPFM file.|
 |--save-temps \| -s|Directs the `v++` command to save intermediate files/directories created during the compilation and link process. Use the `--temp_dir` option to specify a location to write the intermediate files to.|
 |--temp_dir <string>|Use to manage the location where the tool writes temporary files created during the build process. The Vitis compiler writes and removes the temporary results unless you specify the `--save-temps` option.|
 |--verbose|Display verbose/debug information.|
@@ -464,50 +451,10 @@ Now you have generated the XCLBIN file which executes your design on the platfor
 
 You can compile the host application by following the typical cross-compilation flow for the Cortex-A72. To build the application run the following command:
 
-```
+The application is compiled using the EDF SDK cross-compiler. The Makefile sets up `CXX`, `SDKTARGETSYSROOT`, and `--sysroot` flags automatically from the `YOCTO_ARTIFACTS` environment variable. Run:
+
+```bash
 make application
-```
-
-or
-
-```
-aarch64-linux-gnu-g++   -O							\
-                        -c							\
-			-D__linux__                         			\
-			--sysroot=$(PLATFORM_REPO_PATHS)/sw/versal/xilinx-versal-common-v2025.2/sysroots/aarch64-xilinx-linux \
-			-DXAIE_DEBUG						\
-                        -I $(PLATFORM_REPO_PATHS)/sw/versal/xilinx-versal-common-v2025.2/sysroots/aarch64-xilinx-linux/usr/include/xrt \
-			-I $(XILINX_VITIS_AIETOOLS)/include                     \
-			-I $(PLATFORM_REPO_PATHS)/sw/versal/xilinx-versal-common-v2025.2/sysroots/aarch64-xilinx-linux/usr/include \
-			-I $(PLATFORM_REPO_PATHS)/sw/versal/xilinx-versal-common-v2025.2/sysroots/aarch64-xilinx-linux/usr/lib \
-			../build//Work/ps/c_rts/aie_control_xrt.cpp   \
-			-o ../build/app_control.o                   
-
-aarch64-linux-gnu-g++   -O							\
-                        -c							\
-			-D__linux__                         			\
-			--sysroot=$(PLATFORM_REPO_PATHS)/sw/versal/xilinx-versal-common-v2025.2/sysroots/aarch64-xilinx-linux \
-			-DXAIE_DEBUG						\
-                        -I $(PLATFORM_REPO_PATHS)/sw/versal/xilinx-versal-common-v2025.2/sysroots/aarch64-xilinx-linux/usr/include/xrt \
-			-I $(XILINX_VITIS_AIETOOLS)/include                     \
-			-I $(PLATFORM_REPO_PATHS)/sw/versal/xilinx-versal-common-v2025.2/sysroots/aarch64-xilinx-linux/usr/include \
-			-I $(PLATFORM_REPO_PATHS)/sw/versal/xilinx-versal-common-v2025.2/sysroots/aarch64-xilinx-linux/usr/lib \
-			../design/aie_src/main.cpp                              \
-			-o ../build/lenet_app.o                    
-
-aarch64-linux-gnu-g++   ./build/app_control.o			                \
-			./build/lenet_app.o			                \
-			--sysroot=$(PLATFORM_REPO_PATHS)/sw/versal/xilinx-versal-common-v2025.2/sysroots/aarch64-xilinx-linux \
-			-L$(PLATFORM_REPO_PATHS)/sw/versal/xilinx-versal-common-v2025.2/sysroots/aarch64-xilinx-linux/usr/lib\
-                        -L$(XILINX_VITIS_AIETOOLS)/lib/aarch64.o    		\
-                        -L$(XILINX_VITIS_AIETOOLS)/lib/lnx64.o       		\
-                        -ladf_api_xrt                      		        \
-                        -lxrt_coreutil                          		\
-                        -std=c++14                          		        \
-			-o ../build/lenet_aie_xrt.elf
-
-cd ../../;
-
 ```
 
 |Switch|Description|
@@ -557,68 +504,29 @@ v++	-p  							\
  	-t hw_emu					        \
 	--save-temps						\
 	--temp_dir ./build/hw_emu/_x			        \
-	-f xilinx_vck190_base_202610_1  			\
-	--package.sd_dir $(PLATFORM_REPO_PATHS)/sw/versal/xrt 	\
-	--package.rootfs $(PLATFORM_REPO_PATHS)/sw/versal/xilinx-versal-common-v2025.2/rootfs.ext4 \
-	--package.kernel_image $(PLATFORM_REPO_PATHS)/sw/versal/xilinx-versal-common-v2025.2/Image \
-	--package.boot_mode=sd					\
-	--package.out_dir ./build/hw_emu/package	        \
-	--package.sd_dir ./design/aie_src/aiesim_data	                \
-	--package.image_format=ext4				\
-	--package.sd_file ./build/lenet_aie_xrt.elf ./build/hw_emu/vck190_aie_lenet.hw_emu.xsa ./build/libadf.a \
-	--package.defer_aie_run
+	-f vck190_base  					\
+	--package.defer_aie_run					\
+	--package.sd_file ./build/lenet_aie_xrt.elf		\
+	--package.sd_file ./design/exec_scripts/run_script.sh	\
+	./build/hw_emu/vck190_aie_lenet.hw_emu.xsa ./build/libadf.a \
+	-o ./build/hw_emu/a.xclbin
 
 cd ../../;
 
 ```
 
-If TARGET=hw and EN_TRACE=1
-
-```
-make package
-```
-
-or
-
-```
-
-v++	-p  							\
- 	-t hw_emu					        \
-	--save-temps						\
-	--temp_dir ./build/hw_emu/_x			        \
-	-f xilinx_vck190_base_202610_1  			\
-	--package.sd_dir $(PLATFORM_REPO_PATHS)/sw/versal/xrt 	\
-	--package.rootfs $(PLATFORM_REPO_PATHS)/sw/versal/xilinx-versal-common-v2025.2/rootfs.ext4 \
-	--package.kernel_image $(PLATFORM_REPO_PATHS)/sw/versal/xilinx-versal-common-v2025.2/Image \
-	--package.boot_mode=sd					\
-	--package.out_dir ./build/hw_emu/package	        \
-	--package.sd_dir ./design/aie_src/aiesim_data	                \
-	--package.image_format=ext4				\
-	--package.sd_file ./build/lenet_aie_xrt.elf ./build/hw_emu/vck190_aie_lenet.hw_emu.xsa ./build/libadf.a \
-	--package.defer_aie_run                                                                                \
-        --package.sd_file $(MAKEFILES_REPO)/xrt.ini
-
-cd ../../;
-
-```
+If TARGET=hw and EN_TRACE=1, the `--package.sd_file` for `xrt.ini` is also included.
 
 |Switch|Description|
 |  ---  |  ---  |
 |--target \| -t [hw\|hw_emu]|Specifies the build target.|
 |--package \| -p|Packages the final product at the end of the Vitis compile and link build process.|
-|--package.rootfs \<arg\>|Where \<arg\> specifies the absolute or relative path to a processed Linux root file system file. The platform RootFS file is available for download from xilinx.com. Refer to [Vitis Software Platform Installation](https://docs.amd.com/r/en-US/ug1701-vitis-accelerated-embedded/Vitis-Software-Platform-Installation) for more information.|
-|--package.kernel_image \<arg\>|Where \<arg\> specifies the absolute or relative path to a Linux kernel image file. Overrides the existing image available in the platform. The platform image file is available for download from xilinx.com. Refer to [Vitis Software Platform Installation](https://docs.amd.com/r/en-US/ug1701-vitis-accelerated-embedded/Vitis-Software-Platform-Installation) for more information.|
-|--package.boot_mode \<arg\>|Where \<arg\> specifies <ospi\|qspi\|sd> Boot mode used for running the application in emulation or on hardware.|
-|--package.image_format|Where \<arg\> specifies \<ext4\|fat32\> output image file format. `ext4`: Linux file system and `fat32`: Windows file system.|
 |--package.sd_file|Where \<arg\> specifies an ELF or other data file to package into the `sd_card` directory/image. You can use this option multiple times to specify multiple files to add to the `sd_card`.|
 |--package.defer_aie_run| Load the AI Engine application with the ELF file, but wait to run it until graph run directs it. The PS-based AI Engine-ML flow requires this.|
 
 |Inputs Sources|Description|
 |  ---  |  ---  |
-|$(PLATFORM_REPO_PATHS)/sw/versal/xrt|The PS host application needs the XRT headers in this folder to execute.|
-|$(PLATFORM_REPO_PATHS)/sw/versal/xilinx-versal-common-v2025.2/rootfs.ext4|The root filesystem file for Petalinux.|
-|$(PLATFORM_REPO_PATHS)/sw/versal/xilinx-versal-common-v2025.2/Image|The pre-built Petalinux Image the processor boots from.|
-|design/aie_src/aiesim_data|The data folder that contains the input data stored in DDR memory. It also contains the output golden refernece data the PS host application uses to verify the output data from the AI Engine.|
+|design/exec_scripts/run_script.sh|The embedded execution script that runs on the target.|
 |build/hw_emu/lenet_aie_xrt.elf|The PS host application executabled created in the `make application` step.|
 |build/hw_emu/vck190_aie_lenet.hw_emu.xsa|The XSA file created in the `make xsa` step.|
 |build/libadf.a|The compiled AI Engine design graph created in the `make graph` step.|
@@ -644,42 +552,11 @@ make run_emu
 
 or
 
-```
-cd ./build/hw_emu/package
-./launch_hw_emu.sh
-```
-
-When launched, the QEMU simulator load displays. Wait for the autoboot countdown to go to zero, and after a few minutes, the root Linux prompt displays:
-
 ```bash
-root@versal-rootfs-common-2025_2:~#
+make run TARGET=hw_emu LAUNCH_HW_EMU_EXEC=1
 ```
 
-Sometimes, the following error displays:
-
-```
-root@versal-rootfs-common-2025_2:~## xinit: giving up
-xinit: unable to connect to X server: Connection refused
-xinit: server error
-Enabling notebook extension jupyter-js-widgets/extension...
-      - Validating: OK
-[C 13:46:09.233 NotebookApp] Bad config encountered during initialization:
-[C 13:46:09.239 NotebookApp] No such notebook dir: ''/usr/share/example-notebooks''
-```
-
-After the root prompt displays, run the following commands to run the design:
-
-```
-cd /mnt/
-./lenet_aie_xrt.elf a.xclbin
-```
-
-The `lenet_aie_xrt.elf` executes, and after a few minutes, the output with *TEST PASSED* displays on the console. When this displays, run the following keyboard command to exit the QEMU instance:
-
-```
-#To exit QEMU Simulation
-Press Ctrl+A, let go of the keyboard, and then press x
-```
+After Linux has booted, the application runs automatically. Login credentials: username: `amd-edf`, password: `amd-edf`. To exit QEMU press `Ctrl+A` and then press `x`.
 
 </details>
 
@@ -688,50 +565,17 @@ Press Ctrl+A, let go of the keyboard, and then press x
 
 ## Run on Hardware
 
-To run your design on hardware, re-run the following steps with TARGET=hw:
+To build the SD card image for hardware, run:
 
-```
-make kernels TARGET=hw
-make xsa TARGET=hw
-make package TARGET=hw
+```bash
+make sd_card TARGET=hw
 ```
 
-These command create a `build/hw` folder with the kernels, `xsa`, and `package` for a hardware run.
+To run on hardware, flash the WIC image from `build/lenet_x1/hw/edf_sd_card_images/` to an SD card, boot the VCK190 board, login with username: `amd-edf`, password: `amd-edf`, and run:
 
-Now follow **Steps 1-9** to run the `lenet_aie_xrt.elf` excutable on your VCK190 board:
-
-**Step 1.** Power off your board.
-
-**Step 2.** Use an SD card writer (such as balenaEtcher) to flash the `sd_card.img` file onto an SD card.
-
-**Step 3.** Plug the flashed SD card into the top slot of the VCK190 board.
-
-**Step 4.** Set the switch SW1 Mode\[3:0\]=1110 = OFF OFF OFF ON.
-
-**Step 5.** Connect your computer to the VCK190 board using the included USB cable.
-
-**Step 6.** Open a TeraTerm terminal and select the correct COM port. Set the port settings to the following:
-
-```
-Port: <COMMXX>
-Speed: 115200
-Data: 8 bit
-Parity: none
-Stop Bits: 1 bit
-Flow control: none
-Transmit delay: 0 msec/char 0 msec/line
-```
-
-**Step 7.** Power on the board.
-
-**Step 8.** Wait until you see the `root@versal-rootfs-common-2025_2` Linux command prompt. Press enter a few times to get past any `xinit` errors.
-
-**Step 9.** Run the following commands into the TeraTerm terminal:
-
-```
-sudo su
-mount /dev/mmcblk0p1 /mnt 
-cd /mnt
+```bash
+mount /dev/mmcblk0p2 /media
+cd /media
 ./lenet_aie_xrt.elf a.xclbin
 ```
 
@@ -1046,7 +890,7 @@ Additionally, the `memcpy` and `memset` functions initialize the data in global 
 
 #### 5. Open Graph, Obtain Handle, and Execute Graph
 
-The following registration function was added in 2025.2 for XRT to use ADF API callbacks:
+The following registration function was added in 2026.2 for XRT to use ADF API callbacks:
 
 `adf::registerXRT(dhdl, top->m_header.uuid);`
 
@@ -1127,7 +971,7 @@ Throughput = (no of images / Processing time)
 
 ## Power Measurement Details
 
-Power is measured using vcdanalyze and Xilinx Power Estimator (XPE) for Versal (2025.2 version) tools.
+Power is measured using vcdanalyze and Xilinx Power Estimator (XPE) for Versal (2026.2 version) tools.
 
 The registers and CLB LUT utilization information are in the Vivado project, if you perform the following steps:
 
@@ -1164,7 +1008,7 @@ The vcdanalyze tool is used to generate a `graph.xpe` file which can be input to
    vcdanalyze --vcd x$(VCD_FILE_NAME).vcd --xpe
    ```
 
-2. If you do not already have it installed, download and install [XPE for Versal Version 2025.2](https://www.xilinx.com/products/technology/power/xpe.html).
+2. If you do not already have it installed, download and install [XPE for Versal Version 2026.2](https://www.xilinx.com/products/technology/power/xpe.html).
 
 3. Load the `graph.xpe` into XPE to see the AI Engine power comsumption and resource utilization for lenet design:
 

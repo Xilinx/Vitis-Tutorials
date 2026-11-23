@@ -1,4 +1,4 @@
-#Copyright (C) 2025, Advanced Micro Devices, Inc. All rights reserved.
+#Copyright (C) 2026, Advanced Micro Devices, Inc. All rights reserved.
 #SPDX-License-Identifier: MIT
 
 %.PHONY: help
@@ -81,6 +81,12 @@ help::
 # Print all options passed to Makefile
 print-%  : ; @echo $* = $($*)
 
+# EDF SDK configuration
+EDF_SDK := $(YOCTO_ARTIFACTS)/amd-cortexa72-common_meta-edf-app-sdk/sdk
+SYSROOT := $(EDF_SDK)/sysroots/cortexa72-cortexa53-amd-linux
+CXX := $(EDF_SDK)/sysroots/x86_64-amdedfsdk-linux/usr/bin/aarch64-amd-linux/aarch64-amd-linux-g++
+SDKTARGETSYSROOT := $(SYSROOT)
+
 # =========================================================
 # TARGET can be set as:
 #   hw_emu: Hardware Emulation
@@ -159,8 +165,9 @@ VCD_FILE_NAME    := lenet_x$(LENET_INSTS)
 BLD_TGT_VCD_FILE := $(BUILD_TARGET_DIR)/$(VCD_FILE_NAME).vcd
 XPE_FILE         := $(BLD_XPE_DIR)/graph_$(VCD_FILE_NAME).xpe
 
-EMBEDDED_PACKAGE_OUT := $(BUILD_TARGET_DIR)/package
 EMBEDDED_EXEC_SCRIPT := run_script.sh
+
+PLATFORM := ${XILINX_VITIS}/base_platforms/vck190_base/vck190_base.xpfm
 
 WORK_DIR := Work
 
@@ -237,6 +244,7 @@ GCC_FLAGS += -D__PS_ENABLE_AIE__
 GCC_FLAGS += -DXAIE_DEBUG
 GCC_FLAGS += -DITER_CNT=$(ITER_CNT)
 GCC_FLAGS += -DLENET_INSTS=$(LENET_INSTS)
+GCC_FLAGS += --sysroot=${SDKTARGETSYSROOT}
 
 GCC_INC_FLAGS := -I$(SDKTARGETSYSROOT)/usr/include/xrt
 GCC_INC_FLAGS += -I$(XILINX_VITIS)/aietools/include/
@@ -249,8 +257,9 @@ GCC_INC_LIB := -L$(SDKTARGETSYSROOT)/usr/lib
 GCC_INC_LIB += -L$(XILINX_VITIS)/aietools/lib/aarch64.o 
 GCC_INC_LIB += -L$(XILINX_VITIS)/aietools/lib/lnx64.o
 
-GCC_INC_LIB += -ladf_api_xrt 
-GCC_INC_LIB += -lxrt_coreutil 
+GCC_INC_LIB += -ladf_api_xrt
+GCC_INC_LIB += -lxrt_coreutil
+GCC_INC_LIB += --sysroot=${SDKTARGETSYSROOT}
 
 # =========================================================
 # Kernel Compiler and Linker Flags
@@ -295,28 +304,36 @@ PKG_FLAGS := -t $(TARGET)
 PKG_FLAGS += --save-temps
 PKG_FLAGS += --temp_dir $(BUILD_TARGET_DIR)/_x
 PKG_FLAGS += -f $(PLATFORM)
-PKG_FLAGS += --package.rootfs $(COMMON_IMAGE_VERSAL)/rootfs.ext4
-PKG_FLAGS += --package.kernel_image $(COMMON_IMAGE_VERSAL)/Image
-PKG_FLAGS += --package.boot_mode=sd
-PKG_FLAGS += --package.generate_sdcard
-PKG_FLAGS += --package.out_dir $(EMBEDDED_PACKAGE_OUT)
-PKG_FLAGS += --package.image_format=ext4
-PKG_FLAGS += --package.sd_file $(BUILD_TARGET_DIR)/$(APP_ELF) $(BUILD_TARGET_DIR)/$(XSA) $(LIBADF_A)
+PKG_FLAGS += --package.defer_aie_run
+PKG_FLAGS += --package.sd_file $(BUILD_TARGET_DIR)/$(APP_ELF)
 PKG_FLAGS += --package.sd_file $(EXEC_SCRIPTS_REPO)/$(EMBEDDED_EXEC_SCRIPT)
+PKG_FLAGS += $(BUILD_TARGET_DIR)/$(XSA) $(LIBADF_A)
+PKG_FLAGS += -o $(BUILD_TARGET_DIR)/a.xclbin
 
 ifeq ($(EN_TRACE),1)
    ifeq ($(TARGET),hw)
       PKG_FLAGS += --package.sd_file $(PROFILING_CONFIGS_REPO)/xrt.ini
-   
    endif
 endif
 
-ifdef XRT_ROOT
-   PKG_FLAGS += --package.sd_dir $(XRT_ROOT)
+# EDF QEMU/WIC configuration
+QEMU_IMAGES     := amd-cortexa72-common_vck190_qemu_prebuilt
+QEMU_FLASH_BIN  := qemu-qspi.bin
+BOARD_BOOT_BIN  := BOOT-versal-vck190-multidomain.bin
+BOARD_PREBUILT  := versal-vck190-multidomain_edf-platform-disk-image
+BOARD_WIC_HW    := edf-platform-disk-image-amd-cortexa72-common+versal-vck190-multidomain.rootfs.wic
 
+ifeq ($(TARGET),hw_emu)
+EDF_COMBINED     := $(BUILD_TARGET_DIR)/edf_qemu_images
+WIC_FILE         := edf-platform-disk-image-amd-cortexa72-common.rootfs.wic.qemu-sd
+else
+EDF_COMBINED     := $(BUILD_TARGET_DIR)/edf_sd_card_images
+WIC_FILE         := $(BOARD_WIC_HW)
 endif
-
-PKG_FLAGS += --package.defer_aie_run
+VPP_BOOT_BIN     = $(BUILD_TARGET_DIR)/BOOT.bin
+QEMU_DEFAULT_BIN = $(EDF_COMBINED)/$(BOARD_BOOT_BIN)
+WIC_PARTITION      := $(WIC_FILE):2
+WIC_BOOT_PARTITION := $(WIC_FILE):1
 
 # =========================================================
 # Step 1. Kernel XO File Generation
@@ -428,13 +445,9 @@ $(BUILD_TARGET_DIR)/$(APP_ELF): $(HOST_APP_SRC)/* $(LIBADF_A)
 # 	package/ directory
 # 	v++.package_summary
 # 	v++_package.log 
-package: application xsa $(EMBEDDED_PACKAGE_OUT)
-
-$(EMBEDDED_PACKAGE_OUT): $(PROFILING_CONFIGS_REPO)/* $(EXEC_SCRIPTS_REPO)/* $(ALL_APP_ELFS)
-	rm -rf $(EMBEDDED_PACKAGE_OUT)
+package: application xsa
 	cd $(BUILD_TARGET_DIR);	\
 	v++ -p $(PKG_FLAGS)
-	#cp -rf $(EMBEDDED_PACKAGE_OUT) $(EMBEDDED_PACKAGE_OUT)_backup
 
 # =========================================================
 # Step 6. Run Hardware Emulation 
@@ -442,33 +455,61 @@ $(EMBEDDED_PACKAGE_OUT): $(PROFILING_CONFIGS_REPO)/* $(EXEC_SCRIPTS_REPO)/* $(AL
 # If the target is for HW_EMU, launch the emulator
 # If the target is for HW, you'll have to follow the
 # instructions in the README.md
+# EDF QEMU/WIC targets
+qemu_combined:
+	rm -rf $(EDF_COMBINED)
+	mkdir -p $(EDF_COMBINED)
+	cp -Lf $(YOCTO_ARTIFACTS)/$(QEMU_IMAGES)/combined.qemuboot.conf $(EDF_COMBINED)/
+	cp -Lf $(YOCTO_ARTIFACTS)/$(QEMU_IMAGES)/$(QEMU_FLASH_BIN) $(EDF_COMBINED)/
+	cp -Lf $(YOCTO_ARTIFACTS)/$(QEMU_IMAGES)/$(WIC_FILE) $(EDF_COMBINED)/
+	cp -rLf $(YOCTO_ARTIFACTS)/$(QEMU_IMAGES)/qemu-hw-devicetrees $(EDF_COMBINED)/
+
+copy_bin:
+	rm -f $(QEMU_DEFAULT_BIN)
+	cp $(VPP_BOOT_BIN) $(QEMU_DEFAULT_BIN)
+	rm -f $(EDF_COMBINED)/boot.bin
+	ln -sf $(BOARD_BOOT_BIN) $(EDF_COMBINED)/boot.bin
+
+insert_image:
+	bash -c '\
+	unset LD_LIBRARY_PATH; \
+	source $(YOCTO_ARTIFACTS)/amd-cortexa72-common_meta-edf-app-sdk/sdk/environment-setup-cortexa72-cortexa53-amd-linux; \
+	wic cp --sector-size=512 $(EDF_COMBINED)/boot.bin $(EDF_COMBINED)/$(WIC_BOOT_PARTITION); \
+	wic cp --sector-size=512 $(EXEC_SCRIPTS_REPO)/$(EMBEDDED_EXEC_SCRIPT) $(EDF_COMBINED)/$(WIC_PARTITION); \
+	wic cp --sector-size=512 $(BUILD_TARGET_DIR)/$(APP_ELF) $(EDF_COMBINED)/$(WIC_PARTITION); \
+	wic cp --sector-size=512 $(BUILD_TARGET_DIR)/a.xclbin $(EDF_COMBINED)/$(WIC_PARTITION); \
+	echo "Images inserted into $(WIC_FILE)"'
+
+sd_card_combined:
+	rm -rf $(EDF_COMBINED)
+	mkdir -p $(EDF_COMBINED)
+	xz -dc $(YOCTO_ARTIFACTS)/$(BOARD_PREBUILT)/edf-platform-disk-image-amd-cortexa72-common*multidomain*.wic.xz > $(EDF_COMBINED)/$(WIC_FILE)
+
+run_hw_emu:
+	cd $(BUILD_TARGET_DIR); \
+	./launch_hw_emu.sh \
+		-qemu-config $(EDF_COMBINED)/combined.qemuboot.conf \
+		-login "amd-edf" -password "amd-edf" \
+		-run-app "mount /dev/mmcblk0p2 /media; cd /media; ./$(EMBEDDED_EXEC_SCRIPT)"
+
 run_emu:
 ifeq ($(TARGET),hw_emu)
+ifeq ($(LAUNCH_HW_EMU_EXEC),0)
 	@echo ""
 	@echo "###########################################################################"
-
-ifeq ($(LAUNCH_HW_EMU_EXEC),0)
-	@echo "To Run Hardware Emulation Manually Goto:"
-	@echo "$(EMBEDDED_PACKAGE_OUT)"
+	@echo "To Run Hardware Emulation Manually run:"
+	@echo "make run TARGET=hw_emu LAUNCH_HW_EMU_EXEC=1"
 	@echo ""
-	@echo "and do:"
-	@echo "./launch_hw_emu.sh or ./launch_hw_emu.sh -g (for waveform viewer)..."
-	@echo ""
-
 else
-	cd $(EMBEDDED_PACKAGE_OUT); \
-	./launch_hw_emu.sh -run-app $(EMBEDDED_EXEC_SCRIPT) -no-reboot | tee embedded_run.log
-
+	$(MAKE) qemu_combined copy_bin insert_image run_hw_emu
 endif
 else
 	@echo ""
 	@echo "###########################################################################"
 	@echo "Hardware build, no emulation executed."
 	@echo ""
-	@echo "Use sd_card.img from below directory and, follow the steps in README.md for execution on board."
-	@echo "$(EMBEDDED_PACKAGE_OUT)"
+	@echo "Use WIC SD card image from $(EDF_COMBINED)/ and follow the steps in README.md."
 	@echo ""
-
 endif
 
 # =========================================================
@@ -504,9 +545,18 @@ endif
 
 #Build the design without running the hardware emulation
 sd_card: package
+ifeq ($(TARGET),hw)
+	$(MAKE) sd_card_combined copy_bin insert_image
+endif
 
-#Build the design and then run hardware emulation 
+#Build the design and then run hardware emulation
 run: sd_card run_emu
+
+#Run on hardware board (called by CI vitis_hw_run)
+run_test:
+ifeq ($(TARGET),hw)
+	@echo "Run on hardware board - follow instructions in README.md"
+endif
 
 #Same as "run" above, but include metrics generation and
 #vcd generation

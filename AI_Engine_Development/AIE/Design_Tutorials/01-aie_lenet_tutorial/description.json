@@ -3,17 +3,17 @@
     "description": "lenet_aie_tutorial",
     "flow": "versal",
     
-    "platform_allowlist": [ "xilinx_vck190_base_2"],
+    "platform_allowlist": [ "vck190_base"],
     "platform_blocklist": [],
     
     "testinfo": {
         "test_name": "AIE_D_01-LeNet",
         "tasks": {
            "build": {
-               "pre_exec": "./env_setup_versal.sh"
+               "pre_exec": "./env_setup_yocto_edf.sh"
            },
            "board": {
-               "pre_exec": "./env_setup_versal.sh"
+               "pre_exec": "./env_setup_yocto_edf.sh"
            }
         },
         "user": {
@@ -42,10 +42,7 @@
             "vitis_hw_emu"
         ],
         "category": "canary",
-        "make_options" : [ 
-           "EN_TRACE=1",
-           "LAUNCH_HW_EMU_EXEC=1"
-           ],
+        "make_options": [],
         "custom_build_target": {
             "all": "run",
             "hw": "sd_card"
