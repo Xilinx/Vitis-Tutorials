@@ -4,10 +4,11 @@
 
 HOST_EXE     = ../host.exe
 HOST_OBJ   = host.o
+SDKTARGETSYSROOT ?= ${SYSROOT}
 
-CXXFLAGS += -c -I${SDKTARGETSYSROOT}/usr/include/xrt/
+CXXFLAGS += -c -I${SDKTARGETSYSROOT}/usr/include/xrt/ --sysroot=${SDKTARGETSYSROOT}
 
-LDFLAGS += -lxrt_coreutil 
+LDFLAGS += -lxrt_coreutil --sysroot=${SDKTARGETSYSROOT}
 
 .PHONY: clean
 

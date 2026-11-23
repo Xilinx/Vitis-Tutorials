@@ -1,5 +1,5 @@
 #######################################################
-Version: Vitis 2022.2
+Version: Vitis 2026.2
 #######################################################
 
-To view the source files for this tutorial, click `here <https://github.com/Xilinx/Vitis-Tutorials/tree/2025.1/AI_Engine_Development/AIE/Feature_Tutorials/03-rtp-reconfiguration>`_.
+To view the source files for this tutorial, click `here <https://github.com/Xilinx/Vitis-Tutorials/tree/2026.2/AI_Engine_Development/AIE/Feature_Tutorials/03-rtp-reconfiguration>`_.
