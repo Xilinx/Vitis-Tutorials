@@ -129,40 +129,27 @@ Note that `input_pktstream` is read as integer input. It needs to be `reinterpre
    make aiesim
    ```
 
-2. Run HW emulation with the following `make` command (it will build the HW system and host application) :
-
-   ```
-   make run_hw_emu
-   ```
-
-   >**Tip:** If the keyboard is accidentally hit and stops the system booting automatically, type boot at the `Versal>` prompt to resume the system booting.
-
-3. After Linux has booted, run the following commands at the Linux prompt (this is only for HW cosim).
+2. Run HW emulation with the following `make` command (it will build the HW system and host application):
 
    ```bash
-   mount /dev/mmcblk0p1 /mnt
-   cd /mnt
-   export XILINX_XRT=/usr
-   export XCL_EMULATION_MODE=hw_emu
+   make run TARGET=hw_emu
+   ```
+
+   After Linux has booted, the application runs automatically. Login credentials: username: `amd-edf`, password: `amd-edf`. To exit QEMU press `Ctrl+A` and then press `x`.
+
+3. To build the SD card image for hardware, run:
+
+   ```bash
+   make sd_card TARGET=hw
+   ```
+
+4. To run on hardware, boot the board with the WIC SD card image, then login with username: `amd-edf`, password: `amd-edf`, and run:
+
+   ```bash
+   mount /dev/mmcblk0p2 /media
+   cd /media
    ./host.exe a.xclbin
    ```
-
-   To exit QEMU press Ctrl+A, x.
-
-4. To run in hardware, first build the system and application using the following `make` command.
-
-   ```
-   make package TARGET=hw
-   ```
-
-5. After Linux has booted, run the following commands at the Linux prompt.
-
-   ```bash
-    mount /dev/mmcblk0p1 /mnt
-    cd /mnt
-    export XILINX_XRT=/usr
-    ./host.exe a.xclbin
-    ```
 
 The host code is self-checking. It checks the correctness of output data. If the output data is correct, after the run has completed, it will print:
 

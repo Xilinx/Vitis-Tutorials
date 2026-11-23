@@ -15,7 +15,7 @@
 
 # Packet Switching Tutorial
 
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
 AI Engine kernels can share a single processor and execute in an interleaved manner. In addition, they can also share multiple stream connections on a single physical channel. The explicit packet switching feature allows fine-grain control over how packets are generated, distributed, and consumed in a graph computation. Explicit packet switching is typically recommended in cases where many low bandwidth streams from a common programmable logic (PL) source can be distributed to different AI Engine destinations. Similarly, many low bandwidth streams from different AI Engine sources to a common PL destination can also take advantage of this feature. Because a single physical channel is shared between multiple streams, you minimize the number of AI Engine - PL interface streams used.
 
@@ -29,18 +29,79 @@ The AI Engine kernels differ in each step. Step 3 introduces packet stream inter
 
 The current version of the AI Engine tools supports only integer format values in data files for the AI Engine simulator. Steps 1 and 2 detail the data format and how to convert data from other types to integer format.
 
->**IMPORTANT**: Before beginning the tutorial, install the AMD Vitis™ unified software platform 2026.1. This Vitis release includes all the embedded base platforms including the VCK190 base platform that this tutorial uses. Also, download the Common Images for Embedded Vitis Platforms from [this link](https://www.xilinx.com/support/download/index.html/content/amd/en/downloadNav/embedded-platforms.html).
+>**IMPORTANT**: Before starting this tutorial, set up the following.
 
-The 'common image' package contains a prebuilt Linux kernel and root file system that you can use with the AMD Versal™ board for embedded design development using Vitis tools.
+### Vitis Software Platform
 
-Before starting this tutorial, run the following steps:
+Vitis base platform is delivered through the installer as default, no need to install base platform separately. Install the [Vitis Software Platform 2026.2](https://docs.amd.com/r/en-US/ug1701-vitis-accelerated-embedded/Vitis-Software-Platform-Installation).
 
-1. Go to the directory where you have unzipped the Versal Common Image package.
-2. In a Bash shell, run the `/**Common Images Dir**/xilinx-versal-common-v2026.1/environment-setup-cortexa72-cortexa53-amd-linux` script. This script sets up the SDKTARGETSYSROOT and CXX variables. If the script is not present, you must run the `/**Common Images Dir**/xilinx-versal-common-v2026.1/sdk.sh`.
-3. Set up your ROOTFS and IMAGE to point to the `rootfs.ext4` and Image files located in the `/**Common Images Dir**/xilinx-versal-common-v2026.1` directory.
-4. Set up your PLATFORM_REPO_PATHS environment variable to `$XILINX_VITIS/base_platforms`.
+Set the environment:
 
-This tutorial targets VCK190 production board for 2026.1 version.
+```bash
+source <Vitis_install_path>/settings64.sh
+```
+
+### EDF Yocto Artifacts
+
+<details>
+<summary>EDF Yocto Artifacts: Download and Install</summary>
+
+#### *EDF Yocto Artifacts*: Download and Install
+
+The EDF (Embedded Development Framework) replaces PetaLinux common images. You need to download three artifacts from the [AMD EDF Documentation downloads page](https://edf.docs.amd.com/en/latest/downloads-and-release-notes.html):
+
+1. Create a directory for the artifacts and set the environment variable:
+
+```bash
+mkdir -p <path-to-design>/yocto_artifacts
+export YOCTO_ARTIFACTS=<path-to-design>/yocto_artifacts
+```
+
+2. **EDF Application SDK**: Download `amd-edf-glibc-x86_64-meta-edf-app-sdk-cortexa72-cortexa53-amd-cortexa72-common-toolchain` and run the installer script. Set the output path to `$YOCTO_ARTIFACTS/amd-cortexa72-common_meta-edf-app-sdk/sdk`.
+
+```bash
+./amd-edf-glibc-x86_64-meta-edf-app-sdk-cortexa72-cortexa53-amd-cortexa72-common-toolchain-*.sh
+# Enter target directory: <path-to-design>/yocto_artifacts/amd-cortexa72-common_meta-edf-app-sdk/sdk/
+```
+
+3. **VCK190 QEMU Prebuilt Images**: Download and extract `amd-cortexa72-common_vck190_qemu_prebuilt.tar.gz` into `$YOCTO_ARTIFACTS/`.
+
+```bash
+tar xzf amd-cortexa72-common_vck190_qemu_prebuilt.tar.gz -C $YOCTO_ARTIFACTS/
+```
+
+4. **VCK190 EDF Platform Disk Image**: Download `edf-platform-disk-image-amd-cortexa72-common+versal-vck190-multidomain.rootfs.wic.xz` into `$YOCTO_ARTIFACTS/versal-vck190-multidomain_edf-platform-disk-image/`.
+
+```bash
+mkdir -p $YOCTO_ARTIFACTS/versal-vck190-multidomain_edf-platform-disk-image
+cp edf-platform-disk-image-amd-cortexa72-common+versal-vck190-multidomain.rootfs.wic.xz \
+   $YOCTO_ARTIFACTS/versal-vck190-multidomain_edf-platform-disk-image/
+```
+
+#### Folder Structure
+
+After downloading and extracting, the `$YOCTO_ARTIFACTS` directory should have the following structure:
+
+```
+yocto_artifacts/
+├── amd-cortexa72-common_meta-edf-app-sdk/
+│   └── sdk/
+│       ├── environment-setup-cortexa72-cortexa53-amd-linux
+│       ├── sysroots/
+│       └── ...
+├── amd-cortexa72-common_vck190_qemu_prebuilt/
+│   ├── combined.qemuboot.conf
+│   ├── BOOT-versal-vck190-multidomain.bin
+│   ├── edf-platform-disk-image-amd-cortexa72-common.rootfs.wic.qemu-sd
+│   ├── qemu-hw-devicetrees/
+│   └── ...
+└── versal-vck190-multidomain_edf-platform-disk-image/
+    └── edf-platform-disk-image-amd-cortexa72-common+versal-vck190-multidomain.rootfs.wic.xz
+```
+
+</details>
+
+This tutorial targets VCK190 production board for 2026.2. For AIE-ML (VEK280) support, see [AIE-ML 04-packet-switching](../../../AIE-ML/Feature_Tutorials/04-packet-switching).
 
 ## Objectives
 
