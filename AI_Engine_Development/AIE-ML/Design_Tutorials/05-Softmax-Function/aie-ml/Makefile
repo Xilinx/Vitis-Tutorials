@@ -1,5 +1,5 @@
 #
-# Copyright (C) 2024, Advanced Micro Devices, Inc. All rights reserved.
+# Copyright (C) 2026, Advanced Micro Devices, Inc. All rights reserved.
 # SPDX-License-Identifier: MIT
 #
 # Author: Richard Buz
@@ -11,7 +11,7 @@ PLATFORM_USE      := vek280_base
 
 PLATFORM          := ${PLATFORM_REPO_PATHS}/${PLATFORM_USE}/${PLATFORM_USE}.xpfm
 
-COMPILE_OPTS      := --platform=${PLATFORM} 
+COMPILE_OPTS      := --platform=${PLATFORM}
 
 X86_SIM_OPTS      := --pkg-dir=./Work --i=./ --o=./x86simulator_output
 AIE_SIM_OPTS      := --pkg-dir=./Work --input-dir=./ --output-dir=./aiesimulator_output --display-run-interval=1000
