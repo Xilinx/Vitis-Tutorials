@@ -15,7 +15,7 @@
 
 # Implementing an IIR Filter on the AI Engine
 
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
 This is a multi-part tutorial on implementing an [infinite impulse response (IIR) filter](https://en.wikipedia.org/wiki/Infinite_impulse_response) on the AI Engine.
 
@@ -39,6 +39,6 @@ Use the [AI Engine, DSP IP and Tools](https://forums.xilinx.com/t5/AI-Engine-DSP
 
 GitHub issues are used for tracking requests and bugs. For questions go to [forums.xilinx.com](http://forums.xilinx.com/).
 
-<p class="sphinxhide" align="center"><sub>Copyright © 2020–2025 Advanced Micro Devices, Inc.</sub></p>
+<p class="sphinxhide" align="center"><sub>Copyright © 2020–2026 Advanced Micro Devices, Inc.</sub></p>
 
 <p class="sphinxhide" align="center"><sup><a href="https://www.amd.com/en/legal/copyright.html">Terms and Conditions</a></sup></p>

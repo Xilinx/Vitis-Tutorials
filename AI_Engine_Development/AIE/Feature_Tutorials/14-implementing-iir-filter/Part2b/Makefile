@@ -1,5 +1,5 @@
 ########################################################################
-# Copyright (C) 2023, Advanced Micro Devices, Inc. All rights reserved.
+# Copyright (C) 2026, Advanced Micro Devices, Inc. All rights reserved.
 # SPDX-License-Identifier: X11
 ########################################################################
 
@@ -9,8 +9,7 @@ AIE_GRAPH_FILES = ../src/tb.cpp
 AIE_OUT_DIR = ./Work
 RMDIR = rm -rf
 
-PLATFORM_VERSION = 202620_1
-PLATFORM ?= $(PLATFORM_REPO_PATHS)/xilinx_vck190_base_$(PLATFORM_VERSION)/xilinx_vck190_base_$(PLATFORM_VERSION).xpfm
+PLATFORM ?= $(XILINX_VITIS)/base_platforms/vck190_base/vck190_base.xpfm
 
 # AIE compiler settings
 AIE_FLAGS = -v -Xchess=main:darts.xargs=-nb -include=$(XILINX_VITIS)/aietools/include -include=$(XILINX_HLS)/include -include="../" -include="../src" -include="../data" -target=hw -platform=$(PLATFORM) -workdir=$(AIE_OUT_DIR)
