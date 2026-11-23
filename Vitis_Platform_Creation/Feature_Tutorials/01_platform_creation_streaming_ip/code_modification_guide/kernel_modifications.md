@@ -75,7 +75,7 @@ extern "C" {
     Vector Addition Kernel
     ...
 extern "C" {
-void krnl_vadd(uint32_t* in1, uint32_t* in2, uint32_t* out, int size) {
+void vadd(uint32_t* in1, uint32_t* in2, uint32_t* out, int size) {
 ```
 
 ***NEW***
@@ -84,7 +84,7 @@ extern "C" {
 /*
     Vector Addition Kernel
     ...
-void krnl_vadd(uint32_t* in1, uint32_t* in2, uint32_t* out, int size, int *wave_out, hls::stream<pkt> &dds_in) {
+void vadd(uint32_t* in1, uint32_t* in2, uint32_t* out, int size, int *wave_out, hls::stream<pkt> &dds_in) {
 ```
 
 ## 4. Add the declaration of the two ports

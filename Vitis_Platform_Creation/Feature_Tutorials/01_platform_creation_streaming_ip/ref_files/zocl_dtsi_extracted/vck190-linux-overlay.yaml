@@ -1,0 +1,34 @@
+reserved-memory:
+  ranges: true
+  "#size-cells": 2
+  "#address-cells": 2
+
+  cma_reserved@800000000:
+    label: cma_reserved
+    start: 0x800000000
+    size: 2GB
+    compatible: "shared-dma-pool"
+    reusable: true
+    linux,cma-default: true
+
+  cma_reserved@50000000000:
+    label: cma_reserved_50000000000
+    start: 0x50000000000
+    size: 4GB
+    compatible: "xlnx,zocl-alloc"
+    no-map: true
+    
+  cma_reserved@60000000000:
+    label: cma_reserved_60000000000
+    start: 0x60000000000
+    size: 4GB
+    compatible: "xlnx,zocl-alloc"
+    no-map: true
+
+domains:
+  APU_Linux:
+    compatible: openamp,domain-v1
+    reserved-memory:
+      - cma_reserved@800000000
+      - cma_reserved@50000000000
+      - cma_reserved@60000000000

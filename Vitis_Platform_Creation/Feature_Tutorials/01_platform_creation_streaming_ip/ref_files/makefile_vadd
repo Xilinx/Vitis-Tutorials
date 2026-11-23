@@ -1,5 +1,5 @@
 # /*
-# Copyright (c) 2025, Advanced Micro Devices, Inc.
+# Copyright (c) 2025-2026, Advanced Micro Devices, Inc.
 # All rights reserved.
 # SPDX-License-Identifier: MIT
 # */
@@ -14,13 +14,13 @@ XF_PROJ_ROOT = $(shell readlink -f $(COMMON_REPO))
 ifneq ($(findstring Makefile, $(MAKEFILE_LIST)), Makefile)
 help:
 	$(ECHO) "Makefile Usage:"
-	$(ECHO) "  make all TARGET=<hw_emu/hw> PLATFORM=<FPGA platform>"
-	$(ECHO) "      Command to generate the design for specified Target and Shell."
+	$(ECHO) "  make all TARGET=<hw_emu/hw> HW_XSA=<hw.xsa> EMU_XSA=<hwemu.xsa> BMA=<metadata.bma>"
+	$(ECHO) "      Command to generate the design for specified Target and extensible XSA."
 	$(ECHO) ""
-	$(ECHO) "  make run TARGET=<hw_emu/hw> PLATFORM=<FPGA platform>"
+	$(ECHO) "  make run TARGET=<hw_emu/hw> HW_XSA=<hw.xsa> EMU_XSA=<hwemu.xsa> BMA=<metadata.bma>"
 	$(ECHO) "      Command to run application in emulation."
 	$(ECHO) ""
-	$(ECHO) "  make build TARGET=<hw_emu/hw> PLATFORM=<FPGA platform>"
+	$(ECHO) "  make build TARGET=<hw_emu/hw> HW_XSA=<hw.xsa> EMU_XSA=<hwemu.xsa> BMA=<metadata.bma>"
 	$(ECHO) "      Command to build xclbin application."
 	$(ECHO) ""
 	$(ECHO) "  make host"
@@ -37,25 +37,72 @@ endif
 
 ############################## Setting up Project Variables ##############################
 TARGET := hw
-SYSROOT := $(EDGE_COMMON_SW)/sysroots/cortexa72-cortexa53-amd-linux
-SD_IMAGE_FILE := $(EDGE_COMMON_SW)/Image
+ROOT_DIR := $(realpath $(dir $(lastword $(MAKEFILE_LIST))))
+SYSROOT := $(YOCTO_ARTIFACTS)/amd-cortexa72-common_meta-edf-app-sdk/sdk/sysroots/cortexa72-cortexa53-amd-linux
 VPP_LDFLAGS :=
 include ./utils.mk
+
+# =============================================================================
+# EDF QEMU Configuration
+# =============================================================================
+# The EDF flow boots a Yocto rootfs WIC under QEMU instead of an assembled
+# SD-card image, so the application and xclbin are injected into the WIC with
+# `wic cp` and QEMU is driven by the EDF combined.qemuboot.conf.
+QEMU_COMBINED := edf_qemu_images
+COMBINED := combined
+WIC_FILE := edf-platform-disk-image-amd-cortexa72-common.rootfs.wic.qemu-sd
+WIC_PARTITION := $(WIC_FILE):2
+WIC_BOOT_PARTITION := $(WIC_FILE):1
+
+DISK_IMAGES := amd-cortexa72-common_edf-platform-disk-image
+QEMU_IMAGES := amd-cortexa72-common_vck190_qemu_prebuilt
+
+# BOOT.bin is built by v++ --package out of the boot-metadata archive (bma)
+# embedded in the platform XSA: v++ substitutes this design's PDI and its
+# generated device tree -- which carries the zocl node -- for the EDF reference
+# design's placeholders, then runs bootgen.  copy_bin installs the result over
+# the EDF prebuilt bootloader in the QEMU combined dir.
+# Deferred (=) not immediate (:=): PACKAGE_OUT is defined further down.
+VPP_BOOT_BIN = $(PACKAGE_OUT)/BOOT.bin
+BOOT_BIN_BOARD = $(QEMU_COMBINED)/$(COMBINED)/BOOT-versal-vck190-multidomain.bin
+
 RUN_APP_SCRIPT := run_app.sh
-TEMP_DIR := ./_x.$(TARGET).$(XSA)
-BUILD_DIR := ./build_dir.$(TARGET).$(XSA)
+TEMP_DIR := ./_x.$(TARGET)
+BUILD_DIR := ./build_dir.$(TARGET)
 LINK_OUTPUT := $(BUILD_DIR)/vadd.link.xsa
+
+# v++ takes the extensible XSA directly; no Vitis platform or .xpfm is needed.
+# Both compile and link must use the XSA matching TARGET: handed a bare XSA,
+# v++ validates the target against it and rejects the hardware XSA for a
+# hw_emu build with "[v++ 60-2453] This platform does not support the 'hw_emu'
+# target".  HW_XSA, EMU_XSA and BMA are passed in by ref_files/Makefile; the
+# defaults below only serve a standalone `make -C vadd`, where ROOT_DIR is the
+# staged vadd directory.
+HW_XSA  ?= $(ROOT_DIR)/../build/vivado/custom_hardware_platform_hw.xsa
+EMU_XSA ?= $(ROOT_DIR)/../build/vivado/custom_hardware_platform_hwemu.xsa
+BMA     ?= $(ROOT_DIR)/../build/vivado/metadata.bma
+ifeq ($(TARGET),hw_emu)
+TARGET_XSA := $(EMU_XSA)
+else
+TARGET_XSA := $(HW_XSA)
+endif
+XCLBIN := $(BUILD_DIR)/vadd.xclbin
 PACKAGE_OUT = ./package.$(TARGET)
 LAUNCH_EMULATOR = $(PACKAGE_OUT)/launch_$(TARGET).sh
 SDKTARGETSYSROOT ?= ${SYSROOT}
-VPP_PFLAGS := 
-CMD_ARGS = -x $(BUILD_DIR)/vadd.xclbin
-SD_CARD := $(PACKAGE_OUT)
+VPP_PFLAGS :=
+CMD_ARGS = -x $(XCLBIN)
+
+# Stamp file, not the package directory itself: a directory target is already
+# "newer" than its prerequisites once it exists, so make would skip packaging
+# on every rebuild and silently reuse a stale package.
+SD_CARD := $(PACKAGE_OUT)/.package.stamp
+
 CXXFLAGS += --sysroot=${SDKTARGETSYSROOT} -I${SDKTARGETSYSROOT}/usr/include/xrt/ -I$(XILINX_VIVADO)/include -I$(XILINX_VITIS)/include -I${XILINX_VITIS}/aietools/include ${HOST_INC} -Wall -O0 -g -std=c++17
 LDFLAGS += -pthread -lOpenCL
 
 ########################## Checking if PLATFORM in allowlist #######################
-PLATFORM_BLOCKLIST += nodma 
+PLATFORM_BLOCKLIST += nodma
 ############################## Setting up Host Variables ##############################
 #Include Required Host Source Files
 HOST_SRCS += ./src/cmdlineparser.cpp ./src/logger.cpp ./src/host.cpp
@@ -66,86 +113,151 @@ LDFLAGS += -lrt -lstdc++
 LDFLAGS += -luuid -lxrt_coreutil
 ############################## Setting up Kernel Variables ##############################
 # Kernel compiler global settings
-VPP_FLAGS += --save-temps  --config ../system.cfg 
+VPP_FLAGS += --save-temps  --config ../system.cfg
 
 EXECUTABLE = ./simple_vadd
-EMCONFIG_DIR = $(TEMP_DIR)
+EMCONFIG_DIR = $(BUILD_DIR)
+EMCONFIG := $(EMCONFIG_DIR)/emconfig.json
 ############################## Setting Targets ##############################
-.PHONY: all clean cleanall docs
+.PHONY: all clean cleanall docs emconfig qemu_combined copy_bin insert_image start_emu
 
-ifeq ($(TARGET), hw_emu)
-all: check-platform check-device check-vitis $(EXECUTABLE) $(BUILD_DIR)/vadd.xclbin sd_card
-else
 all: $(EXECUTABLE) $(LINK_OUTPUT) sd_card
-endif
 
 .PHONY: host
 host: $(EXECUTABLE)
 
 .PHONY: build
-build:  $(LINK_OUTPUT)
-
-.PHONY: build
-build: check-vitis check-device $(BUILD_DIR)/vadd.xclbin
+build: $(LINK_OUTPUT)
 
 .PHONY: xclbin
 xclbin: build
 
 ############################## Setting Rules for Binary Containers (Building Kernels) ##############################
-$(TEMP_DIR)/vadd.xo: src/vadd.cpp
+# $(TARGET_XSA) is a prerequisite so that rebuilding the XSA forces a
+# re-compile rather than silently reusing a kernel built against the old one.
+$(TEMP_DIR)/vadd.xo: src/vadd.cpp $(TARGET_XSA)
 	mkdir -p $(TEMP_DIR)
-	v++ -c $(VPP_FLAGS) -t $(TARGET) --platform $(PLATFORM) -k vadd --temp_dir $(TEMP_DIR)  -I'$(<D)' -o'$@' '$<'
+	v++ -c $(VPP_FLAGS) -t $(TARGET) --platform $(TARGET_XSA) -k vadd --temp_dir $(TEMP_DIR)  -I'$(<D)' -o'$@' '$<'
 
-$(BUILD_DIR)/vadd.xclbin: $(TEMP_DIR)/vadd.xo
-$(LINK_OUTPUT): $(TEMP_DIR)/vadd.xo
+$(LINK_OUTPUT): $(TEMP_DIR)/vadd.xo $(TARGET_XSA)
 	mkdir -p $(BUILD_DIR)
-	v++ -l $(VPP_FLAGS) $(VPP_LDFLAGS) -t $(TARGET) --platform $(PLATFORM) --temp_dir $(TEMP_DIR) -o'$(LINK_OUTPUT)' $(+)
+	v++ -l $(VPP_FLAGS) $(VPP_LDFLAGS) -t $(TARGET) --platform $(TARGET_XSA) --temp_dir $(TEMP_DIR) -o'$(LINK_OUTPUT)' $(TEMP_DIR)/vadd.xo
 
 ############################## Preparing sdcard ##############################
 .PHONY: sd_card
 sd_card: emconfig $(SD_CARD)
 
-$(SD_CARD): $(EXECUTABLE) $(LINK_OUTPUT)
-	v++ -p $(VPP_PFLAGS) $(LINK_OUTPUT) $(VPP_FLAGS) -t $(TARGET) --platform $(PLATFORM) \
+# Package against the linked (fixed) XSA with -f and pass the boot-metadata
+# archive with --package.bma.  Packaging with --platform instead produces only a
+# PDI, and copy_bin then falls back to the generic prebuilt bootloader so the
+# design is never loaded.
+#
+# No --package.rootfs/.kernel_image/.bl31/.uboot/.boot_mode: v++ 2026.2
+# deprecates them for EDF platforms, where the boot chain comes from the Yocto
+# image.  The boot components reach v++ through the bma instead.  The rootfs is
+# the EDF Yocto WIC, populated separately by insert_image, and the design is
+# loaded by XRT from the xclbin at run time.
+$(SD_CARD): $(EXECUTABLE) $(LINK_OUTPUT) $(BMA)
+# v++ aborts (SIGABRT from boost::filesystem) when it tries to clear a
+# leftover package dir containing an xsim.dir tree, so remove it ourselves.
+	rm -rf $(PACKAGE_OUT)
+	v++ -p $(VPP_PFLAGS) -s -f $(LINK_OUTPUT) -t $(TARGET) \
+		--package.bma $(BMA) \
 		--package.out_dir $(PACKAGE_OUT) \
-		--package.rootfs $(EDGE_COMMON_SW)/rootfs.ext4 \
-		--package.generate_sdcard \
-		--package.bl31 $(EDGE_COMMON_SW)/bl31.elf \
-		--package.uboot $(EDGE_COMMON_SW)/u-boot.elf \
-		--package.sd_file $(EDGE_COMMON_SW)/boot.scr \
-		--package.sd_file $(SD_IMAGE_FILE) \
-		--package.sd_file ../$(RUN_APP_SCRIPT) \
-		--package.sd_file $(EXECUTABLE) \
-		--package.sd_file $(EMCONFIG_DIR)/emconfig.json \
-		-o $(BUILD_DIR)/vadd.xclbin
+		-o $(XCLBIN)
+	@touch $@
 
-emconfig:$(EMCONFIG_DIR)/emconfig.json
-$(EMCONFIG_DIR)/emconfig.json:
-	emconfigutil --platform $(PLATFORM) --od $(EMCONFIG_DIR)
+# Generated from the linked XSA (not the .xpfm) so the topology matches the
+# design the guest actually boots.
+emconfig: $(EMCONFIG)
+$(EMCONFIG): $(LINK_OUTPUT)
+	emconfigutil --platform $(LINK_OUTPUT) --od $(EMCONFIG_DIR) --nd 1
+
+# =============================================================================
+# EDF QEMU Helpers
+# =============================================================================
+# Assemble the EDF rootfs WIC + QEMU prebuilt into one directory that
+# launch_hw_emu.sh can drive via combined.qemuboot.conf.
+qemu_combined:
+	@echo "Preparing QEMU combined images..."
+	rm -rf $(QEMU_COMBINED)
+	@mkdir -p $(QEMU_COMBINED)/$(COMBINED)
+	@if ls $(YOCTO_ARTIFACTS)/$(DISK_IMAGES)/*.wic* >/dev/null 2>&1; then \
+		cp -prf $(YOCTO_ARTIFACTS)/$(DISK_IMAGES)/* $(QEMU_COMBINED)/$(COMBINED)/; \
+		cp -prf $(YOCTO_ARTIFACTS)/$(QEMU_IMAGES)/* $(QEMU_COMBINED)/$(COMBINED)/; \
+	else \
+		echo "Error: Required WIC files not found under $(YOCTO_ARTIFACTS)/$(DISK_IMAGES)."; \
+		exit 1; \
+	fi
+
+# Boot the BOOT.bin we just built, not the generic EDF prebuilt one.  Only our
+# BOOT.bin contains this design's PDI and a device tree with the zyxclmm_drm
+# (xlnx,zocl-versal) node; without it zocl never binds and the host application
+# dies with "No such device with index '0'".
+copy_bin:
+	@if [ -f $(VPP_BOOT_BIN) ]; then \
+		echo "Installing locally-built $(VPP_BOOT_BIN) as $(BOOT_BIN_BOARD)"; \
+		cp -f $(VPP_BOOT_BIN) $(BOOT_BIN_BOARD); \
+		rm -f $(QEMU_COMBINED)/$(COMBINED)/boot.bin; \
+		ln -sf $(notdir $(BOOT_BIN_BOARD)) $(QEMU_COMBINED)/$(COMBINED)/boot.bin; \
+	else \
+		echo "ERROR: $(VPP_BOOT_BIN) not found -- v++ did not generate BOOT.bin."; \
+		echo "       The platform XSA's metadata.bma is probably malformed (see"; \
+		echo "       v++ 82-12113).  Booting the generic EDF BOOT.BIN instead would"; \
+		echo "       give a device tree with no zocl node, so XRT would report"; \
+		echo "       'No such device with index 0'."; \
+		exit 1; \
+	fi
+
+insert_image:
+	@echo "Inserting images into base WIC..."
+	@bash -c '\
+	unset LD_LIBRARY_PATH; \
+	source $(XILINX_VITIS)/data/emulation/qemu/comp/qemu_edf/environment-setup-x86_64-amdedfsdk-linux; \
+	wic cp --sector-size=512 ./$(QEMU_COMBINED)/$(COMBINED)/boot.bin ./$(QEMU_COMBINED)/$(COMBINED)/$(WIC_BOOT_PARTITION); \
+	wic cp --sector-size=512 ../$(RUN_APP_SCRIPT) ./$(QEMU_COMBINED)/$(COMBINED)/$(WIC_PARTITION); \
+	wic cp --sector-size=512 $(EXECUTABLE) ./$(QEMU_COMBINED)/$(COMBINED)/$(WIC_PARTITION); \
+	wic cp --sector-size=512 $(XCLBIN) ./$(QEMU_COMBINED)/$(COMBINED)/$(WIC_PARTITION); \
+	if [ -f $(EMCONFIG) ]; then \
+	  wic cp --sector-size=512 $(EMCONFIG) ./$(QEMU_COMBINED)/$(COMBINED)/$(WIC_PARTITION); \
+	else \
+	  echo "WARNING: emconfig.json not found (XRT cosim may not find the device)"; \
+	fi; \
+	echo "Images inserted into $(WIC_FILE)"'
+
+start_emu:
+	$(ROOT_DIR)/$(PACKAGE_OUT)/launch_hw_emu.sh \
+		-qemu-config $(ROOT_DIR)/$(QEMU_COMBINED)/$(COMBINED)/$(COMBINED).qemuboot.conf \
+		-login "amd-edf" -password "amd-edf" \
+		-run-app "mount /dev/mmcblk0p2 /media; cd /media; ./$(RUN_APP_SCRIPT)" | tee run_app.log; exit $${PIPESTATUS[0]}
 
 ############################## Setting Rules for Host (Building Host Executable) ##############################
-$(EXECUTABLE): $(HOST_SRCS) | check-xrt
+$(EXECUTABLE): $(HOST_SRCS)
 	$(XILINX_VITIS)/gnu/aarch64/lin/aarch64-linux/bin/aarch64-linux-gnu-g++ -o $@ $^ $(CXXFLAGS) $(LDFLAGS)
 
 ############################## Setting Essential Checks and Running Rules ##############################
 run: all
 ifeq ($(TARGET),$(filter $(TARGET),hw_emu))
-	bash -c '$(LAUNCH_EMULATOR) -run-app $(RUN_APP_SCRIPT) | tee run_app.log; exit $${PIPESTATUS[0]}'
+	$(MAKE) qemu_combined
+	$(MAKE) copy_bin
+	$(MAKE) insert_image
+	$(MAKE) start_emu
 else
-	$(ECHO) "Please copy the content of sd_card folder and data to an SD Card and run on the board"
+	$(ECHO) "Hardware build. Program the EDF rootfs WIC to an SD card, add the application files, and run on the board."
 endif
 ifneq ($(TARGET),$(findstring $(TARGET), hw hw_emu))
 $(error Software Emulation is not supported for the examples and are deprecated in the 2024.2 tool. Please run hw_emu or hw target.)
 endif
 
 ############################## Cleaning Rules ##############################
-# Cleaning stuff
+# Remove only this TARGET's outputs, so the other target's build survives.
 clean:
-	-$(RMDIR) $(EXECUTABLE) $(XCLBIN)/{*hw_emu*} 
-	-$(RMDIR) profile_* TempConfig system_estimate.xtxt *.rpt *.csv 
-	-$(RMDIR) src/*.ll *v++* .Xil dltmp* xmltmp* *.log *.jou *.wcfg *.wdb
+	-rm -rf $(BUILD_DIR) $(TEMP_DIR) $(PACKAGE_OUT) $(EXECUTABLE)
+	-rm -rf profile_* TempConfig system_estimate.xtxt *.rpt *.csv
+	-rm -rf src/*.ll *v++* .Xil dltmp* xmltmp* *.log *.jou *.wcfg *.wdb
 
+# Remove the outputs of every target, plus the QEMU scratch area.
 cleanall: clean
-	-$(RMDIR) build_dir*
-	-$(RMDIR) package.*
-	-$(RMDIR) _x* *xclbin.run_summary qemu-memory-_* emulation _vimage pl* start_simulation.sh *.xclbin
+	-rm -rf build_dir.* _x.* package.*
+	-rm -rf $(QEMU_COMBINED) run_app.log
+	-rm -rf *xclbin.run_summary qemu-memory-_* emulation _vimage pl* start_simulation.sh *.xclbin
