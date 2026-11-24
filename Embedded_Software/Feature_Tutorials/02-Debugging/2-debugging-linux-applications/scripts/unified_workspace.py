@@ -2,7 +2,7 @@
 # Copyright (C) 2026, Advanced Micro Devices, Inc. All rights reserved.
 # SPDX-License-Identifier: MIT
 #
-# Author: Stephen MacMahon
+# Author: Luke Millar
 
 import argparse
 import vitis
@@ -32,7 +32,7 @@ if os.path.isfile(xsa):
     platform = client.get_component(name="zcu102_platform")
     status = platform.build()
 
-    sysroots = os.path.join(os.getcwd(), "./xilinx-zcu102-v2026.1/sysroot/sysroots/cortexa72-cortexa53-amd-linux")
+    sysroots = os.path.join(os.getcwd(), "./sysroot/sysroots/cortexa72-cortexa53-amd-linux")
     sysroots = os.path.normpath(sysroots)
 
     status = client.set_preference(level = "WORKSPACE", device = "ZynqMP", key = "Sysroot", value = sysroots)
@@ -45,5 +45,7 @@ if os.path.isfile(xsa):
 
     comp = client.get_component(name="linux_test_app")
     status = comp.import_files(from_loc="./src", files=["linux_test_application.c"], dest_dir_in_cmp = "src")
+
+    status = comp.build()
 else:
     print("Error: No XSA passed")

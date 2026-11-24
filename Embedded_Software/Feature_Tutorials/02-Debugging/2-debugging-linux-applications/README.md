@@ -13,7 +13,7 @@
 
 # Debugging Linux Applications
 
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
 The AMD Vitis™ IDE provides a familiar environment for debugging Linux applications for a target platform. This section covers the following Linux application debug features:
 
@@ -67,16 +67,24 @@ Select the settings based on your connection
   ```
 ## Connecting to QEMU
 
-Petalinux supports the Quick EMUlation (QEMU) emulator. This is useful if users do not have access to Physical board. Users can use the following steps to boot Linux on QEMU. Users can pass `qemu-args` to pass the network information. The hardware used in this tutorial is for a ZCU102 which has the GEM enabled at GEM3. This command will look slightly different if a different GEM is used.
+QEMU (Quick EMUlator) lets you boot Linux without a physical board — useful if you do not have hardware access. The EDF Yocto build (see the [EDF Yocto Build](#edf-yocto-build) appendix) produces a `*.rootfs.wic.qemu-sd` image and a matching `qemuboot.conf` that `runqemu` uses to launch the emulator with the correct SD, network, and kernel arguments.
 
-The hostfwd definitions along with user network arguments, that is ,   `-net nic -net nic -net nic -net nic,vlan=1 -net user,vlan=1) hostfwd=tcp:<host address>:<host port used for forwarding>-<guest address>:<guest port>`
+1. Make sure the QEMU boot mode matches the ZCU102 SD slot. The board uses **SD1**, but `gen-machine-conf` sets `DEFAULT_HW_BOOT_MODE = "3"` (SD0) in the machine conf (which overrides `local.conf`), so QEMU prints `MMC: no card present`. Patch the deployed `qemuboot.conf` to SD1:
 
-```
-petalinux-boot --qemu --kernel --qemu-args "-net nic -net nic -net nic -net nic,netdev=gem3 -netdev user,id=gem3,hostfwd=tcp:127.0.0.1:1540-10.0.2.15:1534"
-```
-**Tip** The Login is *petalinux* by default.
+    ```sh
+    QBCONF=/tmp/${USER}/edf-tmp/deploy/images/<MACHINE>/edf-linux-full-cmdline-<MACHINE>.rootfs.qemuboot.conf
+    sed -i 's/-boot mode=3 /-boot mode=5 /; s/if=sd,index=0,file=@ROOTFS@/if=sd,index=1,file=@ROOTFS@/' "$QBCONF"
+    ```
 
-**Note** Use Ctrl A + x to exit the QEMU
+    > Durable fix: set `DEFAULT_HW_BOOT_MODE = "5"` in `build/conf/machine/<MACHINE>.conf` and rebuild (re-apply after any `parse-sdt`).
+
+2. Boot in QEMU:
+
+    ```sh
+    runqemu "$QBCONF" wic.qemu-sd nographic slirp
+    ```
+
+Log in as `amd-edf` (set a password on first login). Use **Ctrl-A x** to exit QEMU.
 
 ### Setting Up the TCF Agent
 
@@ -225,7 +233,7 @@ The goal of dynamic memory allocation debugging is to understand memory manageme
 
 [Vivado Design](#Vivado-Design) explains how to use a Vivado example design to create a Vivado project. This set of steps gives you the XSA file from Vivado to export. You can skip the manual steps and use this Tcl script to create an XSA directly.
 
-[PetaLinux Build](#petalinux-build) explains how to create a PetaLinux project, and how to configure and build boot images. 
+[EDF Yocto Build](#edf-yocto-build) explains how to build the Linux boot image (SD card and QEMU) with the AMD EDF Yocto flow. 
 
 ### Vivado Design
 
@@ -274,109 +282,88 @@ Click **Next** and export the hardware with the **Include bitstream** option. En
 
 Launch the Vivado Tcl console. Source `scripts/create_xsa.tcl`. 
 
-### PetaLinux Build
+### EDF Yocto Build
 
-It is required to configure the PetaLinux project to support Linux application debug. Run the following commands for each step listed below. You can use the BSP for their board. However, the steps below uses ZynqMP template, and the MACHINE_NAME is updated. This would be a more generic flow
+Petalinux has been deprecated and therefore we will build linux using the AMD Embedded Development Framework (EDF). We will build the Yocto project (release **rel-v2026.2**) and the `edf-linux-full-cmdline` image, importing this design's hardware with `gen-machine-conf`. The result boots a physical ZCU102 from an SD card and in QEMU.
 
-1. Create the PetaLinux project:
+> **Prerequisite — the XSA must include the bitstream.** This design has PL, so export the XSA *after* synthesis/implementation with the **Include bitstream** option (see [Exporting the XSA](#exporting-the-xsa)). Without the bitstream, Linux will try probing an unconfigured PL and then hang with.
 
-    ```
-    petalinux-create project --template zynqMP -n ./xilinx-zcu102-v2025.2 --tmpdir /tmp/${USER}/zcu102/petalinux
-    ```
+> **System Device Tree Generation:** We will be using the standalone **2026.2** SDTGEN tool to generate the System Device Tree (SDT) as `xsct` is disabled in 2026.2 — run the standalone `sdtgen` from the Vitis install (`<Vitis-2026.2>/bin/sdtgen`), not inside an `xsct` shell.
 
-2. Configure the hardware description:
+#### Yocto Project Setup & Build
 
-    ```
-    cd xilinx-zcu102-2025.2
-    petalinux-config --get-hw-description <path to XSA>
-    ```
+1. Initialize the EDF source tree:
 
-3. Configure the DTG Options 
-
-
-    - Select `DTG Options`: 
-
-        ```
-        (zcu102-rev1.0) MACHINE_NAME
-        ```
-
-3. Configure the root file system to enable TCF agent:
-
-    ```
-    petalinux-config -c rootfs
+    ```sh
+    mkdir -p $HOME/edf/rel-v2026.2 && cd $HOME/edf/rel-v2026.2
+    repo init -u https://github.com/Xilinx/yocto-manifests.git -b rel-v2026.2 -m default-edf.xml
+    repo sync
     ```
 
-    - Select `Filesystem Packages`: 
+2. Initialize the build environment (this changes directory into `build`):
 
-        ```
-        Filesystem Packages ---> 
-        ```
-
-    - Scroll down to select `misc`.
-
-        ```
-        misc --->
-        ```
-
-    - Scroll down to select `tcf-agent`. Ensure that the `tcf-agent` is enabled.
-
-        ```
-        [*] tcf-agent 
-        [ ] tcf-agent-dev 
-        [ ] tcf-agent-dbg
-        ```
-
-4. Go back to the `Filesystem Packages` menu and click **console**.
-
-    ```
-    console --->
+    ```sh
+    source edf-init-build-env build
     ```
 
-5. Navigate to `network`.
+3. Set build locations in `build/conf/local.conf` **before** running `parse-sdt` (OpenEmbedded refuses a `TMPDIR` on NFS):
 
-    ```
-    network --->
-    ```
-
-6. Click into the `dropbear` submenu and make sure that `dropbear` is enabled:
-
-    ```
-    [*] dropbear
+    ```conf
+    TMPDIR = "/tmp/${USER}/edf-tmp"
+    DL_DIR ?= "/tmp/${USER}/edf-downloads"
+    SSTATE_DIR ?= "/tmp/${USER}/edf-sstate"
+    IMAGE_FSTYPES:append:pn-edf-linux-full-cmdline = " wic wic.qemu-sd tar.gz"
     ```
 
-7. Go back to the previous menu to select OpenSSH and ensure that `openssh-sftp-server` is enabled.
+4. Generate the System Device Tree with the standalone `sdtgen`. From the `build` directory, launch `<Vitis-2026.2>/bin/sdtgen` and at the prompt:
 
-    ```
-    [ ] openssh 
-    [ ] openssh-ssh 
-    [ ] openssh-sftp 
-    [*] openssh-sftp-server 
-    [ ] openssh-keygen 
-    [ ] openssh-dbg 
-    [ ] openssh-dev 
-    [ ] openssh-misc 
-    [ ] openssh-sshd 
-    [ ] openssh-scp
+    ```tcl
+    sdtgen% set_dt_param -dir sdt_out -xsa <XSA> -board_dts zynqmp-zcu102-rev1.1
+    sdtgen% generate_sdt
     ```
 
-8. Save the configuration and exit. 
+    Use `zynqmp-zcu102-rev1.1` for a rev 1.1 board (or `zcu102-rev1.0` for rev 1.0). Because the XSA includes the bitstream, `sdt_out/` gets the `.bit` and a `pl.dtsi` with a `firmware-name` property.
 
-9. Build: 
+5. Import the SDT with `gen-machine-conf` (run from the `build` directory):
 
+    ```sh
+    gen-machine-conf parse-sdt --soc-family zynqmp \
+      --hw-description sdt_out/system-top.dts \
+      -l conf/local.conf
+    ls conf/machine/     # must list the generated xlnx-zynqmp-zcu102-rev1-1.conf
     ```
-    petalinux-build
+
+6. Before we begin building lets confirm the build is configured to put the bitstream into BOOT.BIN. The bitbake command prints the value of 'BIF_PARTITION_ATTR' which list's the partitions bootgen will pack into BOOT.BIN (fsbl, pmufw, bitstream, atf, u-boot…). If bitstream is in that list, the .bit will be included. The 'BITSTREAM_PATH' is the actual path to the .bit that will be packed. It must point at a real file (the one sdtgen extracted from your XSA). 
+
+    ```sh
+    bitbake -e xilinx-bootbin | grep -E '^BIF_PARTITION_ATTR=|^BITSTREAM_PATH='
     ```
 
-10. Sysroot:
+7. (Optional) U-Boot SD auto-boot — add `build/conf/zcu102-sd-auto.cfg`:
 
+    ```conf
+    CONFIG_BOOTCOMMAND="setenv boot_targets mmc0; run distro_bootcmd"
     ```
-    petalinux-package --boot --u-boot
-    petalinux-build --sdk
-    petalinux-package --sysroot
+
+    and in `local.conf` (replace `<MACHINE>` with the generated name):
+
+    ```conf
+    FILESEXTRAPATHS:prepend:pn-u-boot-xlnx := "${TOPDIR}/conf:"
+    SRC_URI:append:pn-u-boot-xlnx:<MACHINE> = " file://zcu102-sd-auto.cfg"
+    EDF_BOOTCMD_CFG:pn-u-boot-xlnx:<MACHINE> = ""
     ```
-**Note:** You can skip all the above steps by using the `make sysroots` script to build the Linux images. 
+This basically means U-Boot will skip the boot menu and go hands-free straight to the amd-edf login: prompt.
 
+8. Build:
 
-<p class="sphinxhide" align="center"><sub>Copyright © 2020–2025 Advanced Micro Devices, Inc.</sub></p>
+    ```sh
+    bitbake u-boot-xlnx xilinx-bootbin edf-linux-full-cmdline
+    ```
+
+    After a successful build the images will land in `/tmp/${USER}/edf-tmp/deploy/images/<MACHINE>/`: `boot.bin`, `Image`, `system.dtb`, `*.rootfs.wic` (SD card) and `*.rootfs.wic.qemu-sd` (QEMU).
+
+    > **Note:** The `*.rootfs.wic` is a complete, bootable SD-card image. Flash it to an SD card with `dd` (e.g. `sudo dd if=.../edf-linux-full-cmdline-<MACHINE>.rootfs.wic of=/dev/sdX bs=4M status=progress conv=fsync && sync`), set the ZCU102 **SW6** DIP switch to SD boot (SD1), insert the card, connect the USB-UART (115200 8N1), and power on. U-Boot auto-boots to the `amd-edf login:` prompt.
+
+<p class="sphinxhide" align="center"><sub>Copyright © 2020–2026 Advanced Micro Devices, Inc.</sub></p>
 
 <p class="sphinxhide" align="center"><sup><a href="https://www.amd.com/en/legal/copyright.html">Terms and Conditions</a></sup></p>
