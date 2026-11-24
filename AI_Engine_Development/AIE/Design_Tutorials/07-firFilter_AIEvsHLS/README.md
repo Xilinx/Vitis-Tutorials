@@ -17,6 +17,8 @@
 
 ***Version: Vitis 2025.2***
 
+> **Note:** This tutorial has not yet been updated for the Vitis 2026.2 EDF flow. Please use Vitis 2025.2 to follow the instructions below.
+
 ## Table of Contents
 [Introduction](#introduction)
 
