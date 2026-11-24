@@ -50,7 +50,7 @@ fixed_platform: ${FIXED_PLATFORM}
 
 ${FIXED_PLATFORM}: ${FIXED_XSA}
 	rm -rf ws/fixed_platform
-	mkdir -p vitis_data_dir && export XILINX_VITIS_DATA_DIR=$(CURDIR)/vitis_data_dir && vitis -s create_platform.py --name fixed_platform --hw ${FIXED_XSA} --cpu psv_cortexa72_0
+	mkdir -p vitis_data_dir && export XILINX_VITIS_DATA_DIR=$(CURDIR)/vitis_data_dir && vitis -s create_platform.py --name fixed_platform --hw ${FIXED_XSA} --cpu psv_cortexa72_0 $(if $(filter hw_emu,$(TARGET)),--emu)
 
 baremetal_elf: $(HOST_EXE)
 ${HOST_EXE}: ${FIXED_PLATFORM} sw/main.cpp

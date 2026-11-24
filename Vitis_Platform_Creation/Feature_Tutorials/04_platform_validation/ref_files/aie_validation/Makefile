@@ -12,7 +12,7 @@ HOST_EXE  = main.elf
 
 FIXED_PLATFORM = ws/fixed_platform/export/fixed_platform/fixed_platform.xpfm
 
-AIE_CMPL_CMD =${VCC} -c --mode aie --target hw --platform=${PLATFORM} --config aie.cfg  --work_dir ./Work ${GRAPH} 2>&1 | tee compiler.log
+AIE_CMPL_CMD =${VCC} -c --mode aie --target hw --platform=${EXTENSIBLE_XSA} --config aie.cfg  --work_dir ./Work ${GRAPH} 2>&1 | tee compiler.log
 AIE_SIM_CMD  = aiesimulator --pkg-dir=./Work 
 
 ##########################################################################################################################################################
@@ -47,10 +47,10 @@ ${FIXED_XSA}: ${LIBADF} ${VPP_SPEC} ${XOS}
 
 ${FIXED_PLATFORM}: ${FIXED_XSA}
 	rm -rf ws/fixed_platform
-	mkdir -p vitis_data_dir && export XILINX_VITIS_DATA_DIR=$(CURDIR)/vitis_data_dir && vitis -s create_platform.py --name fixed_platform --hw ${FIXED_XSA} --cpu psv_cortexa72_0
+	mkdir -p vitis_data_dir && export XILINX_VITIS_DATA_DIR=$(CURDIR)/vitis_data_dir && vitis -s create_platform.py --name fixed_platform --hw ${FIXED_XSA} --cpu psv_cortexa72_0 --lib aiebaremetal $(if $(filter hw_emu,$(TARGET)),--emu)
 application:${HOST_EXE}
 ${HOST_EXE}: ${FIXED_PLATFORM} sw/main.cpp
-	make -C sw/
+	make -C sw/ EXTRA_CFLAGS="$(if $(filter hw_emu,$(TARGET)),-DHW_EMU)"
 
 build: ${FIXED_XSA} ${LIBADF}
 	${VCC} -p -t ${TARGET} -f ${FIXED_PLATFORM} \

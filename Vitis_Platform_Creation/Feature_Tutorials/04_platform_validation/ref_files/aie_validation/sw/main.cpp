@@ -15,7 +15,17 @@ SPDX-License-Identifier: MIT
 #include "input.h"
 #include "golden.h"
 //
-#include "graph.cpp"
+// Bare-metal AI Engine runtime.  The classic adf::graph PS API is not available
+// for bare-metal applications; the AIEGraph class of the aiebaremetal library
+// replaces it.  Graph and port names come from the AI Engine compiler metadata
+// (Work/baremetal_metadata_compile.cpp, linked into the application).
+#include "aeg_baremetal_api.h"
+
+// Must match the is_rtp value used by the AI Engine kernel (src/kernels.h).
+static const int is_rtp = 1;  // 1: loopback, 0: output = input * 2
+
+AIEGraph pl_graph("pl_graph");
+AIEGraph gm_graph("gm_graph");
 
 //The base address range obtained from xparameters.h file
 //DDR4 address range
@@ -51,6 +61,12 @@ int aie_pll_status_check()
 {
 	uint32_t AiePllOffset  = 0xF70A010C ; // 0_0 SHIM tile's PLL status reg offset(XCVC1902). Expected 0x5
 	
+#ifdef HW_EMU
+	// The AIE NPI PLL status register is not modeled in hardware emulation.
+	printf("INFO:: AIE PLL status check skipped in hardware emulation\n");
+	(void)AiePllOffset;
+	return 0;
+#endif
 	//AIE-PLL status register read (XCVC1902 AIE NPI Register address)
 	uint32_t aie_pll_status = Xil_In32(AiePllOffset);
 	if (aie_pll_status == 0x5)
@@ -216,21 +232,25 @@ int AIEGmioTest()
 	int32_t  errCount = 0;
 	
 	// create GMIO buffers
-	int32_t* inputArray0  = (int32*)GMIO::malloc(256*sizeof(int32_t));
-	int32_t* outputArray0 = (int32*)GMIO::malloc(256*sizeof(int32_t));
+	int32_t* inputArray0  = (int32_t*)gm_graph.malloc(256*sizeof(int32_t));
+	int32_t* outputArray0 = (int32_t*)gm_graph.malloc(256*sizeof(int32_t));
     
 	// Initialize input GMIO data
 	for (int i=0; i<256; i++) {
 		inputArray0[i] = i+1;
 	}
-	// Initialize SHIM DMA registers to start GMIO access 
-    gm_graph.gm_out0.aie2gm_nb(&outputArray0[0], 32*sizeof(int32));
-	gm_graph.gm_in0.gm2aie_nb(&inputArray0[0], 32*sizeof(int32));
-    
+	// Initialize SHIM DMA registers to start GMIO access.
+	// Both GMIO ports use channel 0 of the same shim tile, so the bare-metal runtime
+	// assigns them the same shim BD and lock. Send the input first and wait until it has
+	// been consumed, then receive the output, so that the two transfers never share a BD.
+	gm_graph.gm2aie_nb("gm_graph.gm_in0", (char*)&inputArray0[0], 32*sizeof(int32_t));
+	gm_graph.gmio_wait("gm_graph.gm_in0");
+	gm_graph.aie2gm_nb("gm_graph.gm_out0", (char*)&outputArray0[0], 32*sizeof(int32_t));
+
 	// Waiting for GMIO OUT 
     if (DEBUG)
 		printf("INFO:: Waiting for GMIO OUT DMA completion...  \n");
-    gm_graph.gm_out0.wait(); 
+    gm_graph.gmio_wait("gm_graph.gm_out0");
 	
 	//compare GMIO read data with golden
     printf("INFO:: Comparing AIE-GMIO read data \n");
@@ -244,8 +264,8 @@ int AIEGmioTest()
 		}
 	}
 	
-	GMIO::free(inputArray0);
-    GMIO::free(outputArray0);
+	gm_graph.free(inputArray0);
+    gm_graph.free(outputArray0);
 	
 	if(errCount == 0)
 		printf("INFO:: AIE GMIO Test Passed! \n");
@@ -262,8 +282,8 @@ int AIE2DDRMemoryAccessCheck()
 	printf("############################################################################ \n");
 	int32_t  errCount_gmio = 0;
     
-	//printf("INFO:: AIE Graph Initialization...\n"); // AIE initialization happens from PMC in default flow
-    //gm_graph.init();
+	printf("INFO:: AIE Graph Initialization...\n");
+    gm_graph.init();
 
     if (DEBUG)
 		printf("INFO:: AIE Graph Run with %d - iterations \n", GRAPH_ITER);
@@ -271,11 +291,8 @@ int AIE2DDRMemoryAccessCheck()
 	
 	// Update Async RTP value with "1" to match output with input values(loopback)
 	// update Async RTP value with "0" gives output as input multiplied by 2
-	if constexpr (is_rtp) {
-		gm_graph.update (gm_graph.myRtp0, 1);
-	} else {
-		gm_graph.update (gm_graph.myRtp0, 0);
-	}
+	int rtp_value = is_rtp ? 1 : 0;
+	gm_graph.update("gm_graph.myRtp0", &rtp_value, sizeof(rtp_value));
     
 	if (DEBUG)
 		printf("INFO:: AIE Graph RTP value updated successfully \n");
@@ -301,8 +318,8 @@ int AIE2PLExample()
 	printf("############################################################################ \n");
 	int32_t  errCount_plio = 0;
     
-	//printf("INFO:: AIE Graph Initialization...\n"); // AIE initialization happens from PMC in default flow
-    //pl_graph.init();
+	printf("INFO:: AIE Graph Initialization...\n");
+    pl_graph.init();
 
     if (DEBUG)
 		printf("INFO:: AIE Graph Run with %d - iterations \n", GRAPH_ITER);
@@ -310,11 +327,8 @@ int AIE2PLExample()
 	
 	// Update Async RTP value with "1" to match output with input values(loopback)
 	// update Async RTP value with "0" gives output as input multiplied by 2
-	if constexpr (is_rtp) {
-		pl_graph.update (pl_graph.myRtp0, 1);
-	} else {
-		pl_graph.update (pl_graph.myRtp0, 0);
-	}
+	int rtp_value = is_rtp ? 1 : 0;
+	pl_graph.update("pl_graph.myRtp0", &rtp_value, sizeof(rtp_value));
     
 	if (DEBUG)
 		printf("INFO:: AIE Graph RTP value updated successfully \n");

@@ -29,9 +29,9 @@ class gmio_graph : public adf::graph
 		connect< window<128> > net3 (loop0.out[0], gm_out0.in[0]);
 		connect<parameter>(myRtp0, async(loop0.in[1] ) );
 
-		location<kernel>(loop0) = tile(9,0);
-		location<buffer>(loop0.in[0])  = { address(9, 0, 0x0), address(9, 0, 0x2000) };
-		location<buffer>(loop0.out[0]) = { address(9, 0, 0x4000), address(9, 0, 0x6000) };
+		location<kernel>(loop0) = tile(8,0);
+		location<buffer>(loop0.in[0])  = { address(8, 0, 0x0), address(8, 0, 0x2000) };
+		location<buffer>(loop0.out[0]) = { address(8, 0, 0x4000), address(8, 0, 0x6000) };
 		
 		source(loop0) = "loopback.cc";
 		runtime<ratio>(loop0) = 0.9;
@@ -60,9 +60,9 @@ class plio_graph : public adf::graph
 		connect< window<128> > net1 (loop0.out[0], out0.in[0]);
 		connect<parameter>(myRtp0, async(loop0.in[1] ) );	
 		
-		location<kernel>(loop0) = tile(8,0);
-		location<buffer>(loop0.in[0])  = { address(8, 0, 0x0), address(8, 0, 0x2000) };
-		location<buffer>(loop0.out[0]) = { address(8, 0, 0x4000), address(8, 0, 0x6000) };
+		location<kernel>(loop0) = tile(9,0);
+		location<buffer>(loop0.in[0])  = { address(9, 0, 0x0), address(9, 0, 0x2000) };
+		location<buffer>(loop0.out[0]) = { address(9, 0, 0x4000), address(9, 0, 0x6000) };
 		
 		source(loop0) = "loopback.cc";
 		runtime<ratio>(loop0) = 0.9;

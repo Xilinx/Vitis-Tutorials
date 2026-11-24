@@ -17,7 +17,7 @@ AIE_FILE   = ../Work/ps/c_rts/aie_control.cpp
 .PHONY: clean
 
 ${HOST_EXE}: ${HOST_OBJ}
-	${HOST_CXX} *.o -g -mcpu=cortex-a72 -Wl,-T -Wl,./lscript.ld -L../ws/fixed_platform/export/fixed_platform/sw/standalone_psv_cortexa72_0/lib  -L${XILINX_VITIS}/aietools/lib/aarchnone64.o -ladf_api -Wl,--start-group,-lxil,-lxilstandalone,-lcframe,-lcfupmc,-lxiltimer,-lxilpm,-ltrngpsv,-lgcc,-lc,-lstdc++,--end-group ${HOST_INC} -o ../main.elf 
+	${HOST_CXX} *.o -g -mcpu=cortex-a72 -Wl,-T -Wl,./lscript.ld -L../ws/fixed_platform/export/fixed_platform/sw/standalone_psv_cortexa72_0/lib  -Wl,--start-group,-lxil,-lxilstandalone,-lcframe,-lcfupmc,-lxiltimer,-lxilpm,-ltrngpsv,-lgcc,-lc,-lstdc++,--end-group ${HOST_INC} -o ../main.elf 
 	
 #main.o: main.cpp  aie_control.o
 main.o: main.cpp

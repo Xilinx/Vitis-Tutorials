@@ -13,7 +13,7 @@
 
 # Versal Extensible Hardware Design Validation
 
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
 In this tutorial, you will learn how to validate an AMD Versal® ACAP extensible platform. This tutorial is an 'add-on' to the basic [Versal platform creation tutorial](../../Design_Tutorials/03_Edge_VCK190/README.md). So for each step, there will be a pointer to the corresponding part of that tutorial, as required.
 
@@ -228,12 +228,56 @@ Linking XSA file directly can provide fast track for hardware developers to iter
 
 ### Step 3: Create a platform with standalone domain
 
-In this step, you will package the hardware XSA with software components in the Vitis IDE. Follow the instructions in [Versal platform creation tutorial-Step2](../../Design_Tutorials/03_Edge_VCK190/step2.md). Please set operating system to **standalone**.
+In this step, you create a standalone (bare-metal) Vitis platform from the fixed XSA that the V++ linker generated in Step 2. The validation application runs bare-metal on the Cortex-A72 processor and uses this platform for its BSP (board support package), libraries and headers, and to package the SD card image.
+
+> **Note:** This standalone platform is independent of the Linux flow of the [Versal platform creation tutorial](../../Design_Tutorials/03_Edge_VCK190/README.md). That tutorial does not create a Vitis platform: it builds applications directly from the extensible XSAs and takes the boot components from the EDF (Embedded Development Framework) image. The standalone platform here needs no EDF image, Linux kernel, root file system, or sysroot.
+
+You can create the platform with the Vitis Unified IDE or with a Python script.
+
+#### Option 1: Use the Vitis Unified IDE
+
+1. Start the Vitis Unified IDE in a workspace folder. The `ref_files` examples use the `ws` folder in the example directory.
+
+   ```bash
+   vitis -w ws
+   ```
+
+2. Select **File > New Component > Platform**.
+3. Enter the **Component name**, for example `fixed_platform`, and click **Next**.
+4. In the hardware design page, click **Browse** and select the fixed XSA from Step 2 (for example `design.xsa`). Click **Next**.
+5. Set **Operating System** to `standalone` and **Processor** to `psv_cortexa72_0`. Click **Next**.
+6. Review the summary and click **Finish**.
+7. In the Flow Navigator, select the platform component and click **Build**.
+
+When the build finishes, the platform is in `ws/fixed_platform/export/fixed_platform/`:
+
+| Item | Description |
+| --- | --- |
+| `fixed_platform.xpfm` | The platform file that `v++ -p` takes with `-f` |
+| `sw/standalone_psv_cortexa72_0/` | BSP libraries and headers (`lib/`, `include/`) that the application compiles and links against |
+| `hw/` | The hardware design (a copy of the fixed XSA) and the `sdt/` system device tree |
+
+#### Option 2: Use a Python script
+
+The `create_platform.py` script in `ref_files/aie_validation` and `ref_files/pl_validation` does the same steps with the Vitis Python API:
+
+```bash
+mkdir -p vitis_data_dir
+export XILINX_VITIS_DATA_DIR=$PWD/vitis_data_dir
+vitis -s create_platform.py --name fixed_platform --hw design.xsa --cpu psv_cortexa72_0
+```
+
+Two options matter for the examples in this tutorial:
+
+* `--emu`: the XSA is a hardware emulation XSA. The fixed XSA that the V++ linker generates for `-t hw_emu` is an emulation design, and the platform component rejects it as a hardware design (`The provided XSA is not compatible with the selected 'HW' flow`). The script passes it as the emulation design instead. The `Makefile` adds this option when `TARGET=hw_emu`.
+* `--lib <name>`: adds a library to the BSP of the standalone domain. The AI Engine example uses `--lib aiebaremetal`, which provides the `AIEGraph` API that the bare-metal application uses to control the AI Engine array.
+
+The script creates the workspace `ws` in the current directory, creates the platform component with `os="standalone"`, and builds it. The output is the same as for the IDE flow. The `Makefile` in each `ref_files` example runs this script for you: the rule that builds `ws/fixed_platform/export/fixed_platform/fixed_platform.xpfm` runs it on the fixed XSA.
 
 
 ### Step 4: Create application base on the platform
 
-Please refer to [Versal platform creation tutorial-Step3](../../Design_Tutorials/03_Edge_VCK190/step3.md) to create an application based on the platform created in step3. In this application we should do the following:
+Create a bare-metal application based on the standalone platform from Step 3. In the Vitis Unified IDE, select **File > New Component > Application**, select the `fixed_platform` platform, and select the `standalone_psv_cortexa72_0` domain. The `ref_files` examples build the application from the command line instead: the `sw/Makefile` of each example compiles `main.cpp` with the headers and links it with the libraries from `ws/fixed_platform/export/fixed_platform/sw/standalone_psv_cortexa72_0/`. In this application we should do the following:
 
    1. Access the kernel registers from PS side to determine whether the kernel is accessible, and thus indirectly determine whether AXI mater interface is working or not.
    2. Kernel accesses the memory to determine whether the memory is accessible or not from kernel side, and thus indirectly determine whether AXI slave interface for memory is working or not.
@@ -256,9 +300,20 @@ Please refer to [Versal platform creation tutorial-Step3](../../Design_Tutorials
 
    ```bash
    cd ref_files/pl_validation
-   make all EXTENSIBLE_XSA=/Vitis-Tutorials/Vitis_Platform_Creation/Design_Tutorials/03_Edge_VCK190/ref_files/step1_vivado/build/vivado/custom_hardware_platform_hw.xsa  TARGET=hw #the XSA is exported from last step
+   # Folder that holds the XSAs exported in step 1 (use your own workspace path)
+   export XSA_DIR=<path-to-step1-output>/build/vivado
+
+   # Hardware: builds the SD card image
+   make all EXTENSIBLE_XSA=$XSA_DIR/custom_hardware_platform_hw.xsa TARGET=hw
+
+   # Hardware emulation: builds, then run the emulation with the launch script
+   make all EXTENSIBLE_XSA=$XSA_DIR/custom_hardware_platform_hw.xsa \
+            PLATFORM=$XSA_DIR/custom_hardware_platform_hwemu.xsa TARGET=hw_emu
+   ./package.hw_emu/launch_hw_emu.sh
    ```
-   Please refer to [Versal platform creation tutorial-Step3](../../Design_Tutorials/03_Edge_VCK190/step3.md) to burn the image and connect your board.
+
+   The XSAs are the ones exported in step 1 of the platform creation tutorial. Set `XSA_DIR` to the folder that holds them in your workspace. For example, if you followed the [03_Edge_VCK190](../../Design_Tutorials/03_Edge_VCK190/README.md) tutorial it is `<03_Edge_VCK190>/ref_files/step1_vivado/build/vivado`. `EXTENSIBLE_XSA` is the hardware XSA that the kernel and AI Engine compilations use, because `v++ -c --mode hls` and `v++ -c --mode aie` accept only the `hw` target. For hardware emulation, `PLATFORM` is the hardware emulation XSA that the V++ linker and packager use. If you do not set `PLATFORM`, it defaults to `EXTENSIBLE_XSA`, which is correct for `TARGET=hw`.
+   The build creates the standalone platform from Step 3, builds the bare-metal application, and packages the SD card image `sd_card.img` in the package output directory (`package_hw` in `aie_validation`, `package.hw` in `pl_validation`). Write `sd_card.img` to an SD card, insert it in the board, set the board to SD boot mode, and connect a serial terminal to the UART to see the test log.
 
    <details>
    <summary><strong>Expected log on board is as following:</strong></summary>
@@ -300,70 +355,40 @@ Please refer to [Versal platform creation tutorial-Step3](../../Design_Tutorials
 
    ```bash
    cd ref_files/aie_validation
-   make all EXTENSIBLE_XSA=/Vitis-Tutorials/Vitis_Platform_Creation/Design_Tutorials/03_Edge_VCK190/ref_files/step1_vivado/build/vivado/custom_hardware_platform_hw.xsa  TARGET=hw #the XSA is exported from last step
+   # Folder that holds the XSAs exported in step 1 (use your own workspace path)
+   export XSA_DIR=<path-to-step1-output>/build/vivado
+
+   # Hardware: builds the SD card image
+   make all EXTENSIBLE_XSA=$XSA_DIR/custom_hardware_platform_hw.xsa TARGET=hw
+
+   # Hardware emulation: builds, then run the emulation with the launch script
+   make all EXTENSIBLE_XSA=$XSA_DIR/custom_hardware_platform_hw.xsa \
+            PLATFORM=$XSA_DIR/custom_hardware_platform_hwemu.xsa TARGET=hw_emu
+   ./package_hw_emu/launch_hw_emu.sh
    ```
-   Please refer to [Versal platform creation tutorial-Step3](../../Design_Tutorials/03_Edge_VCK190/step3.md) to burn the image and connect your board.
+
+   The XSAs are the ones exported in step 1 of the platform creation tutorial. Set `XSA_DIR` to the folder that holds them in your workspace. For example, if you followed the [03_Edge_VCK190](../../Design_Tutorials/03_Edge_VCK190/README.md) tutorial it is `<03_Edge_VCK190>/ref_files/step1_vivado/build/vivado`. `EXTENSIBLE_XSA` is the hardware XSA that the kernel and AI Engine compilations use, because `v++ -c --mode hls` and `v++ -c --mode aie` accept only the `hw` target. For hardware emulation, `PLATFORM` is the hardware emulation XSA that the V++ linker and packager use. If you do not set `PLATFORM`, it defaults to `EXTENSIBLE_XSA`, which is correct for `TARGET=hw`.
+   The build creates the standalone platform from Step 3, builds the bare-metal application, and packages the SD card image `sd_card.img` in the package output directory (`package_hw` in `aie_validation`, `package.hw` in `pl_validation`). Write `sd_card.img` to an SD card, insert it in the board, set the board to SD boot mode, and connect a serial terminal to the UART to see the test log.
 
    <details>
-   <summary><strong>Expected log on board is as following:</strong></summary>
+   <summary><strong>Expected log in hardware emulation is as following:</strong></summary>
 
    ```bash
-   [0.119]Platform Version: v2.0 PMC: v2.0, PS: v2.0
-   [0.160]BOOTMODE: 0x0, MULTIBOOT: 0x0
-   [0.190]****************************************
-   [0.404]Non Secure Boot
-   [3.302]PLM Initialization Time
-   [3.330]***********Boot PDI Load: Started***********
-   [3.370]Loading PDI from SBI
-   [3.396]Monolithic/Master Device
-   [4.152]0.779 ms: PDI initialization time
-   [4.188]+++Loading Image#: 0x1, Name: lpd, Id: 0x04210002
-   [4.234]---Loading Partition#: 0x1, Id: 0xC
-   [55.542] 51.264 ms for Partition#: 0x1, Size: 2848 Bytes
-   [60.423]---Loading Partition#: 0x2, Id: 0xB
-   [106.357] 42.084 ms for Partition#: 0x2, Size: 64112 Bytes
-   [108.847]+++Loading Image#: 0x2, Name: pl_cfi, Id: 0x18700000
-   [114.048]---Loading Partition#: 0x3, Id: 0x3
-   [755.449] 637.465 ms for Partition#: 0x3, Size: 931216 Bytes
-   [757.931]---Loading Partition#: 0x4, Id: 0x5
-   [1685.747] 923.879 ms for Partition#: 0x4, Size: 1327872 Bytes
-   [1688.411]+++Loading Image#: 0x3, Name: aie_subsys, Id: 0x0421C005
-   [1694.210]---Loading Partition#: 0x5, Id: 0x7
-   [1701.060] 2.828 ms for Partition#: 0x5, Size: 688 Bytes
-   [1703.210]+++Loading Image#: 0x4, Name: fpd, Id: 0x0420C003
-   [1708.413]---Loading Partition#: 0x6, Id: 0x8
-   [1712.841] 0.409 ms for Partition#: 0x6, Size: 1568 Bytes
-   [1717.766]+++Loading Image#: 0x5, Name: aie_image, Id: 0x1C000000
-   [1723.195]---Loading Partition#: 0x7, Id: 0x0
-   [1750.271] 23.054 ms for Partition#: 0x7, Size: 37088 Bytes
-   [1752.679]+++Loading Image#: 0x6, Name: default_subsys, Id: 0x1C000000
-   [1758.821]---Loading Partition#: 0x8, Id: 0x0
-   [3091.042] 1328.197 ms for Partition#: 0x8, Size: 1917136 Bytes
-   [3093.835]***********Boot PDI Load: Doze*********i*
-   [3098.320]7liz6n218 ms:PROM TimA
-   F3101.N14]Total rLe Boot Time
-   is created.
-   XAIEFAL: INFO: Resource group Static is created.
-   XAIEFAL: INFO: Resource group Generic is created.
-   -
    #Beginning AIE BareMetal Test
    -
    #Beginning PS2AIE Register Access Test
    ############################################################################
    INFO:: Starting AIE Array's Register Access Test
    ############################################################################
-   INFO:: AIE PLL (Clock) Status is Stable and Locked...
+   INFO:: AIE PLL status check skipped in hardware emulation
    INFO:: AIE Data Memory access successful...
-
    -
    #Beginning AIE2DDR Memory Access Test
    ############################################################################
    INFO:: Starting AIE Kernel(GMIO) <-> Memory(DDR) access test
    ############################################################################
+   INFO:: AIE Graph Initialization...
    INFO:: AIE Graph Run with 1 - iterations
-   Set iterations for the core(s) of graph gm_graph
-   Enabling core(s) of graph gm_graph
-   Updating RTP value to port gm_graph.loop0.in[1]
    INFO:: AIE Graph RTP value updated successfully
    INFO:: Running AIE-GMIO Test
    INFO:: Waiting for GMIO OUT DMA completion...
@@ -402,19 +427,14 @@ Please refer to [Versal platform creation tutorial-Step3](../../Design_Tutorials
    GMIO read sample-32 = 32 matches with Golden data = 32
    INFO:: AIE GMIO Test Passed!
    INFO:: Waiting for AIE Graph End...
-   Waiting for core(s) of graph gm_graph to finish execution ...
-   core(s) are done executing
    INFO:: AIE Graph END complete...
-
    -
    #Beginning AIE2PL2DDR Access Test
    ############################################################################
    INFO:: Starting AIE Example (AIE+PL) test
    ############################################################################
+   INFO:: AIE Graph Initialization...
    INFO:: AIE Graph Run with 1 - iterations
-   Set iterations for the core(s) of graph pl_graph
-   Enabling core(s) of graph pl_graph
-   Updating RTP value to port pl_graph.loop0.in[1]
    INFO:: AIE Graph RTP value updated successfully
    INFO:: Running AIE-PLIO Test
    INFO::PL kernels are initialized
@@ -455,15 +475,20 @@ Please refer to [Versal platform creation tutorial-Step3](../../Design_Tutorials
    INFO::the data 32 S2MM write to memory =32 the data 32 MM2s read from memory
    INFO::AIE2PL Access check: PASS!
    INFO:: Waiting for AIE Graph End...
-   Waiting for core(s) of graph pl_graph to finish execution ...
-   core(s) are done executing
    INFO:: AIE Graph END
    -
    INFO:: AIE Platform Validation Test Passed.
    Exiting AIE Baremetal Test...
    ```
 
-   </details> 
+   </details>
+
+   **Notes on the AI Engine application:**
+   - The bare-metal `adf::graph` API is not available. `sw/main.cpp` uses the `AIEGraph` class from `aeg_baremetal_api.h` (library `aiebaremetal`, added to the platform by `create_platform.py --lib aiebaremetal`) and the graph metadata generated by the AI Engine compiler (`Work/baremetal_metadata_compile.cpp`).
+   - `gm_in0` and `gm_out0` both use channel 0 of the same shim tile, so the runtime assigns them the same shim buffer descriptor and lock. The application therefore sends the input and waits for it to be consumed before it receives the output.
+   - The hardware emulation run is limited to 400 us of simulated time by `--vivado.prop fileset.sim_1.xsim.simulate.runtime=400us` in the link step of the `Makefile`. The complete test finishes inside this limit.
+
+   The log above was captured in hardware emulation. On a board the test prints the same messages, except that the PLL check reports `INFO:: AIE PLL (Clock) Status is Stable and Locked...` instead of being skipped. The hardware emulation model does not implement the AI Engine PLL status register, so the application skips that check when it is built with `TARGET=hw_emu`. 
 
 
 ### Support
