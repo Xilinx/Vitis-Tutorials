@@ -1,4 +1,4 @@
-#Copyright (C) 2025, Advanced Micro Devices, Inc. All rights reserved.
+#Copyright (C) 2026, Advanced Micro Devices, Inc. All rights reserved.
 #SPDX-License-Identifier: MIT
 
 help::
@@ -52,9 +52,9 @@ TARGET ?=hw
 # =========================================================
 # GCC COMPILER FLAGS
 # =========================================================
-CXX ?= $(XILINX_VITIS)/gnu/aarch64/lin/aarch64-linux/bin/aarch64-linux-gnu-g++
-#SDKTARGETSYSROOT := $(XLNX_VERSAL)/sysroots/aarch64-xilinx-linux
-#SDKTARGETSYSROOT := $(EDGE_COMMON_SW)/sysroots/aarch64-xilinx-linux
+EDF_SDK         := $(YOCTO_ARTIFACTS)/amd-cortexa72-common_meta-edf-app-sdk/sdk
+CXX             := $(EDF_SDK)/sysroots/x86_64-amdedfsdk-linux/usr/bin/aarch64-amd-linux/aarch64-amd-linux-g++
+SDKTARGETSYSROOT := $(EDF_SDK)/sysroots/cortexa72-cortexa53-amd-linux
 
 GCC_FLAGS := -Wall -c -g -fmessage-length=0
 GCC_FLAGS += -std=c++17 -Wno-unknown-pragmas -Wno-unused-label

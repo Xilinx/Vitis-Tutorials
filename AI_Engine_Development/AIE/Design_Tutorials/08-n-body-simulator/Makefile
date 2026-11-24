@@ -1,5 +1,5 @@
 
-#Copyright (C) 2025, Advanced Micro Devices, Inc. All rights reserved.
+#Copyright (C) 2026, Advanced Micro Devices, Inc. All rights reserved.
 #SPDX-License-Identifier: MIT
 
 help::
@@ -35,6 +35,9 @@ help::
 	@echo ""
 	@echo "  make all_designs"
 	@echo "       Command to create the x100, x1, and x10 AIE tile designs" 
+	@echo ""
+	@echo "  make run_emu"
+	@echo "       Command to build, package, and launch hardware emulation (x100 design)"
 	@echo ""
 	@echo "  make clean"
 	@echo "      Command to remove all generated files."
@@ -73,13 +76,32 @@ host:
 # ################ TARGET: make sd_card ################
 sd_card:
 	$(MAKE) all -C Module_06_sd_card_and_hw_run
+ifeq ($(TARGET),hw_emu)
+	$(MAKE) qemu_combined copy_bin insert_image -C Module_06_sd_card_and_hw_run
+else ifeq ($(TARGET),hw)
+	$(MAKE) sd_card_combined copy_bin insert_image -C Module_06_sd_card_and_hw_run
+endif
 
 # ################ TARGET: make build ################
 build: all
 
 # ################ TARGET: make run ################
 run: build
-	$(MAKE) run -C Module_06_sd_card_and_hw_run
+ifeq ($(TARGET),hw_emu)
+	$(MAKE) run_hw_emu -C Module_06_sd_card_and_hw_run
+else
+	@echo "Hardware build complete. Use SD card to run on hardware."
+endif
+
+# ################ TARGET: make run_test ################
+run_test:
+ifeq ($(TARGET),hw)
+	@echo "Run on hardware board - follow instructions in README.md"
+endif
+
+# ################ TARGET: make run_emu ################
+run_emu:
+	$(MAKE) run TARGET=hw_emu
 
 # ################ TARGET: make x1_design ################
 .PHONY: x1_design

@@ -2,18 +2,20 @@
     "name": "AI_Engine_Development-08-n-body-simulator",
     "description": "n_body_simulator",
     "flow": "versal",
+    "configuration": "edf",
+    "compilation": "edf",
 
-    "platform_allowlist": [ "xilinx_vck190_base_2"],
+    "platform_allowlist": [ "^vck190_base$"],
     "platform_blocklist": [],
 
     "testinfo": {
         "test_name": "AIE_D_08-N-Body",
         "tasks": {
            "build": {
-              "pre_exec": "./env_setup_versal.sh"
+              "pre_exec": ["./env_setup_yocto_edf.sh"]
            },
            "board": {
-              "pre_exec": "./env_setup_versal.sh"
+              "pre_exec": ["./env_setup_yocto_edf.sh"]
            }
         },
         "user": {
@@ -43,15 +45,13 @@
         ],
         "category": "canary",
         "make_options": [
-            "EMU_CMD=\\\"./launch_hw_emu.sh -run-app run_script.sh \\\"",
-            "EMBEDDED_PACKAGE_OUT=./Module_06_sd_card_and_hw_run/build.hw",
-            "EMBEDDED_EXEC_SCRIPT=./run_script.sh"
+            "EMU_CMD=\\\"./launch_hw_emu.sh -run-app run_script.sh\\\"",
+            "EMBEDDED_PACKAGE_OUT=./Module_06_sd_card_and_hw_run/build.hw_emu",
+            "EMBEDDED_EXEC_SCRIPT=./Module_06_sd_card_and_hw_run/run_script.sh"
         ],
-        "custom_board_target": "run_test",
-        "custom_build_target":
-            {
-                "all": "build",
-                "hw" : "run"
-            }
+        "custom_build_target": {
+            "all": "all"
+        },
+        "custom_board_target": "run_test"
     }
 }

@@ -1,32 +1,31 @@
-
-
-#Copyright (C) 2024, Advanced Micro Devices, Inc. All rights reserved.
+#Copyright (C) 2026, Advanced Micro Devices, Inc. All rights reserved.
 #SPDX-License-Identifier: MIT
 
 # =======================================================
-# Set Platform ,Vitis and Versal Image repo
+# Set Vitis and Yocto/EDF Artifacts
 # =======================================================
-export PLATFORM_REPO_PATHS= <YOUR-2025.2-PLATFORM-DIRECTORY>
-export XILINX_VITIS = <YOUR-2025.2-VITIS-DIRECTORY>/2025.2
-export COMMON_IMAGE_VERSAL=<YOUR-XILINX-VERSAL-common-v2025.2-DIRECTORY>
+export XILINX_VITIS=<YOUR-2026.2-VITIS-DIRECTORY>/2026.2
+export YOCTO_ARTIFACTS=<YOUR-YOCTO-ARTIFACTS-DIRECTORY>
 
 # ====================================================
-# Source Versal Image ,Vitis and Aietools
+# Source Vitis
 # ====================================================
-# Run the below command to setup environment and CXX
-source $COMMON_IMAGE_VERSAL/environment-setup-cortexa72-cortexa53-amd-linux
 source $XILINX_VITIS/settings64.sh
+
+# ====================================================
+# Source EDF SDK environment (sets SDKTARGETSYSROOT, CXX, etc.)
+# ====================================================
+source $YOCTO_ARTIFACTS/amd-cortexa72-common_meta-edf-app-sdk/sdk/environment-setup-cortexa72-cortexa53-amd-linux
+
+# =========================================================
+# Platform Selection
+# =========================================================
+export PLATFORM=${XILINX_VITIS}/base_platforms/vck190_base/vck190_base.xpfm
 
 # ========================================================
 # Set DSP Library for Vitis
 # ========================================================
 export DSPLIB_VITIS=<Path to Vitis Libs - Directory>
-
-# =========================================================
-# Platform Selection...
-# =========================================================
-tgt_plat=xilinx_vck190_base_202620_1
-export PLATFORM=$PLATFORM_REPO_PATHS/$tgt_plat/$tgt_plat\.xpfm
 
 # ==========================================================
 # Validating Tool Installation

@@ -1,5 +1,5 @@
 #!/bin/bash
-#Copyright (C) 2025, Advanced Micro Devices, Inc. All rights reserved.
+#Copyright (C) 2026, Advanced Micro Devices, Inc. All rights reserved.
 #SPDX-License-Identifier: MIT
 
 echo ""
@@ -7,8 +7,17 @@ date
 echo ""
 SECONDS=0
 
-cd /mnt/sd-mmcblk0p1
-#export XILINX_XRT=/usr
+export XILINX_XRT=/usr
+
+for i in $(seq 1 60); do
+    ls /dev/dri/renderD* 2>/dev/null && break
+    sleep 1
+done
+if ! ls /dev/dri/renderD* >/dev/null 2>&1; then
+    echo "ERROR: DRM device not ready after 60s"
+    exit 1
+fi
+
 ./ps_app.exe --timesteps 1
 
 return_code=$?

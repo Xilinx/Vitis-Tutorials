@@ -15,7 +15,7 @@
 
 # N-Body Simulator
 
-***Version: Vitis 2025.2***
+***Version: Vitis 2026.2***
 
 ## Introduction
 
@@ -47,26 +47,30 @@ You can run this tutorial on the [VCK190 Board](https://www.xilinx.com/products/
 2. Obtain licenses for AI Engine tools.
 3. Follow the instructions for the [Vitis Software Platform Installation](https://docs.amd.com/r/en-US/ug1701-vitis-accelerated-embedded/Installing-the-Vitis-Software-Platform), ensuring you have the following tools:
 
-      * [Vitis™ Unified Software Development Platform 2025.2](https://docs.amd.com/v/u/en-US/ug1416-vitis-documentation)
-      * [Embedded Platform VCK190 Base or VCK190 Base](https://www.xilinx.com/support/download/index.html/content/xilinx/en/downloadNav/embedded-platforms.html)
+      * [Vitis™ Unified Software Development Platform 2026.2](https://docs.amd.com/v/u/en-US/ug1416-vitis-documentation)
+      * Yocto/EDF Artifacts for VCK190 (available from your AMD Vitis installation or internal repository)
 
 ### *Environment*: Setting Up Your Shell Environment
 
-After installing the elements of the Vitis software platform, update the shell environment script. Set the necessary environment variables to your system specific paths for xrt, platform location, and AMD tools.
+After installing the elements of the Vitis software platform, update the shell environment script. Set the necessary environment variables to your system specific paths.
+
+This tutorial uses the EDF (Yocto) flow for embedded Linux. You need:
+
+* **Vitis 2026.2** installation
+* **Yocto/EDF Artifacts** containing:
+  * `amd-cortexa72-common_meta-edf-app-sdk` - EDF SDK with cross-compiler and sysroot
+  * `amd-versal-vck190-common_meta-edf-os-image` - Prebuilt VCK190 Linux images (WIC, QEMU files)
 
 1. Edit the `sample_env_setup.sh` script with your file paths:
 
 ```bash
-export PLATFORM_REPO_PATHS=<user-path>
-export COMMON_IMAGE_VERSAL=$PLATFORM_REPO_PATHS/sw/versal/xilinx-versal-common-v<ver>
-export XILINX_VITIS = <XILINX-INSTALL-LOCATION>/Vitis/<ver>
-export PLATFORM=xilinx_vck190_base_<ver> #or xilinx_vck190_es1_base_<ver> is using an ES1 board
+export XILINX_VITIS=<YOUR-2026.2-VITIS-DIRECTORY>/2026.2
+export YOCTO_ARTIFACTS=<YOUR-YOCTO-ARTIFACTS-DIRECTORY>
 export DSPLIB_VITIS=<Path to Vitis Libs - Directory>
 
-
-source $(XILINX_VITIS)/settings64.sh
-source $(COMMON_IMAGE_VERSAL)/environment-setup-cortexa72-cortexa53-amd-linux
-
+source $XILINX_VITIS/settings64.sh
+source $YOCTO_ARTIFACTS/amd-cortexa72-common_meta-edf-app-sdk/sdk/environment-setup-cortexa72-cortexa53-amd-linux
+export PLATFORM=${XILINX_VITIS}/base_platforms/vck190_base/vck190_base.xpfm
 ```
 
 2. Source the environment script:
@@ -77,7 +81,7 @@ source sample_env_setup.sh
 
 ### *Validation*: Confirming Tool Installation
 
-Make sure you are using the 2025.2 version of the AMD tools.
+Make sure you are using the 2026.2 version of the AMD tools.
 
 ```bash
 which vitis
@@ -228,12 +232,12 @@ This module presents the host software that enables the entire design:
 
 [Read more...](Module_05_host_sw/README.md)
 
-### Module 06 - SD Card and Hardware Run
+### Module 06 - Packaging and Hardware Run
 
-This module conducts the hardware run:
+This module conducts the packaging and hardware run:
 
-* Create the `sd_card.img`
-* Execute the host applications and runs the system design on hardware
+* Create the xclbin and WIC-based package using EDF/Yocto artifacts
+* Execute the host applications and runs the system design on hardware or emulation
 * Save animation data from hardware run
 
 [Read more...](Module_06_sd_card_and_hw_run/README.md)
@@ -288,9 +292,9 @@ make all
 
 This design uses Makefiles to build the project. Each module can run from the top-level Makefile or from the Makefile inside each module. You can see which make commands are available by running the `make help` command. You can also use the `make clean` command to remove the generated files.  
 
-### Building for VCK190 ES1 Board
+### Platform Selection
 
-By default, the Makefiles build the design for the VCK190 Production board (that is, using the xilinx_vck190_base_<ver> embedded platform). To build the design for the VCK190 ES1 board, download the xilinx_vck190_es1_base_<ver> embedded platform from the lounge, and make it available for this design build. Then specify the environment variable `export PLATFORM=xilinx_vck190_es1_base_<ver>` with your `sample_env_setup.sh` script.  
+By default, the Makefiles build the design using the `vck190_base` platform from the Vitis installation (`${XILINX_VITIS}/base_platforms/vck190_base/vck190_base.xpfm`). Set the `PLATFORM` environment variable in your `sample_env_setup.sh` script to override.
 
 ## References
 
@@ -309,6 +313,6 @@ GitHub issues are used for tracking requests and bugs. For questions go to [supp
 
 
 
-<p class="sphinxhide" align="center"><sub>Copyright © 2020–2025 Advanced Micro Devices, Inc.</sub></p>
+<p class="sphinxhide" align="center"><sub>Copyright © 2020–2026 Advanced Micro Devices, Inc.</sub></p>
 
 <p class="sphinxhide" align="center"><sup><a href="https://www.amd.com/en/legal/copyright.html">Terms and Conditions</a></sup></p>
