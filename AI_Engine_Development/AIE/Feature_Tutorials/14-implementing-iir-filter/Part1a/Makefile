@@ -8,7 +8,7 @@ WKSPC_DIR = $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/..)
 
 # AIE compiler tools
 AIE_SRC_DIR = $(shell pwd)/src
-AIE_CC = aiecompiler
+AIE_CC = v++ -c --mode aie
 AIE_GRAPH_FILES = ../src/tb.cpp
 
 AIE_OUT_DIR = ./Work
@@ -19,7 +19,7 @@ RMDIR = rm -rf
 PLATFORM ?= $(XILINX_VITIS)/base_platforms/vck190_base/vck190_base.xpfm
 
 # AIE compiler settings
-AIE_FLAGS = -v -Xchess=main:darts.xargs=-nb -include=$(XILINX_VITIS)/aietools/include -include=$(XILINX_HLS)/include -include="../" -include="../src" -include="../data" -target=x86sim -platform=$(PLATFORM) -workdir=$(AIE_OUT_DIR)
+AIE_FLAGS = --aie.verbose --aie.Xchess=main:darts.xargs=-nb --include=$(XILINX_VITIS)/aietools/include --include=$(XILINX_HLS)/include --include="../" --include="../src" --include="../data" --target=x86sim --platform=$(PLATFORM) --aie.workdir=$(AIE_OUT_DIR)
 #
 # primary build targets
 #

@@ -8,14 +8,14 @@ WKSPC_DIR = $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/..)
 
 # AIE compiler tools
 AIE_SRC_DIR = $(shell pwd)/src
-AIE_CC = aiecompiler
+AIE_CC = v++ -c --mode aie
 AIE_TOP_FILE = ../src/tb.cpp
 AIE_OUT_DIR = ./Work
 
 PLATFORM ?= $(XILINX_VITIS)/base_platforms/vck190_base/vck190_base.xpfm
 
 # Compiler settings
-AIE_FLAGS = -v -Xchess=main:darts.xargs=-nb -include=$(XILINX_VITIS)/aietools/include -include="../" -include="../src" -include="../data" -platform=$(PLATFORM) -workdir=$(AIE_OUT_DIR)
+AIE_FLAGS = --aie.verbose --aie.Xchess=main:darts.xargs=-nb --include=$(XILINX_VITIS)/aietools/include --include="../" --include="../src" --include="../data" --platform=$(PLATFORM) --aie.workdir=$(AIE_OUT_DIR)
 
 #
 # primary build targets
@@ -24,7 +24,7 @@ AIE_FLAGS = -v -Xchess=main:darts.xargs=-nb -include=$(XILINX_VITIS)/aietools/in
 x86sim: $(AIE_SRC_DIR)/sqmag.cpp $(AIE_SRC_DIR)/matmul.cpp $(AIE_SRC_DIR)/mtxvec.cpp $(AIE_SRC_DIR)/sumdiff.cpp $(AIE_SRC_DIR)/graph.hpp 
 	mkdir -p Emulation-SW && \
 	cd Emulation-SW && \
-	$(AIE_CC) $(AIE_FLAGS) -target=x86sim $(AIE_TOP_FILE) | tee build.log && \
+	$(AIE_CC) $(AIE_FLAGS) --target=x86sim $(AIE_TOP_FILE) | tee build.log && \
 	x86simulator --pkg-dir=./Work -i=.. --dump --trace | tee x86sim.log
 	@echo
 	@echo Comparing x86sim and reference results...
@@ -37,7 +37,7 @@ x86sim: $(AIE_SRC_DIR)/sqmag.cpp $(AIE_SRC_DIR)/matmul.cpp $(AIE_SRC_DIR)/mtxvec
 aiesim: $(AIE_SRC_DIR)/sqmag.cpp $(AIE_SRC_DIR)/matmul.cpp $(AIE_SRC_DIR)/mtxvec.cpp $(AIE_SRC_DIR)/sumdiff.cpp $(AIE_SRC_DIR)/graph.hpp
 	mkdir -p Emulation-HW && \
 	cd Emulation-HW && \
-	$(AIE_CC) --xlopt=0 $(AIE_FLAGS) -target=hw $(AIE_TOP_FILE) | tee build.log && \
+	$(AIE_CC) --aie.xlopt=0 $(AIE_FLAGS) --target=hw $(AIE_TOP_FILE) | tee build.log && \
 	aiesimulator --pkg-dir=./Work -i.. --dump-vcd=abs_sq.vcd --profile | tee aiesim.log
 	@echo
 	@echo Removing timing info from z.dat...
