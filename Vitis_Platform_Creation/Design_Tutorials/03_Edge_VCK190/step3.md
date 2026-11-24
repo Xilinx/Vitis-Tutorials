@@ -191,64 +191,28 @@ You will create an acceleration application with PL kernel built directly from t
 
 To verify the platform functionality, you will create a project with AIE + PL kernel and PS application, and run it on this custom-VCK190 board.
 
-1. Creating AIE + PL Application
-   - Go to `WorkSpace` directory created in step1
-   - Run Vitis by typing `vitis -w .` in the console. `-w` is to specify the workspace. `.` means the current workspace directory. Close the welcome tab after Vitis launches.
-   - Go to example view by clicking the example button and click **AI Engine, PL and PS System Design**.
-      ![example.PNG](./images/step3/example.PNG)
-   - Click **Create Application from Template**. The project creation wizard would pop up. 
-      - Use the default setting for **System project name** and **System project location**. Then click **Next**.
-      - On the hardware page, select **Hardware Design (XSA)** instead of a platform. Click **Browse** and select the hardware-emulation extensible XSA exported in [step 1](./step1.md): `WorkSpace/custom_hardware_platform/custom_hardware_platform_hwemu.xsa`. Click **Next**.
-         >Note: No Vitis platform component or XPFM is needed. The extensible XSA is used directly. Select the XSA that matches the target you build: `custom_hardware_platform_hwemu.xsa` for hardware emulation and `custom_hardware_platform_hw.xsa` for hardware. To build for hardware as well, create a second system project the same way with `custom_hardware_platform_hw.xsa`.
-      - Leave **Kernel Image** and **Root FS** empty: under EDF these come from the Yocto disk image, not from the application package.
-      - Set **Sysroot** to ```<yocto_artifacts>/amd-cortexa72-common_meta-edf-app-sdk/sdk/sysroots/cortexa72-cortexa53-amd-linux```. Then click **Next**.
-      - Review the summary of your `aie_sys_design` system project and click **Finish**.
+The steps are the same as in [Application 1](#application-1-run-a-pl-acceleration-application) (create the system project from the extensible XSA, pass the BMA in `package.cfg`, build, and run hardware emulation), with these differences:
 
-         After seconds the aie_sys_design system project, host component and kernel component will be ready in the component view. 
+1. Creating AIE + PL Application
+   - In the example view, select **AI Engine, PL and PS System Design** from the **AI Engine System Design Examples** instead of **Simple Vector Addition**.
+   - In the project wizard, use the default **System project name** (`aie_sys_design`), and select the same extensible XSA, empty **Kernel Image** and **Root FS**, and **Sysroot** as in Application 1.
 
 2. Pass the BMA to the `v++` package step
 
-   The packaging step builds `BOOT.bin` and the device tree for your design from the boot metadata archive (BMA) that you prepared in [step 1](./step1.md#prepare-the-boot-metadata-archive-bma). Tell `v++` where to find it:
-
-   - In the **Flow** navigator, expand the `aie_sys_design` system project and open **Settings** -> `package.cfg`.
-   - Under the `[package]` section, add the path to the BMA:
-
-     ```ini
-     [package]
-     bma=<path-to-WorkSpace>/metadata.bma
-     ```
-
-     This is the same as the `--package.bma <path-to-WorkSpace>/metadata.bma` option of the `v++ --package` command line.
-   - Save the file.
-
-   >Note: The BMA is also embedded in the extensible XSA by step 1. Passing it explicitly to the package step makes sure that `v++` builds the `BOOT.bin` and device tree from the board metadata and EDF boot components that you prepared. Without it, `v++` may skip `BOOT.bin` (`[v++ 82-12113] Failed to generate BOOT.bin`) and the application fails on the target with `No such device with index '0'`.
+   In the **Flow** navigator, expand the `aie_sys_design` system project, open **Settings** -> `package.cfg`, and set `bma=<path-to-WorkSpace>/metadata.bma` under `[package]`, as in Application 1. Save the file.
 
 3. Building AIE + PL Application
 
-   The AIE system project supports three targets: Software emulation, Hardware emulation and Hardware. User could select the target accordingly following steps below. 
+   The AIE system project supports three targets: Software emulation, Hardware emulation and Hardware. Select the `aie_sys_design` system project in the flow navigator, click **Build All** under the target, and enable all the components in the Build Component setup dialog.
 
-   - Go to flow navigator and select the aie_sys_design system project.
+   After compilation is finished, the packaged output is in `WorkSpace/aie_sys_design/build/<TARGET>/package/`.
 
-      ![build_application.PNG](./images/step3/build_application.PNG)
+4. Running Hardware Emulation
 
-   - Click **Build All** under the target
-   - In the Build Component setup dialog please enable all the components. Then click **OK**.
+   Click **Start Emulator** under **HARDWARE EMULATION**, click **Start**, and click **Run** after the emulator boots up to terminal. Click **Stop emulator** when the emulation is finished. The application output confirms that the test passed:
 
-      ![build_application.PNG](./images/step3/build_component.PNG)
+   ![aie_emulation.PNG](./images/step3/aie_emulation.PNG)
 
-   After compilation is finished, the packaged output is in `WorkSpace/aie_sys_design/build/<TARGET>/package/`. The AIE package also passes `--package.bma <path-to-metadata.bma>` to `v++`; under EDF it produces `BOOT.bin` together with the xclbin, while the application files are inserted into the EDF rootfs WIC image with `wic cp`.
-
-4. Running Hardware Emulation 
-
-   After the compilation for hardware emulation is finished, please follow steps below to run hardware emulation.
-
-   - Click **Start Emulator** under **HARDWARE EMULATION** target. The Start Emulator setup page would be popped up. Then click **Start**.
-      ![build_application.PNG](./images/step3/start_emulator.PNG)
-   - Click **Run** after the emulator boots up to terminal
-      ![build_application.PNG](./images/step3/aie_emulation.PNG)
-   - Click **Stop emulator** to stop emulation after emulation is finished.
-      ![build_application.PNG](./images/step3/stop_emulator.PNG)      
-   
    **What Just Happened?**
 
    Vitis runs PS emulation in QEMU, PL and AIE emulation in XSIM. They can communicate with each other. When running the emulation, Vitis downloads executable and xclbin to Remote Working Directory and launch it.
