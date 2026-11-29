@@ -85,7 +85,7 @@ This is a three step process:
 6. In the console, run the application by:
 
    ```
-   cd /run/media/mmcblk0p1
+   cd /media
    ./host.exe a.xclbin
    ```
 

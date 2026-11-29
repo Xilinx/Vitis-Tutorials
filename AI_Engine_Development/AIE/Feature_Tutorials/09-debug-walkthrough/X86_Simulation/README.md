@@ -162,12 +162,12 @@ Demonstrates how to use a GDB server to debug the design.
 
 
 1. Once the Vitis IDE is open and the system project is created, select the **AI Engine Component** from the left pane. Expand to locate and select the `aiecompiler.cfg` file to open the compiler configuration settings. 
-2. Select the **Module-Specific** settings and click **Add item** under the **Pre-processor** setting.
+2. Select the **Miscellaneous Chess** settings and click **Add item** under the **Pre-processor** setting.
 ![build settings](./Images/Build_setting.PNG)
-1. Add `-O0` to the Pre-processor option to improve debug visibility.
+1. Add `-O0` to the Pre-processor option to improve debug visibility. **This option is for x86 simulation only: remove it before you build for AI Engine simulation or hardware, where the `chessmk` compiler rejects it (`Unknown optimize level '0'`).**
 2. In the **Flow** navigator, select **Build** under **X86 SIMULATION**. This builds the AI Engine component for the x86simulation target. Once the build completes, you see **Compilation Complete** and **Build Finished Successfully** messages in the console and a green tick mark.
 ![build output](./Images/Build_output.PNG)
-1. In the **Flow** navigator window, under **X86SIMULATION**, select **Run**. If there is no existing launch configuration, create one by clicking **Create Configuration** -> **New Launch Configuration** -> **x86sim**. 
+1. In the **Flow** navigator window, under **X86 SIMULATION**, select **Run**. The IDE uses the existing x86sim launch configuration; if none exists, create one by clicking **Create Configuration** -> **New Launch Configuration** -> **x86sim**. 
 ![Create_Configuration](./Images/create_configuration.PNG)
 1. You can change the **Launch Config Name** and click **Run** to start simulation for x86simulation target. When the simulation complete, you see the following output in the console.
 ![simulator output](./Images/x86simulator_output.PNG)
@@ -181,10 +181,10 @@ The simplest form of tracing is to use a formatted `printf()` statement in the c
 
 This section discusses adding a `printf()` statement in the source code, compile, and run `x86simulator`, and checking the output in the console.
 
-1. From the Vitis IDE, browse to the *[AI Engine]* component and expand **Sources** → **kernels** → **click** on `peak_detect.cc`.
-2. Add `#include <adf/x86sim/x86simDebug.h>` at the beginning of the source file and `printf("%s: %s, %d\n", __FUNCTION__, X86SIM_KERNEL_NAME, __LINE__);` after the for loop.
+1. From the Vitis IDE, browse to the *[AI Engine]* component and expand **Sources** → **aie** → **kernels** → **click** on `peak_detect.cc`.
+2. Add `#include <adf/x86sim/x86simDebug.h>` at the beginning of the source file and `printf("%s: %s, %d\n", __FUNCTION__, X86SIM_KERNEL_NAME, __LINE__);` as the first statement inside the for loop.
 3. To compile the project, select **Build** under **X86 SIMULATION** in **Flow** navigator. 
-4. To run the project, select **Run** under **X86SIMULATION** in **Flow** navigator.
+4. To run the project, select **Run** under **X86 SIMULATION** in **Flow** navigator.
 5. The expected result is as follows.
    ![printf support](./Images/printf_support.PNG)
 6. Remove the added `printf` statement from the `peak_detect.cc` file to use it for other features.
