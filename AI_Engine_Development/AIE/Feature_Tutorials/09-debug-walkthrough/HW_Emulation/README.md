@@ -73,7 +73,7 @@ Create a system project manually using the steps in [Port a Command Line Project
 
 In addition to system project steps above, follow these points to avoid issues during the emulation process:
 
-* When you create the binary container, the Vitis IDE creates a `binary_container_1-link.cfg` file under the `{$PROJECT}/system_project/hw_link/` directory with only the `nk` lines (one CU of each kernel). Edit it, as described in [Step 5 of the system project steps](../CreateIDESystemProj.md#step-5-create-the-system-project), so that it contains the following connectivity:
+* When creating a HW-link project, the Vitis IDE tool, by default, creates a `binary_container_1-link.cfg` file under the `{$PROJECT}/system_project/hw_link/` directory with the following connectivity:
 
     ```
     [connectivity]
@@ -96,7 +96,7 @@ In addition to system project steps above, follow these points to avoid issues d
 
     b. Select **Build Package** from `PACKAGE`.
     
-2. After packaging, start emulation. In **Flow Navigator -> [system_project] component** -> select **Start Emulator**. With the EDF packaging mode, set **QEMU Config File** to the `combined.qemuboot.conf` of a private, writable copy of the VCK190 QEMU prebuilt (`amd-cortexa72-common_vck190_qemu_prebuilt`), as described in [Getting Started: Environment Setup](../../../../../Getting_Started/environment_setup.md). The **Pre-Emulator Command** is filled in automatically. Then select **show waveform -> start**:
+2. After packaging, start emulation. In **Flow Navigator -> [system_project] component** -> select **Start Emulator -> show waveform -> start** :
 
 ![Start Emulator](./Images/environment_variables.PNG)
 
@@ -170,7 +170,7 @@ This section shows you how to debug PL kernels in the Vivado logic simulator.
 
 This section shows profiling the AI Engine as part of running the hardware emulation and calculate throughput of the design considering the system as a whole. When the MM2S module transfers data to the AI Engine, the AI Engine computes the output and transfers data to the S2MM module. In this case, the PS controls both the PL and AI Engine. Compare the design throughput with the AI Engine as a standalone module(aiesimulation results).
 
-1. In the Vitis IDE, go to Flow Navigator -> [system_project] component -> **Vitis** -> **Start Emulation**, and set the **QEMU Config File** as in Section 2.
+1. In the Vitis IDE, go to Flow Navigator -> [system_project] component -> **Vitis** -> **Start Emulation**.
 2. Add the `-aie-sim-options {PROJECT_PATH}/aie_component/build/hw/aiesimulator_output/aiesim_options.txt` in the **Emulator Arguments** option, and click **Start**.
 3. The hardware emulation launches and starts the QEMU emulation environment. The Emulation console shows a transcript of the QEMU launch and Linux boot process.
 4. Once the boot completes in the Vitis IDE, run the application using **Run** on the system project.
@@ -220,17 +220,20 @@ Before starting this tutorial:
 * Make sure that you set the environment variables as described in [Introduction](../README.md#Introduction).
 
 1. Navigate to the tutorial directory, `cmd_src/`, and open the Makefile.
-2. To debug the project, add the `--package.enable_aie_debug` option in the packaging step as follows:
+2. To debug the project, add the `--pakcage.enable_aie_debug` option in the packaging step as follows:
 
     ```
-    package:
+    package: guard-PLATFORM_REPO_PATHS guard-IMAGE guard-ROOTFS
         cd ./sw
         v++ -p -t ${TARGET} \
             -f ${BASE_PLATFORM} \
+            --package.rootfs=${ROOTFS} \
+            --package.image_format=ext4 \
+            --package.boot_mode=sd \
+            --package.kernel_image=${IMAGE} \
             --package.defer_aie_run \
-            --package.enable_aie_debug \
-            ../tutorial.xsa ../libadf.a \
-            -o a.xclbin
+            --package.sd_file embedded_exec.sh --package.enable_aie_debug \
+            --package.sd_file host.exe ../tutorial.xsa ../libadf.a
     ```
 
 3. Open the workspace in Vitis IDE: {project_path}/cmd_src, and select `Set Workspace`
@@ -260,14 +263,12 @@ Before starting this tutorial:
 5. To launch emulation: Right click in the `CMD_SRC` section in EXPLORER, and select `Edit Launch Configurations`
    ![launh Config](./Images/edit_launch_config.png) 
    
-   Select the `host.exe` and `a.xclbin` paths correctly. Run `make prepare_emu` in `cmd_src` once; it copies the EDF QEMU images to `sw/edf_qemu_images` and puts the design files on the QEMU SD card image. Start the Emulator by right-clicking in the `CMD_SRC` and selecting `Start Emulator`, with **QEMU Config File** set to `cmd_src/sw/edf_qemu_images/combined.qemuboot.conf`.
-   In the emulator console, log in as `amd-edf` (password `amd-edf`; set a new password on the first login), then run `sudo su`, `mount /dev/mmcblk0p2 /media`, `cd /media` and `./embedded_exec.sh`. Check the log to confirm progress.
+   Select the `host.exe` and `a.xclbin` paths correctly. Start the Emulator by right-clicking in the `CMD_SRC` and selecting `Start Emulator`.
+   Run the script `embedded_exec.sh` from /mnt as shown below. Check the log to confirm progress.
    
    ![emulation log](./Images/emul_log.png) 
    
    Test Result: `TEST PASSED` indicates that launch emulation result. Close the emulation.
-
-   >**Note:** With `--package.enable_aie_debug`, the AI Engine cores wait for the AI Engine debugger, so without a debugger attached the run stops after `graph run` and never prints `TEST PASSED`. To see `TEST PASSED` without debugging, package without the option.
       
 6. Steps to debug `host.cpp` in Vitis IDE: 
    

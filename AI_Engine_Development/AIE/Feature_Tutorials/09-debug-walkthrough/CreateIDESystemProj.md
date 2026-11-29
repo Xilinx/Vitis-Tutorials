@@ -43,27 +43,28 @@ This opens the Create AI Engine Component wizard on the *Name and Location* page
 
 2.  Enter the `Component name` as aie_component (default), enter the `Component location` as the workspace (default), and click **Next**. 
 
-This opens the *Hardware* page. 
+This opens the *Add Source Files* page. 
 
-3.  Select the `vck190_base` platform (flow: **Embedded Accel (EDF)**) and click **Next** to open the *Source Files* page. 
+1.  Select `Import Sources > Add Folder` and navigate to `<tutorial_path>/09-debug-walkthrough/cmd_src/aie` and click **OK**. Repeat the process to add the `data/` directory.
 
-4.  Select `Import Sources > Add Folder` and navigate to `<tutorial_path>/09-debug-walkthrough/cmd_src/aie` and click **OK**. Repeat the process to add the `cmd_src/data/` directory. Leave **Copy sources to component** checked (the default).
+2. Under `Select top-level file`, confirm that `graph.cpp` is selected and click **Next**. 
 
-5. Under `Select top-level file`, confirm that `graph.cpp` is selected and click **Next** to open the *Summary* page. 
+The tool automatically selects the top-level graph from imported files. Make sure it has chosen correctly. Clicking **Next** opens the *Select Part* page.  
 
-The tool automatically selects the top-level graph from imported files. Make sure it has chosen correctly.  
+1.  Select the `xilinx_vck190_base_20XXX0_1` platform and click **Next** to open the *Summary* page. 
 
-6.  Review the *Summary* page and click **Finish** to create the defined AI Engine component. 
+2.  Review the *Summary* page and click **Finish** to create the defined AI Engine component. 
 
 This results in the aie_component `vitis-comp.json` file. This file is associated with the component in the Vitis unified IDE as shown in the following figure. The tab at the top displays `vitis-comp.json` for the aie_component you just created. 
 
 ![System Diagram](./Images/vitis-ide-aie-component.png)
 
-7. Select the `aiecompiler.cfg` link and open the config file. It contains `include` statements for the added `aie` source code folder, including `include=../../aie/kernels` for the kernel sources; you do not need to add it. 
+1. Select the `aiecompiler.cfg` link and open the config file. It contains `include` statements for the added `aie` source code folder. 
+2. Add a new line `include=<path to/WorkspaceDirectory>/aie/kernels`. 
 
 The `[aie]` section contains configuration commands such as the `xchess` statement. Refer to [*v++ Mode AI Engine*](https://docs.amd.com/r/en-US/ug1553-vitis-ide/v-Mode-AI-Engine) for more information on these configuration commands. 
 
-In the Vitis Explorer, expand the `aie_component` and examine the included sub-folders: Settings, Includes, and Sources. Notice the `aie` folder you imported into the Sources folder. 
+In the Vitis Components explorer, expand the `aie_component` and examine the included sub-folders: Settings, Includes, and Sources. Notice the `aie` folder you imported into the Sources folder. 
 
 ## Step 3: Create HLS Components
 
@@ -83,19 +84,19 @@ This opens the *Source Files* page.
 
 ![Unified IDE - HLS Sources](./Images/unified-hls-add-sources.png)
 
-4.  Select the Add Files icon to open a file browser, navigate to `<tutorial_path>/09-debug-walkthrough/cmd_src/pl_kernels/mm2s.cpp` and select **OK**. Under Top Function, browse and select the `mm2s` function and click **Next**. There are no testbenches for these kernels. 
+1.  Select the Add Files icon to open a file browser, navigate to `<tutorial_path>/09-debug-walkthrough/cmd_src/pl_kernels/mm2s.cpp` and select **OK**. Under Top Function, browse and select the `mm2s` function and click **Next**. There are no testbenches for these kernels. 
 
 ![Unified IDE - HLS Sources](./HW_Emulation/Images/hls_source.png)
 
-5.  On the *Select Part* page, select the `vck190_base` platform (flow: **Embedded Accel (EDF)**) and click **Next** to open the Settings page. 
+6.  On the *Select Part* page, select the `xilinx_vck190_base_20xxx0_1` platform and click **Next** to open the Settings page. 
 
-6.  On the *Settings* page, set `package.output.format` to `xo` so that the component produces a Vitis kernel (`.xo`) for linking; the default, `ip_catalog`, does not. Under the Clock settings, specify `8ns` for the Period, and `12%` for the Uncertainty to override the default values. Click **Next** to open the *Summary* page. Review the *Summary* page and click **Finish** to create the defined HLS component. 
+7.  On the *Settings* page, select the `Vitis Kernel Flow`. Under the Clock settings, specify `8ns` for the Period, and `12%` for the Uncertainty to override the default values. Click **Next** to open the *Summary* page. Review the *Summary* page and click **Finish** to create the defined HLS component. 
 
 ![Unified IDE - HLS Sources](./HW_Emulation/Images/hls_settings.png)
  
 Repeat the prior steps to create the `s2mm` HLS component.
 
-In the `vitis-comp.json` for either the `mm2s` or `s2mm` HLS components, select the Config File link to open the `hls_config.cfg` file for the specific component. Examine the contents of the config file. It currently contains the part (defined by the platform), the `package.output.format=xo` setting, source cpp file and other options that you defined when creating the HLS component. Most options fall under the `[hls]` header. 
+In the `vitis-comp.json` for either the `mm2s` or `s2mm` HLS components, select the Config File link to open the `hls_config.cfg` file for the specific component. Examine the contents of the config file. It currently contains the part (defined by the platform), flow target, source cpp file and other options that you defined when creating the HLS component. Most options fall under the `[hls]` header. 
 
 ## Step 4: Create the Application Component
 
@@ -109,25 +110,23 @@ This opens the Create Application Component wizard on the *Name and Location* pa
 
 This opens the *Select Platform* page. 
 
-3.  On the *Select Platform* page select the `vck190_base` platform (flow: **Embedded Accel (EDF)**) and click **Next** to open the *Select Domain* page. 
+3.  On the *Select Platform* page select the `xilinx_vck190_base_20xxx0_1` platform and click **Next** to open the *Select Domain* page. 
 
 On the *Select Domain* page, select from the available processor domains and OS. In this case, there is only one choice. 
 
-4.  Select the xrt domain and click **Next** to open the *Sysroot* page. 
+1.  Select the xrt domain and click **Next** to open the *Sysroot* page. 
 
-On the *Sysroot* page, provide the sysroot of the EDF application SDK that you installed in the [setup steps](./README.md): `${YOCTO_ARTIFACTS}/amd-cortexa72-common_meta-edf-app-sdk/sdk/sysroots/cortexa72-cortexa53-amd-linux`. Leave **Use sysroot toolchain for the application build** at its default.
+On the *Sysroot* page, provide a path to the sysroot as part of the common images for the selected platform. You can find more information on this at [*Installing Embedded Platforms*](https://docs.amd.com/r/en-US/ug1393-vitis-application-acceleration/Installing-Embedded-Platforms?tocId=9o7rpHmLluJkAdxzCI_2yA).
 
-Enter the path to the Sysroot for the selected platform and click **Next** to open the *Source Files* page. 
+Enter the path to the Sysroot for the selected platform and click **Next** to open the *Summary* page. 
 
-5.  Click **Next** without adding files; you import the sources after the component is created. 
-
-6.  Review the *Summary* page and click **Finish** to create the defined Application component. 
+1.  Review the *Summary* page and click **Finish** to create the defined Application component. 
  
-The Application component `vitis-comp.json` file opens in the center editor, and the component is added to the Vitis Explorer. Add the required source files now. 
+The Application component `vitis-comp.json` file opens in the center editor, and the component is added to the Component Explorer. When creating the Application component, you do not specify source files, so you must add the required source files after the component is created. 
 
 ![Unified IDE - Application Sources](./Images/unified-app-sources.png)
 
-In the Vitis Explorer view, expand the `host` component, right-click the `Sources` folder and select **Import > Files...** to import the following source files:
+In the Vitis Components Explorer view, expand the `host` component, right-click the `Sources` folder and **Import Source > Files** to import the following source files:
 
 ```
 <tutorial_path>/09-debug-walkthrough/cmd_src/sw/host.cpp
@@ -142,26 +141,26 @@ The System project integrates the different components you have built into a sin
 
 1.  From the main menu, select **File > New Component > System Project**.
 
-This opens the Create System Project wizard on the *Name and Location* page. The page notes that an Integration Project is recommended for kernel linking (see UG1702); this tutorial uses the System Project flow.
+This opens the Create System Project wizard on the *Name and Location* page. 
 
-2.  Enter the `System project name` as system_project (default), enter the location as the workspace (default), and click **Next**. 
+2.  Enter the `Component name` as system_project (default), enter the `Component location` as the workspace (default), and click **Next**. 
 
 This opens the *Select Platform* page. 
 
-3.  On the *Select Platform* page select the `vck190_base` platform (flow: **Embedded Accel (EDF)**) and click **Next**. 
+3.  On the Select Part page select the `xilinx_vck190_base_20xxx0_1` platform and click **Next** to open the Embedded Component Paths page. 
 
-4.  On the *Packaging Mode* page, keep **EDF (Yocto)** selected (it is the only mode the `vck190_base` platform offers) and click **Next** to open the Embedded Component Paths page.
-
-On the Embedded Component Paths page, set **Sysroot** to the sysroot of the EDF application SDK and click **Next**:
+The Embedded Component Paths page lets you specify the path to the Sysroot, RootFS, and Image for the embedded processor platform as described at [*Installing Embedded Platforms*](https://docs.amd.com/r/en-US/ug1393-vitis-application-acceleration/Installing-Embedded-Platforms?tocId=9o7rpHmLluJkAdxzCI_2yA). Enter the following and click **Next** to proceed: 
 
 ```
-Sysroot: ${YOCTO_ARTIFACTS}/amd-cortexa72-common_meta-edf-app-sdk/sdk/sysroots/cortexa72-cortexa53-amd-linux
+Kernel Image: <path-to-common-files>/Image
+Root FS: <path-to-common-files>/rootfs.ext4
+Sysroot: <path-to-common-files>/sysroots/cortexa72-cortexa53-amd-linux
 ```
 **Tip:** You can enable the `Update Workspace Preference` checkbox to add the settings to any component or project that uses the specified platform, as explained in [*Embedded Component Paths*](https://docs.amd.com/r/en-US/ug1553-vitis-ide/Embedded-Component-Paths).
 
-5.  Review the Summary page and click **Finish** to create the defined System project. 
+1.  Review the Summary page and click **Finish** to create the defined System project. 
  
-The System project `vitis-sys.json` file opens in the center editor, and the project is added to the Vitis Explorer.  
+The System project `vitis-sys.json` file opens in the center editor, and the project is added to the Vitis Components Explorer.  
 
 After creating the System project, configure it. Define which components in the current workspace should be added to the System. In this case, all the components are added. 
 
@@ -188,7 +187,7 @@ With the following lines:
 [connectivity]
 nk=mm2s:1:mm2s_1
 nk=s2mm:2:s2mm_1.s2mm_2
-sc=mm2s_1.s:ai_engine_0.inx
+sc=mm2s.s:ai_engine_0.inx
 sc=ai_engine_0.data_shuffle:s2mm_1.s
 sc=ai_engine_0.upscale_out:s2mm_2.s
 ```
@@ -198,9 +197,9 @@ sc=ai_engine_0.upscale_out:s2mm_2.s
 | `nk` | Specifies the number of instantiations of the kernel as described in [*Creating Multiple Instances of a Kernel*](https://docs.amd.com/r/en-US/ug1393-vitis-application-acceleration/Creating-Multiple-Instances-of-a-Kernel). |
 | `stream_connect/sc` | Specifies the connections between streaming outputs and inputs as described in [*Specifying Streaming Connections*](https://docs.amd.com/r/en-US/ug1393-vitis-application-acceleration/Specifying-Streaming-Connections).|
 
-**NOTE:** The `sc` endpoints name compute units (`mm2s_1`, `s2mm_1`, `s2mm_2` as set by `nk`). For `ai_engine_0`, the streaming input and output names are the PLIO names in `aie/graph.h`. For example:
+**NOTE:** For `ai_engine_0`, the streaming input and output names are provided in the `graph.h`. For example:
 
-```in = input_plio::create("inx", plio_64_bits, "./data/inx.txt");```
+```in = adf::input_plio::create("DataIn1", adf::plio_32_bits,"data/input.txt");```
 
 Close the Config File Editor and return to the System project. 
 
@@ -208,7 +207,7 @@ Click the link for the Package Settings config file, `package/package.cfg`. The 
 
 ![Unified IDE - System Project Package](./Images/unified-sys-proj-pkg.png)
 
-Examine the file, scroll down to the AI Engine settings. Select the checkbox for **Do Not Enable Cores** to prevent the AI Engine from starting before the Application begins. **Enable debug** (`enable_aie_debug=true`) is also on by default; leave it for the debug flows in this tutorial. Switch to the text view of the `package.cfg` file and make sure it has the `defer_aie_run=true` statement in it. 
+Examine the file, scroll down to the AI Engine settings. Select the checkbox for **Do Not Enable Cores** to prevent the AI Engine from starting before the Application begins. Switch to the text view of the `package.cfg` file and make sure it has the `defer_aie_run=true` statement in it. 
 
 Close the `package.cfg` file when you are done. 
 

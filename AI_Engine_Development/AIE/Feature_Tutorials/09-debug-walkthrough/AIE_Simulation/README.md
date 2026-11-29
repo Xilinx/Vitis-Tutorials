@@ -126,16 +126,18 @@ Determine the average throughput of input and output PLIO.
 
 ## Build and Simulate in the Vitis IDE
 
-1. From the left pane in the Vitis IDE, select the AI Engine Component. Expand it to locate and select the `aiecompiler.cfg` file to open the compiler configuration settings. If you added `-O0` to the **Pre-processor** option for x86 simulation, remove it now: the AI Engine compiler rejects it (`Unknown optimize level '0'`).
-2. Select the **Miscellaneous** settings. Under the **Kernel optimization** setting, select **0 - None** from the drop-down. This setting gives greater visibility during the AI Engine debug.
+1. From the left pane in the Vitis IDE, select the AI Engine Component. Expand it to locate and select the `aiecompiler.cfg` file to open the compiler configuration settings.
+2. Select the **XLOpt** settings. Under the **Kernel optimization** setting, select **0 - None** from the drop-down. This setting gives greater visibility during the AI Engine debug.
     ![build setting](./Images/Build_setting.PNG)
-3. In the **Flow** navigator window, select **Build** under **AIE SIMULATOR / HARDWARE**. This builds the AI Engine component for AIE Simulation target. Once the build completes, you see the **Compilation Complete** and **Build Finished Successfully** messages in the console and a green tick mark as shown below.
+3. In the **Flow** navigator window, select **Build** under **AIE SIMULATOR/HARDWARE**. This builds the AI Engine component for AIE Simulation target. Once the build completes, you see the **Compilation Complete** and **Build Finished Successfully** messages in the console and a green tick mark as shown below.
     ![build output](./Images/build_output.PNG)
-4. In the **Flow** navigator window, under **AIE SIMULATOR / HARDWARE**, select **Run**. The IDE uses the existing AIESim launch configuration; if none exists, create one by clicking **Create Configuration** -> **New Launch Configuration** -> **AIESim**.
+4. In the **Flow** navigator window, under **AIE SIMULATION/HARDWARE**, select **Run**. If there is no existing launch configuration, create one by clicking **Create Configuration** -> **New Launch Configuration** -> **AIESim**.
     ![Create_Configuration](./Images/create_configuration.PNG)
-5. Change the Launch Config Name if you want, and click **Run** to start the simulation for the AIE simulation target. When the simulation completes, the following output in the console displays.
+5. Change the Launch Config Name, and click **Run** to start the simulation for the AIE simulation target. When the simulation completes, the following output in the console displays.
 ![aiesimulator_output](./Images/aiesimulator_output.PNG)
-6. The aiesimulator output files from design are located at `aie_component/build/hw/aiesimulator_output/` in the workspace, and the golden output data is located at `09-debug-walkthrough/reference_output/`. Verify the output files `out_upscale.txt` and `out_data_shuffle.txt` against the golden files `09-debug-walkthrough/reference_output/upscale.txt` and `09-debug-walkthrough/reference_output/data_shuffle.txt` to ensure that the design's I/O functionalities are correct. Compare the files.
+6. Right-click the *[aiengine]* domain project. Select **Run As → Launch AIE Emulator** to start the simulation for the aiesimulation target. When the simulation completes, the following output appears in the console:
+![aie simulator output](./Images/aiesimulator_output.PNG)
+7. The aiesimulator output files from design are located at `${PROJECT}/Emulation-AIE/aiesimulator_output/data`, and the golden output data is located at `09-debug-walkthrough/reference_output/`. Verify the output files `${PROJECT}/Emulation-AIE/aiesimulator_output/data/output_upscale.txt` and `${PROJECT}/Emulation-AIE/aiesimulator_output/data/output_data_shuffle.txt` against the golden files `09-debug-walkthrough/reference_output/upscale.txt` and `09-debug-walkthrough/reference_output/data_shuffle.txt` to ensure that the design's I/O functionalities are correct. Compare the files.
    
 
 # Section 2
@@ -227,13 +229,13 @@ This section discusses a debug methodology that uses the Vitis IDE debugger. You
 
 This section explains how to enable profiling and trace in the Vitis IDE. Use these options to get performance metrics and generate trace data for visualization in the Vitis Analyzer.
 
-1. In the Flow navigator, under AIE SIMULATOR / HARDWARE, select **Run Settings**.
+1. In the Flow navigator, under AIE SIMULATION/HARDWARE, select **Run Settings**.
 2. Under **aie_component_aiesim_1** Configuration, select the **Generate Trace** check box, Trace Type **VCD**, and leave the default option **VCD** with the filename *foo*.
 3. Under the Profile Options tab, enable the **Generate Profile** check box. Keep the other default options.
     >**NOTE:** You can also enable profile generation for selected tiles.
     >![profile trace run config](./Images/Profie_trace_runconfig.PNG)
-    In the Flow navigator, under AIE SIMULATOR / HARDWARE, select **Run** to launch the AI Engine simulation.
-4. After the run completes, in the Flow navigator, under AIE SIMULATOR / HARDWARE, select **Reports** -> **trace**. This opens the following Vitis Analyzer window.
+    In the Flow navigator, under AIE SIMULATION/HARDWARE, select **Run** to launch the AI Engine simulation.
+4. After the run completes, in the Flow navigator, under AIE SIMULATION/HARDWARE, select **Reports** -> **trace**. This opens the following Vitis Analyzer window.
 ![profile trace in vitis analyzer](./Images/profile_trace_va.PNG)
 1. Click **Profile** ->, select the **Summary** and **Profile Details** for all tiles ([24,0],[25,0],[25,1]), and observe the cycle count, instruction count, and program memory size. For more information, see [Design Performance Debug](./README.md#Design-performance-debug).
 2. Click **Trace**, and observe the trace events for all the tiles. For example, select core `[25,0]` for the kernel `peak_detect`. Expand the kernel function and zoom in to check the input and output values.
@@ -394,7 +396,7 @@ Before using the simulator option, identify an invalid address in the design. To
 
 The AI Engine Pipeline view in the Vitis IDE enables you to correlate instructions executed in a specific clock cycle with the labels in the Disassembly view. The underlying AI Engine pipeline is exposed in debug mode using pipeline view.
 
-1. To enable pipleline view, in the Flow navigator under AIE SIMULATOR / HARDWARE, select the Run Settings under **aie_component_aiesim_1** Configuration. Select **Enable Pipeline View**.
+1. To enable pipleline view, in the Flow navigator under AIE SIMULATION/HARDWARE, select the Run Settings under **aie_component_aiesim_1** Configuration. Select **Enable Pipeline View**.
 ![enable_pipeline view](./Images/enable_pipeline.PNG)
 1. Select **Generate Profile** from the Profile Options.
 2. Enter the debug, as explained in the [Debug Using Vitis the IDE Debugger](./README.md#Debug-using-the-Vitis-IDE-debugger) section to observe a single core in the **Debug** window. The  **Pipeline View** opens automatically when the IDE enters the debug mode.

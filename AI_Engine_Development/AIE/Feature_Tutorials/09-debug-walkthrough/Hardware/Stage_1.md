@@ -96,16 +96,12 @@ Before starting this tutorial:
    * Set the serial port configuration with Speed=115200, Data=8 bit, Parity=none, Stop bits=1 bit, and flow control=none.
    * Power up the VCK190 board to see the boot messages from the serial connection.
 
-4. In the console, log in as `amd-edf` (password `amd-edf`; you are asked to set a new password on the first login). Switch to root, mount the SD card partition that holds the design files, and run the application:
+4. In the console, run the application by:
 
    ```
-   sudo su
-   mount /dev/mmcblk0p2 /media
-   cd /media
+   cd /run/media/mmcblk0p1
    ./host.exe a.xclbin
    ```
-
-   The later stages use the same login and mount; their steps start from `cd /media`.
 
 5. Observe the `TEST PASSED` message in the Linux console.
 
@@ -147,7 +143,7 @@ It is necessary to analyze the run results to handle the design stalls by tracki
 
  ```
  HOST:
- EXE: /media/host.exe
+ EXE: /run/media/mmcblk0p1/host.exe
  [XRT] WARNING: Potential deadlock/hang found in AI Engines. Graph : mygraph
  [XRT] WARNING: Potential stuck cores found in AI Engines. Graph : mygraph Tile :       (25,1) Status 0x401 : Enable,Stream_Stall_SS0
  ```
@@ -246,8 +242,8 @@ XRT provides an `xrt::error` class and its member functions to retrieve the asyn
 To better understand the usage of error handling XRT APIs, an out of bound access in the kernel code is introduced which in turn causes issue executing the AI Engine graph controlled from the host code.
 
 1. Add a memory read violation to the kernel code by opening `cmd_src/aie/kernels/peak_detect.cc`, and change line 26 to v_in = *(InIter+8500000500).
-2. Replace the `cmd_src/sw/host.cpp` file with the `Hardware/sw/host_xrtErrorAPI.cpp`. Make sure to take the back up of the original file.
-3. Observe lines 85-90.
+2. Replace the `cmd_src/sw/host.cpp` file with the `Hardware/host_xrtErrorAPI.cpp`. Make sure to take the back up of the original file.
+3. Observe lines 87-93.
 
 	* xrt::error ->  Class to retrieve the asynchronous errors in the host code.
 	* get_error_code() -> Member function to get the timestamp of the last error.
@@ -303,45 +299,58 @@ It can be defined as the average number of bytes produced (or consumed) per seco
 2. The code changes to profile the design for port throughput calculation are available in `Hardware/sw/host_PortTP.cpp`. You can either do changes in `sw/host.cpp` manually by referring to `Hardware/sw/host_PortTP.cpp`, or replace the `sw/host.cpp`. Make sure to take the backup of the file before replacing.
 3. In the `Hardware/sw/host_PortTP.cpp`, the changes to profile the design are summarized as follows:
 
-	a. A graph handle is created from the `uuid` of the `xclbin` using the native XRT `xrt::graph` API, and the graph run and end commands use that handle.
+	a. Notice in the `host.cpp`, it contains only Native XRT APIs and no ADF APIs are used. For example, a graph handle is created using the `uuid` of `xclbin` and extracted the graph details using the `xrt::graph` API.
 
 	```
-	auto cghdl = xrt::graph(device, xclbin_uuid, "mygraph");
-	...
+	auto cghdl = xrt::graph(device,xclbin_uuid,"mygraph");
+	```
+
+ 	b. Also note the graph run and end commands uses graph handle.
+
+	```
 	cghdl.run(NIterations);
 	cghdl.end();
 	```
 
-	b. Profiling uses the native XRT `xrt::aie::profiling` class from `xrt/xrt_aie.h`. The port is named `<graph>.<port>`, here `mygraph.out0`. `start()` throws an exception if no performance counter is available (there are only two per AIE-PL interface tile).
+	c. The `Hardware/src/host_PortTP.cpp` file contains the ADF APIs. This change from native XRT APIs to ADF APIs is required to profile the AI Engine design.
 
 	```
-	xrt::aie::profiling profile(device);
-
+	adf::registerXRT(dhdl, xclbin_uuid.get());
+	std::cout<<"Register XRT"<<std::endl;
+	
 	const int buffer_sizeIn_bytes = 512;
-	profile.start(xrt::aie::profiling::profiling_option::io_stream_start_to_bytes_transferred_cycles, "mygraph.out0", "", buffer_sizeIn_bytes*NIterations);
+	event::handle handle = event::start_profiling(mygraph.out0,event::io_stream_start_to_bytes_transferred_cycles,buffer_sizeIn_bytes*NIterations);
+	if(handle==event::invalid_handle){
+	printf("ERROR:Invalid handle. Only two performance counter in a AIE-PL interface tile\n");
+	return 1;
+	}
+	mygraph.run(NIterations);
+	mygraph.end();
+	...
 	...
 	s2mm_1_rhdl.wait();
-
-	long long cycle_count = profile.read();
+	
+	long long cycle_count = event::read_profiling(handle);
 	std::cout<<"cycle count:"<<cycle_count<<std::endl;
-	profile.stop();//Performance counter is released and cleared
+	event::stop_profiling(handle);//Performance counter is released and cleared
 	double throughput = (double)buffer_sizeIn_bytes*NIterations / (cycle_count * 0.8* 1e-3); //bytes per second 
 	std::cout<<"Throughput of the graph: "<<throughput<<" MB/s"<<std::endl;
 	```
 
-4. No `Makefile` change is needed: the profiling API is part of XRT (`-lxrt_coreutil`), which the `cmd_src/Makefile` already links.
+4. Also, do the necessary changes to the `Makefile`, so that the compilation and linking of the host code is successful considering the ADF APIs are included. It is recommended that you replace the `Makefile` with the `Makefile.host_profile`. Make sure to take a backup of the original file before replacing.
 5. Do `make host` and `make package TARGET=hw` to generate the modified hardware, `sd_card.img`.
 6. Program the device with the new hardware image, and observe the following message in the Linux console that prints the throughput of the port `out0`:
 
 	```
 	run mm2s
 	run s2mm
+	Register XRT
 	graph run
 	graph end
 	After MM2S wait
 	After S2MM_1 wait
-	cycle count:2735
-	Throughput of the graph: 1638.03 MB/s
+	cycle count:2965
+	Throughput of the graph: 1510.96 MB/s
 	```
 
  >**NOTE:** The throughput value you got above matches with the value you got during [AIE Simulation](../AIE_Simulation/README.md#Calculating-the-Graph-throughput-using-Graph-output) and [Hardware Emulation](../HW_Emulation/README.md#Calculating-the-Graph-throughput-using-the-Graph-output).
@@ -350,13 +359,7 @@ It can be defined as the average number of bytes produced (or consumed) per seco
 
 #### Profiling to Count Samples Sent and Received
 
-This method can be used to count the number of samples sent or received prior to the graph stall. Replace the contents of the `host.cpp` with `Hardware/sw/host_CountSamples.cpp`, and repeat steps 4-6. The console prints the number of samples received on `out0` (7 iterations x 128 samples):
-
-```
-graph run
-Total number of Samples = 896
-graph end
-```
+This method can be used to count the number of samples sent or received prior to the graph stall. Replace the contents of the `host.cpp` with `Hardware/sw/host_CountSamples.cpp`, and repeat steps 4-6.
 
 Revert back all the changes in source code to exercise other features in this tutorial.
 

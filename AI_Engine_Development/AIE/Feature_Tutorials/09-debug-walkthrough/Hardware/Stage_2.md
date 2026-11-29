@@ -52,7 +52,7 @@ In this tutorial, you learn how to use hardware profiling features to inspect th
 
 ### XRT Flow
 
-1. After the board is powered up, and you see the Linux console after Linux boots up, log in and mount the SD card partition as in [Stage 1](./Stage_1.md#Running-the-Design-on-Hardware), then create a `xrt.ini` file in `/media` using the following lines:
+1. After the board is powered up, and you see the Linux console after PetaLinux boots up, create a `xrt.ini` file on the SD card using the following lines:
 
    ```
    [Debug]
@@ -72,7 +72,7 @@ In this tutorial, you learn how to use hardware profiling features to inspect th
 2. Save the `xrt.ini` file, and it is safe to do power-cycle on the device, whenever you add/edit the `xrt.ini` file to avoid seeing any abnormal results:
 
    ```
-   cd /media
+   cd /run/media/mmcblk0p1
    ./host.exe a.xclbin`
    ```
 
@@ -180,7 +180,7 @@ It is also possible to profile the AI Engine using XSDB both on Linux and bareme
 6. Switch to the Linux console of hardware, and run the application:
 
    ```
-   cd /media
+   cd /run/media/mmcblk0p1
    ./host.exe a.xclbin
    ```
 

@@ -148,7 +148,7 @@ After the design is built, you are ready to run on the hardware board.
 2. Run the application.
 
    ```
-   cd /media
+   cd /run/media/mmcblk0p1
    ./ps_app.exe a.xclbin
    ```
 
@@ -201,7 +201,7 @@ After the design is built, you are ready to run on the hardware board.
 5. After the above `aietrace` start command is run, switch to the hardware Linux console, and run the application.
 
    ```
-   cd /media
+   cd /run/media/mmcblk0p1
    ./host.exe a.xclbin
    ```
 
@@ -328,7 +328,7 @@ This section uses the system project built using the Vitis IDE and launch the ID
 8. After the boot completes, type `ifconfig` in the hardware console. This is required to set up the Linux TCF agent to connect with the host.
 
    ```
-   amd-edf:/media# ifconfig
+   versal-rootfs-common-20231:/run/media/mmcblk0p1# ifconfig
    eth0      Link encap:Ethernet  HWaddr 72:5D:6F:74:88:C9
             UP BROADCAST MULTICAST  MTU:1500  Metric:1
             RX packets:0 errors:0 dropped:0 overruns:0 frame:0
