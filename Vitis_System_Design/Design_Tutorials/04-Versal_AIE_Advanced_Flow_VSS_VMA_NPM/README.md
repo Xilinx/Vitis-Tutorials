@@ -52,8 +52,8 @@ This project demonstrates a complete workflow for integrating AI Engine (AIE) de
 
 ## Prerequisites
 
-- **Version: Vitis 2026.1** 
-- **Version: Vivado 2026.1** 
+- **Version: Vitis 2026.2** 
+- **Version: Vivado 2026.2** 
 - **Versal device** (tested on VEK280)
 
 ## Quick Start
@@ -182,7 +182,7 @@ aie_dummy → vss → platform → link_vma → post_link_iteration → npm
 ## References
 
 - **UG994**: [Vivado IPI with Non-Project Mode](https://docs.amd.com/r/en-US/ug994-vivado-ip-subsystems/Creating-a-Flow-in-Non-Project-Mode)
-- **Vitis Tutorials**: [Versal Vitis Subsystem Flow](https://github.com/Xilinx/Vitis-Tutorials/tree/2025.1/Vitis_System_Design/Design_Tutorials/02-Versal_Vitis_Subsystem_Flow)
+- **Vitis Tutorials**: [Versal Vitis Subsystem Flow](https://github.com/Xilinx/Vitis-Tutorials/tree/2026.2/Vitis_System_Design/Design_Tutorials/02-Versal_Vitis_Subsystem_Flow)
 - **Vitis Documentation**: [Vitis Unified Software Platform Documentation](https://docs.amd.com/)
 
 

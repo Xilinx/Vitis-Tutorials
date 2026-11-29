@@ -1,0 +1,11 @@
+name: VSD_D_04-VSS-NPM
+category: canary
+platform: vek280_base
+flow: versal
+env:
+  build: echo "export XILINX_VITIS=<path_to_Vitis>"
+targets:
+  vek280_build:
+    timeout: 180m
+    memory: 64GB
+    run: make all

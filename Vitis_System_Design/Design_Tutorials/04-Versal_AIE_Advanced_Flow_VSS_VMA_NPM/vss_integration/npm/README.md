@@ -105,6 +105,6 @@ write_hw_platform -fixed -file ./top.xsa  # Exports fixed XSA
 
 **Why read from post_link_iteration**: The block design and custom RTL are created in post_link_iteration. NPM reads these same files but builds them using Non-Project Mode instead of project mode.
 
-<p class="sphinxhide" align="center"><sub>Copyright © 2020–206 Advanced Micro Devices, Inc.</sub></p>
+<p class="sphinxhide" align="center"><sub>Copyright © 2020–2026 Advanced Micro Devices, Inc.</sub></p>
 
 <p class="sphinxhide" align="center"><sup><a href="https://www.amd.com/en/legal/copyright.html">Terms and Conditions</a></sup></p>

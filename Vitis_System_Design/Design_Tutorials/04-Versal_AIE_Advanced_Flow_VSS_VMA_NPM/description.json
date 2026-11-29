@@ -1,6 +1,6 @@
 {
-    "name": "Vitis_System_Design-03-Versal_System_Design_From_Vitis_VSS_to_Vivado_NPM",
-    "description": "03-Versal_System_Design_From_Vitis_VSS_to_Vivado_NPM",
+    "name": "Vitis_System_Design-04-Versal_AIE_Advanced_Flow_VSS_VMA_NPM",
+    "description": "04-Versal_AIE_Advanced_Flow_VSS_VMA_NPM",
     "gui": "false",
     "flow": "versal",
     "platform_allowlist": [ "xilinx_vek280_base_2"],

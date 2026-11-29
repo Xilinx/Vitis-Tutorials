@@ -56,7 +56,3 @@ clean:
 	$(ECHO) "Cleaning VSS build artifacts..."
 	rm -rf v++* *.log _x vss .Xil .ipcache
 
-clean:
-	$(ECHO) "cleaning vss"
-	rm -rf v++* *.log _x vss .Xil .ipcache
-

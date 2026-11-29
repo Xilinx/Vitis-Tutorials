@@ -1,11 +1,11 @@
 #******************************************************************************
 # Copyright (C) 2020-2022 Xilinx, Inc. All rights reserved.
-# Copyright (C) 2022-2024 Advanced Micro Devices, Inc. All rights reserved.
+# Copyright (C) 2022-2026 Advanced Micro Devices, Inc. All rights reserved.
 # SPDX-License-Identifier: MIT
 #******************************************************************************
 
 ################################################################
-# This is a generated script based on design: xilinx_vck190_base
+# This is a generated script based on design: xilinx_vek280_base
 
 #
 # Though there are limitations about the generated script,

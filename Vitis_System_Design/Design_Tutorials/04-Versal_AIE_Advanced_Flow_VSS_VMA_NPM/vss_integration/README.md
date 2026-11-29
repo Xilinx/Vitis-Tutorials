@@ -28,8 +28,8 @@ This directory contains its own Makefile (`vss_integration/Makefile`) that orche
 
 ## Prerequisites
 
-- **Vitis 2025.2** or later
-- **Vivado 2025.2** or later  
+- **Vitis 2026.2** or later
+- **Vivado 2026.2** or later  
 - **Versal device** (tested on VEK280)
 - Valid licenses for AI Engine development
 - **Required**: Build `libadf.a` in `../aie_dummy/` before starting VSS integration
@@ -141,7 +141,7 @@ aie_dummy (libadf.a)
 
 4. **Vivado import errors**
    - Verify VMA file exists: `link_vma/post_link.vma`
-   - Check Vivado version compatibility (2025.2+)
+   - Check Vivado version compatibility (2026.2+)
 
 5. **NPM build fails**
    - Ensure post_link_iteration step completed successfully
@@ -163,13 +163,11 @@ make -C npm clean
 
 ## Additional Resources
 
-- **Path Optimization**: See [../PATH_OPTIMIZATION.md](../PATH_OPTIMIZATION.md) for path management details
 - **Subdirectory READMEs**: Each step has detailed documentation in its respective directory
 
 ## Implementation Notes
 
 - **AIE-only design**: This implementation focuses on AIE-only design (no PL kernels)
-- **Path variables**: All paths use variables for maintainability (see PATH_OPTIMIZATION.md)
 - **Modular structure**: Each step is independent and can be built separately
 
 <p class="sphinxhide" align="center"><sub>Copyright © 2026 Advanced Micro Devices, Inc</sub></p>
