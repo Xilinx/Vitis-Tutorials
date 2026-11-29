@@ -8,6 +8,7 @@
 #include <stdint.h>
 #include <fstream>
 #include <cstring>
+#include <iostream>
 #include <unistd.h>
 #include "data.h"
 
@@ -15,10 +16,8 @@
 #include "experimental/xrt_graph.h"
 #include "experimental/xrt_ip.h"
 #include "xrt/xrt_aie.h"
-#include "xrt/xrt_error_code.h"
 #include "xrt/experimental/xrt_error.h"
 
-#include "xrt.h"
 
 #define SAMPLES 128
 #define NIterations 7

@@ -8,6 +8,7 @@
 #include <stdint.h>
 #include <fstream>
 #include <cstring>
+#include <iostream>
 #include "data.h"
 #include <unistd.h>
 
@@ -15,11 +16,7 @@
 #include "experimental/xrt_graph.h"
 #include "experimental/xrt_ip.h"
 #include "xrt/xrt_aie.h"
-#include "../aie/graph.cpp"
 
-// This is used for the PL Kernels
-#include "xrt.h"
-#include "adf/adf_api/XRTConfig.h"
 
 #define SAMPLES 128
 #define NIterations 7
@@ -31,7 +28,6 @@ int main(int argc, char* argv[])
     	if(device == nullptr)
 		throw std::runtime_error("No valid device handle found. Make sure using right xclOpen index.");
     	auto xclbin_uuid = device.load_xclbin(xclbinFile);
-	auto dhdl = xrtDeviceOpenFromXcl(device);
 
     	int bytes_per_iteration = SAMPLES * 4;//int32 datatype => 4 bytes 
 	int size_in_bytes = NIterations * bytes_per_iteration;
@@ -78,22 +74,18 @@ int main(int argc, char* argv[])
 	// graph execution for AIE
 	//////////////////////////////////////////	
 	
-	adf::registerXRT(dhdl, xclbin_uuid.get());
-	std::cout<<"Register XRT"<<std::endl;
+	auto cghdl = xrt::graph(device, xclbin_uuid, "mygraph");
+	xrt::aie::profiling profile(device);
 	
 	const int buffer_sizeIn_bytes = 512;
-	event::handle handle = event::start_profiling(mygraph.out0,event::io_stream_start_to_bytes_transferred_cycles,buffer_sizeIn_bytes*NIterations);
-	if(handle==event::invalid_handle){
-		printf("ERROR:Invalid handle. Only two performance counter in a AIE-PL interface tile\n");
-		return 1;
-	}
+	profile.start(xrt::aie::profiling::profiling_option::io_stream_start_to_bytes_transferred_cycles, "mygraph.out0", "", buffer_sizeIn_bytes*NIterations);
 
 	printf("graph run\n");
-	mygraph.run(NIterations);
+	cghdl.run(NIterations);
 	
 	
 
-	mygraph.end();
+	cghdl.end();
 	printf("graph end\n");	
 	
 	
@@ -111,10 +103,10 @@ int main(int argc, char* argv[])
 	s2mm_1_rhdl.wait();
 	printf("After S2MM_1 wait\n");	
 
-	long long cycle_count = event::read_profiling(handle);
+	long long cycle_count = profile.read();
 	std::cout<<"cycle count:"<<cycle_count<<std::endl;
 	
-	event::stop_profiling(handle);//Performance counter is released and cleared
+	profile.stop();//Performance counter is released and cleared
 	double throughput = (double)buffer_sizeIn_bytes*NIterations / (cycle_count * 0.8* 1e-3); //bytes per second	
 	std::cout<<"Throughput of the graph: "<<throughput<<" MB/s"<<std::endl;
 	

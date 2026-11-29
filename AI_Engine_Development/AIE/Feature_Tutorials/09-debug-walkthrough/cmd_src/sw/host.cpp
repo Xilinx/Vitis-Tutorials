@@ -14,7 +14,6 @@
 #include "experimental/xrt_graph.h"
 #include "experimental/xrt_ip.h"
 #include "xrt/xrt_aie.h"
-#include "xrt.h"
 
 #define SAMPLES 128
 #define NIterations 7

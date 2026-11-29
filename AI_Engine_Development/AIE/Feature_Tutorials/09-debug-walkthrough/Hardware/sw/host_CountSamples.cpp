@@ -8,16 +8,14 @@
 #include <stdint.h>
 #include <fstream>
 #include <cstring>
+#include <iostream>
 #include "data.h"
 
 #include "experimental/xrt_kernel.h"
 #include "experimental/xrt_graph.h"
 #include "experimental/xrt_ip.h"
 #include "xrt/xrt_aie.h"
-#include "../aie/graph.cpp"
 
-#include "xrt.h"
-#include "adf/adf_api/XRTConfig.h"
 
 #define SAMPLES 128
 #define NIterations 7
@@ -29,7 +27,6 @@ int main(int argc, char* argv[])
     	if(device == nullptr)
 		throw std::runtime_error("No valid device handle found. Make sure using right xclOpen index.");
     	auto xclbin_uuid = device.load_xclbin(xclbinFile);
-	auto dhdl = xrtDeviceOpenFromXcl(device);
 
     	int bytes_per_iteration = SAMPLES * 4;//int32 datatype => 4 bytes 
 	int size_in_bytes = NIterations * bytes_per_iteration;
@@ -77,28 +74,24 @@ int main(int argc, char* argv[])
 	//////////////////////////////////////////	
 	
 	//auto cghdl = xrt::graph(device,xclbin_uuid,"mygraph");
-	adf::registerXRT(dhdl, xclbin_uuid.get());
-	std::cout<<"Register XRT"<<std::endl;
+	auto cghdl = xrt::graph(device, xclbin_uuid, "mygraph");
+	xrt::aie::profiling profile(device);
 	
 	//Event API's to count the number of samples received from the AI Engine port prior to a graph stall
-	event::handle handle_SampleCount = event::start_profiling(mygraph.out0, event::io_stream_running_event_count);
-	if(handle_SampleCount==event::invalid_handle){
-    		printf("ERROR:Invalid handle. Only two performance counter in a AIE-PL interface tile\n");
-    	return 1;
-}
+	profile.start(xrt::aie::profiling::profiling_option::io_stream_running_event_count, "mygraph.out0", "", 0);
 	
 	printf("graph run\n");
-	mygraph.run(NIterations);
+	cghdl.run(NIterations);
 
 	//stop-profiling	
 
-	mygraph.wait();
-	long long cycle_count = event::read_profiling(handle_SampleCount);
-	printf("Total number of Samples = %d\n", cycle_count);
-	event::stop_profiling(handle_SampleCount);//Performance counter is released and cleared
+	cghdl.wait();
+	long long cycle_count = profile.read();
+	printf("Total number of Samples = %lld\n", cycle_count);
+	profile.stop();//Performance counter is released and cleared
 	
 
-	mygraph.end();
+	cghdl.end();
 	printf("graph end\n");	
 	
 	

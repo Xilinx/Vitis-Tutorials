@@ -15,7 +15,7 @@
 
 # AI Engine Debug Walkthrough Tutorial - From Simulation to Hardware
 
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
 ## Introduction
 
@@ -34,16 +34,28 @@ Techniques to uncover both functional and performance level bugs are described i
 
 Source level debug includes visibility into the register contents view, variable values view, breakpoints view. This necessitates a GUI. The Vitis integrated design environment (IDE) tool supports these debug requirements. This tutorial shows how to use the Vitis IDE to manage these challenges, and covers additional tools and methodologies to assist with your design debug.
 
->**IMPORTANT**: Before beginning the tutorial, install the Vitis 2026.1 software. The Vitis release includes all embedded base platforms, including the VCK190 base platform used in this tutorial. Download the Common Images for Embedded Vitis Platforms from: <https://www.xilinx.com/support/download/index.html/content/xilinx/en/downloadNav/embedded-platforms/2026.1.html>.
+>**IMPORTANT**: Before beginning the tutorial, install the Vitis 2026.2 software. The Vitis release includes the embedded base platforms, including the VCK190 base platform (`vck190_base`) used in this tutorial. This tutorial uses the Embedded Development Framework (EDF), which replaces the PetaLinux common images. Download the EDF artifacts for VCK190 from the [AMD EDF downloads page](https://edf.docs.amd.com/en/latest/downloads-and-release-notes.html).
 
-The `common image` package contains a prebuilt Linux kernel and root file system. You can use  it with a Versal adaptive SoC board for embedded design development using Vitis. Before starting this tutorial, run the following steps:
+Before starting this tutorial, run the following steps:
 
-1. Go to the directory where you unzipped the Versal Common Image package.
-2. In a Bash shell, run `/Common Images Dir/xilinx-versal-common-v2026.1/environment-setup-cortexa72-cortexa53-amd-linux script`. This script sets up the `SDKTARGETSYSROOT` and `CXX` variables. If the script is not present, run `/Common Images Dir/xilinx-versal-common-v2026.1/sdk.sh`.
-3. Set `ROOTFS` and `IMAGE` to point to the `rootfs.ext4` and `Image` files located in the `/Common Images Dir/xilinx-versal-common-v2026.1` directory.
-4. Set the PLATFORM_REPO_PATHS environment variable to `$XILINX_VITIS/base_platforms`.
+1. Create a directory for the EDF artifacts and point `YOCTO_ARTIFACTS` to it:
 
-This tutorial targets a 2026.1 VCK190 production board.
+    ```bash
+    mkdir -p <path-to-artifacts>/yocto_artifacts
+    export YOCTO_ARTIFACTS=<path-to-artifacts>/yocto_artifacts
+    ```
+
+2. Run the EDF application SDK installer (`amd-edf-glibc-x86_64-meta-edf-app-sdk-cortexa72-cortexa53-amd-cortexa72-common-toolchain-*.sh`) and install it into `$YOCTO_ARTIFACTS/amd-cortexa72-common_meta-edf-app-sdk/sdk`. The Makefile takes the sysroot and cross-compiler from it.
+3. For hardware emulation, extract the VCK190 QEMU prebuilt images into `$YOCTO_ARTIFACTS`:
+
+    ```bash
+    tar xzf amd-cortexa72-common_vck190_qemu_prebuilt.tar.gz -C $YOCTO_ARTIFACTS/
+    ```
+
+4. For hardware, download the VCK190 EDF platform disk image (`edf-platform-disk-image-amd-cortexa72-common+versal-vck190-multidomain.rootfs.wic.xz`) into `$YOCTO_ARTIFACTS/versal-vck190-multidomain_edf-platform-disk-image/`. `make package TARGET=hw` writes the design into a copy of it, `sw/sd_card.img`.
+5. Source the Vitis `settings64.sh`. The Makefile uses the platform `$XILINX_VITIS/base_platforms/vck190_base/vck190_base.xpfm`.
+
+This tutorial targets a 2026.2 VCK190 production board.
 
 ## Example Design: Peak Detector
 
