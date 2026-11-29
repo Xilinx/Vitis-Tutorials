@@ -15,7 +15,7 @@
 
 # Post-Link Recompile of an AI Engine Application
 
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
 
 ## Introduction
@@ -36,16 +36,27 @@ In the second case, you use the `.xsa` file generated during the link stage as t
 This tutorial details all the steps to perform hardware emulation (`hw_emu`), but it also supports the hardware implementation flow by changing the compilation target.
 
 
-**IMPORTANT**: Before beginning the tutorial, make sure that you have installed the Vitis 2026.1 software. The Vitis release includes all the embedded base platforms including the VCK190 base platform that this tutorial uses. Download the Common Images for Embedded Vitis Platforms from this link [https://www.xilinx.com/support/download/index.html/content/xilinx/en/downloadNav/embedded-platforms/2026.1.html](https://www.xilinx.com/support/download/index.html/content/xilinx/en/downloadNav/embedded-platforms/2026.1.html).
-The ‘common image’ package contains a prebuilt Linux kernel and root file system that you can use with the Versal board for embedded design development using Vitis.
+**IMPORTANT**: Before beginning the tutorial, make sure that you have installed the Vitis 2026.2 software. The Vitis release includes the embedded base platforms, including the VCK190 base platform (`vck190_base`) that this tutorial uses. This tutorial uses the Embedded Development Framework (EDF), which replaces the PetaLinux common images. Download the EDF artifacts for VCK190 from the [AMD EDF downloads page](https://edf.docs.amd.com/en/latest/downloads-and-release-notes.html).
 Before starting this tutorial, run the following steps:
 
-1. Go to the directory where you have unzipped the Versal Common Image package.
-2. In a Bash shell, run the `/Common Images Dir/xilinx-versal-common-v2026.1/environment-setup-cortexa72-cortexa53-amd-linux` script. This script sets up the `SDKTARGETSYSROOT` and `CXX` variables. If the script is not present, run the `/Common Images Dir/xilinx-versal-common-v2026.1/sdk.sh`.
-3. Set up your `ROOTFS`, and `IMAGE` to point to the `rootfs.ext4` and `Image` files located in the `/Common Images Dir/xilinx-versal-common-v2026.1` directory.
-4. Set up your `PLATFORM_REPO_PATHS` environment variable to `$XILINX_VITIS/base_platforms/`.
+1. Create a directory for the EDF artifacts and point `YOCTO_ARTIFACTS` to it:
 
-This tutorial targets the VCK190 production board for 2026.1 version.
+    ```bash
+    mkdir -p <path-to-artifacts>/yocto_artifacts
+    export YOCTO_ARTIFACTS=<path-to-artifacts>/yocto_artifacts
+    ```
+
+2. Run the EDF application SDK installer (`amd-edf-glibc-x86_64-meta-edf-app-sdk-cortexa72-cortexa53-amd-cortexa72-common-toolchain-*.sh`) and install it into `$YOCTO_ARTIFACTS/amd-cortexa72-common_meta-edf-app-sdk/sdk`. The Makefiles take the sysroot and cross-compiler from it.
+3. For hardware emulation, extract the VCK190 QEMU prebuilt images into `$YOCTO_ARTIFACTS`:
+
+    ```bash
+    tar xzf amd-cortexa72-common_vck190_qemu_prebuilt.tar.gz -C $YOCTO_ARTIFACTS/
+    ```
+
+4. For the hardware flow, download the VCK190 EDF platform disk image (`edf-platform-disk-image-amd-cortexa72-common+versal-vck190-multidomain.rootfs.wic.xz`), write it to an SD card, then copy the `BOOT.bin` that `v++ -p` generates to the first (boot) partition and `host.exe`, `a.xclbin` and `Files/embedded_exec.sh` to the second partition.
+5. Source the Vitis `settings64.sh`. The Makefiles use the platform `$XILINX_VITIS/base_platforms/vck190_base/vck190_base.xpfm`.
+
+This tutorial targets the VCK190 production board for 2026.2 version.
 
 The sub-directory `Files` contains all the source files necessary for this tutorial.
 

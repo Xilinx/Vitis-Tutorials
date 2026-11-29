@@ -7,12 +7,12 @@
 
 # Makefile input options
 TARGET ?= hw_emu
-PFM_NAME ?= xilinx_vck190_base_202620_1
+PFM_NAME ?= vck190_base
 
 #Directories
 FILES_DIR ?= ../../Files
 DATA_DIR := $(FILES_DIR)/data
-PLATFORM_DIR := ${PLATFORM_REPO_PATHS}
+PLATFORM_DIR := ${XILINX_VITIS}/base_platforms
 AIE:= $(FILES_DIR)/AIE
 PL:=$(FILES_DIR)/PL
 HwLink:=$(FILES_DIR)/HwLink
@@ -47,6 +47,8 @@ VPP_LINK_FLAGS := -l --platform $(BASE_PLATFORM) $(KERNEL_XO) $(GRAPH_O) -t $(TA
 
 
 .ONESHELL:
+# With .ONESHELL each recipe is one shell script: -e makes any failing line fail the target
+.SHELLFLAGS := -ec
 .PHONY: clean all kernels aie  link
 
 phase1: clean  kernels aie link
@@ -62,20 +64,6 @@ __check_defined = \
 	$(if $(value $1),, \
 		$(error Undefined $1$(if $2, ($2))))
 
-guard-PLATFORM_REPO_PATHS:
-	$(call check_defined, PLATFORM_REPO_PATHS, Set your where you downloaded xilinx_vck190_base_202620_1)
-
-guard-ROOTFS:
-	$(call check_defined, ROOTFS, Set to: xilinx-versal-common-v2025.2/rootfs.ext4)
-
-guard-IMAGE:
-	$(call check_defined, IMAGE, Set to: xilinx-versal-common-v2025.2/Image)
-
-guard-CXX:
-	$(call check_defined, CXX, Run: xilinx-versal-common-v2025.2/environment-setup-aarch64-xilinx-linux)
-
-guard-SDKTARGETSYSROOT:
-	$(call check_defined, SDKTARGETSYSROOT, Run: xilinx-versal-common-v2025.2/environment-setup-aarch64-xilinx-linux)
 
 
 ########################################################

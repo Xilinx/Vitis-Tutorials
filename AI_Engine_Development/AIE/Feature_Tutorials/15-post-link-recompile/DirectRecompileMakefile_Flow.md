@@ -53,33 +53,35 @@ In the terminal, type `make clean phase1`. All the required stages (`kernels`, `
 
 Check the placement of the AI Engine kernels using an AMD Vitis&trade; Analyzer and opening the `graph.aiecompile_summary` file.
 
-**Note:** The hardware emulation does not launch automatically. Launch it manually:
-
-
+`make run_emu` boots QEMU, logs in and runs the application for you. To run it yourself in the QEMU console, log in as `amd-edf` (password `amd-edf`; you are asked to set a new password on the first login), then:
 
 ```
-cd /run/media/mmcblk0p1
-./host.exe a.xclbin
+sudo su
+mount /dev/mmcblk0p2 /media
+cd /media
+./embedded_exec.sh
 ```
 
 At the end of the simulation, the following message displays:
 
 ```
+XAIEFAL: INFO: Resource group Avail is created.
+XAIEFAL: INFO: Resource group Static is created.
+XAIEFAL: INFO: Resource group Generic is created.
+Input memory virtual addr 0x0xffff94ea4000x
+Output memory virtual addr 0x0xffff94ea2000x
+run mm2s
+run s2mm
+run polar_clip
+graph run
+graph end
 mm2s (DataIn1) completed with status(4)
-[59672.228524] zocl-drm axi:zyxclmm_drm:  ffff0008003cd410 kds_del_context: Client pid(2424) del context CU(0x1)
 polar_clip completed with status(4)
-[59672.230697] zocl-drm axi:zyxclmm_drm:  ffff0008003cd410 kds_del_context: Client pid(2424) del context CU(0x2)
-s2mm (DataOut1) completed with status(4)
-[59674.351664] zocl-drm axi:zyxclmm_drm:  ffff0008003cd410 kds_del_context: Client pid(2424) del context CU(0xffffffff)
-[59674.353188] zocl-drm axi:zyxclmm_drm:  ffff0008003cd410 kds_del_context: Client pid(2424) del context CU(0x0)
+s2mm completed with status(4)
 TEST PASSED
-Releasing remaining XRT objects...
-[59674.355157] [drm] bitstream 8ae06494-3226-bda4-94c7-906e136725ad unlocked, ref=0
-[59674.452197] zocl-drm axi:zyxclmm_drm: zocl_destroy_client: client exits pid(2424)
-root@versal-rootfs-common-20231:/run/media/mmcblk0p1#
 ```
 
-You can get out of QEMU by hitting **Ctrl** + **a x**.
+`make run_emu` then exits QEMU. If you started the application yourself, exit QEMU by pressing **Ctrl** + **a x**.
 
 
 ## Phase 2: Recompile the AI Engine Application, Package the New System, and Rerun Hardware Emulation
@@ -140,11 +142,13 @@ Run `make phase2` to go over all steps. Simulate the design as in phase 1. Expec
 
 4. Open a serial terminal connected to the right COM port of your VCK190 and switch on your board.
 
-5. After the system boots, change the directory before launching the PS application.
+5. After the system boots, log in as `amd-edf` (password `amd-edf`; you are asked to set a new password on the first login). Switch to root and mount the partition that holds the design files before launching the PS application.
 
 ```
-cd /run/media/mmcblk0p1
-./host.exe a.xclbin
+sudo su
+mount /dev/mmcblk0p2 /media
+cd /media
+./embedded_exec.sh
 ```
 
 
