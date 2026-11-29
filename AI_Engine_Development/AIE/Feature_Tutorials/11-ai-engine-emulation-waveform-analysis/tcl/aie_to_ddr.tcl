@@ -14,7 +14,7 @@ set s2mm_intf [get_objects -r $scope_path/VitisRegion/s2mm_1/* -filter {type==pr
 add_wave -into $S2MM $s2mm_intf
 
 set DDR4 [add_wave_group DDR4]
-set ddr4_intf [get_objects -r $scope_path/noc_ddr4/S00_AXI -filter {type==proto_inst}]
+set ddr4_intf [get_objects -r $scope_path/noc_ddr/S00_AXI -filter {type==proto_inst}]
 add_wave -into $DDR4 $ddr4_intf
 
 set AIENGINE [add_wave_group AIENGINE]
@@ -22,8 +22,6 @@ set aie_intf [get_objects -r $scope_path/ai_engine_0/M00_AXIS -filter {type==pro
 add_wave -into $AIENGINE $aie_intf
 
 set CIPS_NOC [add_wave_group CIPS_NOC]
-set cips_intf [get_objects -r $scope_path/cips_noc/*S00_AXI*tlm -filter {type==proto_inst}]
+set cips_intf [get_objects -r $scope_path/Master_NoC/S00_AXI -filter {type==proto_inst}]
 add_wave -into $CIPS_NOC $cips_intf
 
-set cips_intf [get_objects -r $scope_path/cips_noc/*M00_AXI*tlm -filter {type==proto_inst}]
-add_wave -into $CIPS_NOC $cips_intf

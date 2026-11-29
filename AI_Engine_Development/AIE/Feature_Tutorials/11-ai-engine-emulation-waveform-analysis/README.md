@@ -15,7 +15,7 @@
 
 # Versal Emulation Waveform Analysis
 
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
 ## Introduction
 
@@ -25,16 +25,27 @@ This tutorial demonstrates how you can use the AMD Vivado™ Design Suite logic 
 
 It is strongly recommended to go through the **Versal Integration Tutorial** and the **Versal System Design Clocking Tutorial** before running this tutorial.
 
-**IMPORTANT**: Before beginning the tutorial, Install the Vitis 2026.1 software. The Vitis release includes all the embedded base platforms including the VCK190 base platform used in this tutorial. Also download the Common Images for Embedded Vitis Platforms from [this link](https://www.xilinx.com/support/download/index.html/content/xilinx/en/downloadNav/embedded-platforms/2026.1.html). The common image package contains a prebuilt Linux kernel and root file system. You can use this with the Versal board for embedded design development using Vitis.
+**IMPORTANT**: Before beginning the tutorial, install the Vitis 2026.2 software. The Vitis release includes the embedded base platforms, including the VCK190 base platform (`vck190_base`) used in this tutorial. This tutorial uses the Embedded Development Framework (EDF), which replaces the PetaLinux common images. Hardware emulation needs two EDF artifacts for VCK190: the application SDK (sysroot and cross-compiler) and the QEMU prebuilt images. Download them from the [AMD EDF downloads page](https://edf.docs.amd.com/en/latest/downloads-and-release-notes.html).
 
 Before starting this tutorial run the following steps:
 
-1. Go to the directory where you have unzipped the Versal Common Image package.
-2. In a Bash shell run the `/Common Images Dir/xilinx-versal-common-v2026.1/environment-setup-cortexa72-cortexa53-amd-linux` script. This script sets up the `SDKTARGETSYSROOT` and `CXX` variables. If the script is not present, you must run the `/Common Images Dir/xilinx-versal-common-v2026.1/sdk.sh`.
-3. Set up your `ROOTFS` and `IMAGE` to point to the `rootfs.ext4` and `Image` files located in the `/Common Images Dir/xilinx-versal-common-v2026.1` directory.
-4. Set up your `PLATFORM_REPO_PATHS` environment variable to `$XILINX_VITIS/base_platforms/`.
+1. Create a directory for the EDF artifacts and point `YOCTO_ARTIFACTS` to it:
 
-This tutorial targets VCK190 production board for 2026.1 version.
+    ```bash
+    mkdir -p <path-to-artifacts>/yocto_artifacts
+    export YOCTO_ARTIFACTS=<path-to-artifacts>/yocto_artifacts
+    ```
+
+2. Run the EDF application SDK installer (`amd-edf-glibc-x86_64-meta-edf-app-sdk-cortexa72-cortexa53-amd-cortexa72-common-toolchain-*.sh`) and install it into `$YOCTO_ARTIFACTS/amd-cortexa72-common_meta-edf-app-sdk/sdk`.
+3. Extract the VCK190 QEMU prebuilt images into `$YOCTO_ARTIFACTS`:
+
+    ```bash
+    tar xzf amd-cortexa72-common_vck190_qemu_prebuilt.tar.gz -C $YOCTO_ARTIFACTS/
+    ```
+
+4. Source the Vitis `settings64.sh`. The Makefile takes the sysroot and cross-compiler from the EDF SDK in `$YOCTO_ARTIFACTS`, and the platform from `$XILINX_VITIS/base_platforms/vck190_base/vck190_base.xpfm`.
+
+This tutorial targets VCK190 production board for 2026.2 version.
 
 ## Objectives
 
@@ -98,6 +109,8 @@ In the following diagram, the CIPS, NoC, and AI Engine are modeled in SystemC.
 
 4. Close the text file.
 
+    `make aiesim` also writes `aiesim_options_hw_emu.txt`, the same options without `AIE_PROFILE`. Hardware emulation uses that copy: in Vitis 2026.2, AI Engine profiling in hardware emulation is deprecated, and the emulator fails to start when `AIE_PROFILE` is set. The VCD trace (`AIE_DUMP_VCD`) still works.
+
     **NOTE**: To view all the `aiesim_option.txt` values, refer to [Reusing AI Engine Simulator Options](https://docs.amd.com/r/en-US/ug1076-ai-engine-environment/Reusing-AI-Engine-Simulator-Options).
 
 5. Run the rest of the build process using the following commands.
@@ -113,10 +126,16 @@ In the following diagram, the CIPS, NoC, and AI Engine are modeled in SystemC.
 
 After the building and packaging of the design is complete, you can run hardware emulation on your design. Make sure that `launch_hw_emu.sh` is in the `sw` directory.
 
-1. To launch emulation with the XSIM Waveform GUI, run the following command.
+The EDF QEMU boots from an SD card image. Copy the EDF QEMU prebuilt images into `sw/edf_qemu_images` and add this design's `BOOT.bin`, `host.exe`, `a.xclbin`, `embedded_exec.sh` and `data` folder to the SD card image:
+
+```bash
+make prepare_emu
+```
+
+1. To launch emulation with the XSIM Waveform GUI, run the following command from the `sw` directory.
 
     ```bash
-    ./launch_hw_emu.sh -g -aie-sim-options ../aiesimulator_output/aiesim_options.txt
+    ./launch_hw_emu.sh -g -aie-sim-options ../aiesimulator_output/aiesim_options_hw_emu.txt -qemu-config edf_qemu_images/combined.qemuboot.conf
     ```
 
     OR
@@ -141,7 +160,7 @@ After the building and packaging of the design is complete, you can run hardware
    in `xsc_report.log file`, for example, `sw/sim/behav_waveform/xsim/xsc_report.log`.
 
     ```bash
-    ./launch_hw_emu.sh -g -aie-sim-options ../aiesimulator_output/aiesim_options.txt -xtlm-aximm-log
+    ./launch_hw_emu.sh -g -aie-sim-options ../aiesimulator_output/aiesim_options_hw_emu.txt -qemu-config edf_qemu_images/combined.qemuboot.conf -xtlm-aximm-log
     ```
 
     The terminal shows the following.
@@ -183,7 +202,7 @@ After the building and packaging of the design is complete, you can run hardware
     remove_wave -of [get_wave_config] [get_waves -of [get_wave_config] -regexp ".*"]
 
     ## Set the appropriate paths based upon the platform being used
-    set scope_path "/vitis_design_wrapper_sim_wrapper/vitis_design_wrapper_i/vitis_design_i"
+    set scope_path "/vitis_design_wrapper/vitis_design_i"
 
     ## Create a wave group called CIPS and add all signals for the CIPS_0 to it
     set CIPS [add_wave_group CIPS]
@@ -192,22 +211,22 @@ After the building and packaging of the design is complete, you can run hardware
 
     ## Create a wave group called NOISE and add all signals of the random_noise_1 to it
     set NOISE [add_wave_group NOISE]
-    set noise_intf [get_objects -r $scope_path/random_noise_1/* -filter {type==proto_inst}]
+    set noise_intf [get_objects -r $scope_path/VitisRegion/random_noise_1/* -filter {type==proto_inst}]
     add_wave -into $NOISE $noise_intf
 
     ## Create a wave group called S2MM and add all signals of the S2MM kernel to it
     set S2MM [add_wave_group S2MM]
-    set s2mm_intf [get_objects -r $scope_path/s2mm_1/* -filter {type==proto_inst}]
+    set s2mm_intf [get_objects -r $scope_path/VitisRegion/s2mm_1/* -filter {type==proto_inst}]
     add_wave -into $S2MM $s2mm_intf
 
-    ## Create a wave group called CIPS_NOC and all signals of the CIPS NoC to it
+    ## Create a wave group called CIPS_NOC and add all signals of the CIPS NoC (Master_NoC) to it
     set CIPS_NOC [add_wave_group CIPS_NOC]
-    set cips_intf [get_objects -r $scope_path/cips_noc/* -filter {type==proto_inst}]
+    set cips_intf [get_objects -r $scope_path/Master_NoC/* -filter {type==proto_inst}]
     add_wave -into $CIPS_NOC $cips_intf
 
-    ## Create a wave group called DDR4 and all signals to/from DDR4
+    ## Create a wave group called DDR4 and add all signals to/from DDR4 (noc_ddr)
     set DDR4 [add_wave_group DDR4]
-    set ddr4_intf [get_objects -r $scope_path/noc_ddr4/* -filter {type==proto_inst}]
+    set ddr4_intf [get_objects -r $scope_path/noc_ddr/* -filter {type==proto_inst}]
     add_wave -into $DDR4 $ddr4_intf
 
     ## Create a wave group called AIENGINE and all signals of the AI Engine block to it
@@ -244,29 +263,24 @@ A great benefit of having a waveform viewer showing live data is that you can vi
 
 1. Click the **Run All** button (![run all](./images/run_all.png)).
 
-2. Click back to the terminal where `./launch_hw_emu.sh` was launched. The QEMU instance has begun booting and when the following messages display, QEMU launch is complete.
+2. Click back to the terminal where `./launch_hw_emu.sh` was launched. The QEMU instance has begun booting. QEMU launch is complete when the login prompt displays:
 
     ```text
-    versal-rootfs-common-20222 login: root (automatic login)
+    AMD Embedded Development Framework Linux distribution 26.11+release-S11071327 amd-edf ttyAMA0
 
-	petalinux
-	[   53.752390] audit: type=1006 audit(1666762798.812:2): pid=585 uid=0 old-auid=4294967295 auid=0 tty=(none) old-ses=4294967295 ses=1 res=1
-	[   53.753038] audit: type=1300 audit(1666762798.812:2): arch=c00000b7 syscall=64 success=yes exit=1 a0=8 a1=ffffc55ea440 a2=1 a3=ffff94b186b0 items=0 ppid=1 pid=585 auid=0 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=1 comm="(systemd)" exe="/lib/systemd/systemd" key=(null)
-	[   53.753819] audit: type=1327 audit(1666762798.812:2): proctitle="(systemd)"
-                                                                                                                                   	 ^root@versal-rootfs-common-20222:~# mount /dev/mmcblk0p1 /mnt
-	root@versal-rootfs-common-20222:~# cd /mnt
-	root@versal-rootfs-common-20222:/mnt#  ls
-	BOOT.BIN          a.xclbin          data              host.exe
-	Image             boot.scr          embedded_exec.sh
+    amd-edf login:
     ```
 
-3. Press **Enter** a few times to clear these messages. The following prompt displays.
-
-   Type in the following commands to launch the tutorial application.
+3. Log in with user name `amd-edf` and password `amd-edf`. On the first login, you are asked to set a new password. Then switch to root, mount the SD card partition that holds the design files, and launch the tutorial application:
 
     ```bash
-    ./host.exe a.xclbin
+    sudo su
+    mount /dev/mmcblk0p2 /media
+    cd /media
+    ./embedded_exec.sh
     ```
+
+    `embedded_exec.sh` sets `XILINX_XRT` and runs `./host.exe a.xclbin`. The application prints `TEST PASSED` when it completes.
 
     **NOTE**: This can take some time to complete because hardware emulation is collecting profiling and value change dump (VCD) data.
 
@@ -298,7 +312,7 @@ The first key step to make sure emulation is operating correctly is making sure 
 
     Expand these signals, and notice that the NoC and the CIPS signals are all matched. This is showing that the CIPS is transferring configuration information to the PMC. These signals are TLM signals because the blocks of the device they are targeting are modeled in SystemC. In this view, a wide colored block might not be one transaction (because it is a ***us*** timescale), so zoom in, and notice there are more transactions occurring in a short amount of time.
 
-    Looking at the last interface, ***vitis_design_ai_engine_0_0_S00_AXI_tlm***, the majority of the transactions are writes. These are configuring the AI Engine to the graph created in **Step 1**. These writes are specific to the Configuration Data Objects (CDO) that are commands passed to the PLM to configure the device, and in this interface, the AI Engine.
+    Looking at the last interface, ***ai_engine_0/S00_AXI***, the majority of the transactions are writes. These are configuring the AI Engine to the graph created in **Step 1**. These writes are specific to the Configuration Data Objects (CDO) that are commands passed to the PLM to configure the device, and in this interface, the AI Engine.
 
 3. Zoom the window to full by clicking the mouse on the lower right side, and drag to the upper left.
 
@@ -332,7 +346,7 @@ After bootup and device configuration, the application can begin to run. In this
 
     Notice that the `s_axi_control` has a read transaction slightly after the second transaction has started of the ***FPD*** interface.
 
-3. Expand the **vitis_design_CIPS_0_0_M_AXI_FPD_tlm** interface and the **Outstanding Reads**, and you see a **Row 0**. If you move the mouse over the **#3** or **#4**, a context help menu shows you some signal information on where data is transferring. Notice the `ARADDR` value of `0xa4060000` for **#3** and `0xa4050000` for **#4**, and understand that this is the address to the PL kernels that the Vitis linker autoassigns it during linking. From the host code, you can determine that these kernels are activated before the AI Engine, soon after the application starts, so it is safe to assume these signals start them. Remember that these kernels are simpler than others—more complex kernels result in different transactions.
+3. Expand the **CIPS_0/M_AXI_FPD** interface and the **Outstanding Reads**, and you see a **Row 0**. If you move the mouse over the **#3** or **#4**, a context help menu shows you some signal information on where data is transferring. Notice the `ARADDR` value of `0xa4060000` for **#3** and `0xa4050000` for **#4**, and understand that this is the address to the PL kernels that the Vitis linker autoassigns it during linking. From the host code, you can determine that these kernels are activated before the AI Engine, soon after the application starts, so it is safe to assume these signals start them. Remember that these kernels are simpler than others—more complex kernels result in different transactions.
 
 4. Zoom to fit by clicking the **Zoom Fit** button (![zoom fit](./images/zoom_to_fit.png)). Expand the ***NOISE*** group and expand ***Out_r***.
 
@@ -388,11 +402,11 @@ After the RTP update sends, you can start to see output data writing to DDR memo
 
     ![AIE to DDR](./images/aie_to_ddr.png)
 
-    Notice the transactions in green are slightly ahead of the tan. This means those signals are going first. The datapath is the AI Engine kernel to the interface tile, then to the **AIENGINE/M00_AXIS** interface. Notice how **AIENGINE/M00_AXIS** and **S2MM/s** interfaces match, meaning they are connected. The same applies to the **S2MM/m_axi_gmem** and the **DDR4/S00_AXI** interfaces on the **noc_ddr4** IP.
+    Notice the transactions in green are slightly ahead of the tan. This means those signals are going first. The datapath is the AI Engine kernel to the interface tile, then to the **AIENGINE/M00_AXIS** interface. Notice how **AIENGINE/M00_AXIS** and **S2MM/s** interfaces match, meaning they are connected. The same applies to the **S2MM/m_axi_gmem** and the **DDR4/S00_AXI** interfaces on the **noc_ddr** IP.
 
     After the data is stored into DDR memory, the host application can then access it.
 
-2. Expand the **CIPS_NOC** group. The last transactions on the **cips_noc_0_M00_AXI_tlm** and the **cips_noc_0_S00_AXI_tlm** interfaces as shown in the following screenshot. This is the host application reading the data that was stored by the `s2mm` kernel.
+2. Expand the **CIPS_NOC** group. The last transactions on the **Master_NoC/S00_AXI** interface as shown in the following screenshot. This is the host application reading the data that was stored by the `s2mm` kernel.
 
     ![DDR to PS](./images/ddr_to_ps.png)
 
@@ -427,7 +441,7 @@ Using the XSIM Waveform GUI to view waveforms is powerful in allowing you to vie
 
     ![VA_overview](./images/va_overview.png)
 
-2. Here you can see various reports: **Summary**, **Trace**, **Profile**, **Graph**, **Array**. Click **Trace** to open up the VCD data collected during hardware emulation.
+2. Here you can see various reports: **Summary**, **Graph**, **Array**, **Trace**, and **Performance Metrics**. Click **Trace** to open up the VCD data collected during hardware emulation.
 
     ![VA_overview_1](./images/va_overview_1.png)
 
@@ -448,7 +462,13 @@ Using the XSIM Waveform GUI to view waveforms is powerful in allowing you to vie
 
     ![VA_trace_rtp](./images/va_trace_rtp.png)
 
-7. Open up the **Profile** report. Here you can view specific information about the kernel and the tile it occupies.
+7. The hardware emulation run has no **Profile** report: AI Engine profiling in hardware emulation is deprecated in Vitis 2026.2. The AI Engine simulation from Step 1 profiled the kernels, so open its run summary instead:
+
+    ```bash
+    vitis_analyzer aiesimulator_output/default.aierun_summary &
+    ```
+
+    Open the **Profile** report. Here you can view specific information about the kernel and the tile it occupies.
 
     ![VA_profile](./images/va_profile.png)
 
@@ -459,7 +479,15 @@ Using the XSIM Waveform GUI to view waveforms is powerful in allowing you to vie
     This information is useful because it helps determine how long the kernel runs. Use it with **Trace** to help determine if kernels are running optimally, or if there are stalls.
 
 9. You can analyze the AIE status and profile in HW emulation same as that of Hardware. The AIE status can be prior analyzed during HW emulation in Vitis Analyzer for debug purposes.
-  The `xrt.ini` on PS has following entries and must be packaged in v++ package flow before launching emulation.
+  The `xrt.ini` on PS has following entries. It must be in the SD card image, next to `host.exe`, before launching emulation. After `make prepare_emu`, copy it from the tutorial directory with the EDF SDK `wic` tool:
+
+    ```bash
+    (unset LD_LIBRARY_PATH; \
+     source $YOCTO_ARTIFACTS/amd-cortexa72-common_meta-edf-app-sdk/sdk/environment-setup-cortexa72-cortexa53-amd-linux; \
+     wic cp --sector-size=512 xrt.ini sw/edf_qemu_images/edf-platform-disk-image-amd-cortexa72-common.rootfs.wic.qemu-sd:2)
+    ```
+
+  `xrt.ini` contains:
   
     ```bash
     aie_profile=true

@@ -7,7 +7,7 @@
 remove_wave -of [get_wave_config] [get_waves -of [get_wave_config] -regexp ".*"]
 
 # Set the appropriate paths based upon the platform being used
-set scope_path "/vitis_design_wrapper_sim_wrapper/vitis_design_wrapper_i/vitis_design_i"
+set scope_path "/vitis_design_wrapper/vitis_design_i"
 
 # Create a wave group called CIPS and add all signals for the CIPS_0 to it
 set CIPS [add_wave_group CIPS]
@@ -24,14 +24,14 @@ set S2MM [add_wave_group S2MM]
 set s2mm_intf [get_objects -r $scope_path/VitisRegion/s2mm_1/* -filter {type==proto_inst}]
 add_wave -into $S2MM $s2mm_intf
 
-# Create a wave group called CIPS_NOC and all signals of the CIPS NoC to it
+# Create a wave group called CIPS_NOC and add all signals of the CIPS NoC (Master_NoC) to it
 set CIPS_NOC [add_wave_group CIPS_NOC]
-set cips_intf [get_objects -r $scope_path/cips_noc/* -filter {type==proto_inst}]
+set cips_intf [get_objects -r $scope_path/Master_NoC/* -filter {type==proto_inst}]
 add_wave -into $CIPS_NOC $cips_intf
 
-# Create a wave group called DDR4 and all signals to/from DDR4
+# Create a wave group called DDR4 and add all signals to/from DDR4 (noc_ddr)
 set DDR4 [add_wave_group DDR4]
-set ddr4_intf [get_objects -r $scope_path/noc_ddr4/* -filter {type==proto_inst}]
+set ddr4_intf [get_objects -r $scope_path/noc_ddr/* -filter {type==proto_inst}]
 add_wave -into $DDR4 $ddr4_intf
 
 # Create a wave group called AIENGINE and all signals of the AI Engine block to it
