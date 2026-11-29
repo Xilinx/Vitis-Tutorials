@@ -1,5 +1,7 @@
 # Tutorial: VCK190 Segmented Configuration with Petalinux
 
+> **Note:** PetaLinux tool is deprecated and this tutorial will be removed in the **2027.1 release**.
+
 **Version:**  
 **Vitis: 2026.1**  
 **Vivado: 2026.1**  
