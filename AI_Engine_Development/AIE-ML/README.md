@@ -201,20 +201,6 @@ These tutorials target the **VEK280** board. The following table lists the tutor
  <td width="7%" align="center"><b>Profile in HW</b>
  </tr>
  <tr>
- <td align="center"><a href="../../Developer_Contributed/01-Versal_Custom_Thin_Platform_Extensible_System/">Versal Custom Thin Platform Extensible System</a></td>
- <td>Custom</td>
- <td>Linux</td>
- <td> </td>
- <td> </td>
- <td>MM2S / S2MM / VADD</td>
- <td> </td>
- <td> </td>
- <td>Yes</td>
- <td>Yes</td>
- <td> </td>
- <td> </td>
- </tr>
- <tr>
  <td align="center"><a href="./Design_Tutorials/01-AIE-ML-programming-and-optimization/">AIE-ML Programming</a></td>
  <td>Base</td>
  <td>Linux</td>

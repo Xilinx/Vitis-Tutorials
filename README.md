@@ -606,30 +606,6 @@ If you already know exactly which tutorials or folders you need, `git sparse-che
         </tbody>
     </table>
 
-<table border="0" width="100%">
-        <tbody>
-            <tr>
-                <td colspan="2" height="24" align="center">
-                    <strong> <a href="./Developer_Contributed">Vitis Developer Contributed Tutorials</a></strong>
-                </td>
-            </tr>
-            <tr>
-                <td colspan="2" height="48">
-                    Check out tutorials that other developers shared! We welcome your contribution, you may share end-to-end designs, tips
-                    and tricks, or designs and examples that can help Xilinx users.
-                </td>
-            </tr>
-            <tr>
-                <td height="24">
-                    <a href="./Developer_Contributed/02-AIE_DSP_with_Makefile_and_GUI">DSP Design on AI Engine with GUI and Makefile Flows</a>
-                </td>
-                <td height="24">
-                    <a href="./Developer_Contributed/03-HLS_Code_Optimization">Vitis HLS Optimization Techniques on Embedded Boards</a>
-                </td>
-            </tr>
-        </tbody>
-    </table>
-
 
 ## Other Vitis Tutorial Repositories
 

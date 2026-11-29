@@ -213,7 +213,7 @@ package_xo -kernel_name ${IP_NAME} -ctrl_protocol user_managed -ip_directory [pw
 
 First, the IP is created. The steps are in `run_*.tcl` until `update_ip_catalog`. The packaged IP is then taken from the IP directory and provided to the `package_xo` command using the `-kernel_name` keyword. When the `package_xo` command kernelizes the IP, it outputs the `${IP_NAME}.xo` in the path provided by the `-xo_path`. The `-xo_path` cannot be the same as the `-ip_directory` path. The argument `-force` overwrites a pre-existing XO file. The command also generates the intermediate metadata file and is stored as `kernel_${IP_NAME}_auto.xml`.
 
-For more information, see [tutorial](https://github.com/Xilinx/Vitis-Tutorials/blob/master/Hardware_Acceleration/Feature_Tutorials/01-rtl_kernel_workflow/package_ip.md).
+For more information, see the [RTL Kernel Development Flow](https://docs.amd.com/r/en-US/ug1393-vitis-application-acceleration/RTL-Kernel-Development-Flow) in UG1393.
 
 ### PL Slave Kernels
 

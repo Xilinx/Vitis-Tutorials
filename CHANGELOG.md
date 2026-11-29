@@ -1,5 +1,12 @@
 # Vitis-Tutorials ChangeLog
 
+## 2026.2 (TBD)
+
+### Removed
+
+- Removed `Developer_Contributed` section and all 3 tutorials. These tutorials are still available in previous branches.
+- Removed `Hardware_Acceleration` section (tutorials were already removed in 2025.2). All references cleaned up from README, FAQs, index, and AIE tutorial pages.
+
 ## 2026.1_update (Sep. 8, 2026)
 
 ### New Tutorials

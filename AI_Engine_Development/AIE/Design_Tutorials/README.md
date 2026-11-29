@@ -24,10 +24,6 @@ The **[README](../README.md)** of AI Engine development contains important infor
  <td width="35%" align="center"><b>Tutorial</b>
  <td width="65%" align="center"><b>Description</b>
  </tr>
-<tr>
- <td align="center"><a href="../../../Developer_Contributed/01-Versal_Custom_Thin_Platform_Extensible_System/">Versal Custom Thin Platform Extensible System</a></td>
- <td>This is an AMD Versal™ system example design based on a VCK190 thin custom platform (minimal clocks and AXI exposed to PL) that includes HLS/RTL kernels and AI Engine kernel using a full Makefile build-flow.</td>
- </tr>
  <tr>
  <td align="center"><a href="./01-aie_lenet_tutorial/">LeNet Tutorial</a></td>
  <td>This tutorial implements a system-level design to perform image classification using the LeNet algorithm on the AI Engine and PL logic, including block RAM. The design demonstrates functional partitioning between the AI Engine and PL. It also highlights memory partitioning and hierarchy among DDR memory, PL (block RAM) and AI Engine memory.</td>

@@ -63,21 +63,6 @@ Use Vitis AI to configure Xilinx hardware using the Tensorflow framework. Vitis 
 
 
 
-**********************************************************************************************
-:doc:`Acceleration <docs/Hardware_Acceleration/Hardware-Acceleration>`
-**********************************************************************************************
-
-.. toctree::
-   :maxdepth: 1
-   :caption: Acceleration
-   :hidden:
-
-   Hardware Acceleration <docs/Hardware_Acceleration/Hardware-Acceleration>
-
-Learn how to use the Vitis core development kit to build, analyze, and optimize an accelerated algorithm developed in C++, OpenCL, and even low-level hardware description languages (HDLs) like Verilog and VHDL.
-
-Learn how to use Vitis High-Level Synthesis (HLS), compiler, analyzer, and debugger to identify performance bottlenecks and make modifications to increase algorithm efficiency and performance using an Alveo™ Data Center acceleration card.
-
 
 **********************************************************************************************************
 :doc:`AI Engine Development <docs/AI_Engine_Development/AI_Engine_Development>`

@@ -22,10 +22,6 @@ The AI Engine Development Design Tutorials demonstrate the two major phases of A
  <td width="35%" align="center"><b>Tutorial</b>
  <td width="65%" align="center"><b>Description</b>
  </tr>
-<tr>
- <td align="center"><a href="../../../Developer_Contributed/01-Versal_Custom_Thin_Platform_Extensible_System/">Versal Custom Thin Platform Extensible System</a></td>
- <td>This is an AMD Versal™ system example design based on a VEK280 thin custom platform (Minimal clocks and AXI exposed to PL) that includes HLS/RTL kernels and AI Engine kernel using a full Makefile build-flow.</td>
- </tr>
  <tr>
  <td align="center"><a href="./01-AIE-ML-programming-and-optimization/">AIE-ML Programming</a></td>
  <td>This tutorial helps you understand the differences between AI Engine and AI Engine-ML architecture, based on the matrix multiplication which is a usual algorithm in Machine Learning applications. </td>

@@ -21,13 +21,11 @@
 
 ## How are the tutorials organized?
 
-Tutorials are organized into five topics, and each topic contains two sections: Feature Tutorials and Design Tutorials.
+Tutorials are organized into the following topics, and each topic contains two sections: Feature Tutorials and Design Tutorials.
 
 - [Getting Started](./Getting_Started): Getting started with the Vitis Unified IDE on AMD Versal evaluation boards using templates, base platforms and EDF binaries.
 - [AI Engine Development](./AI_Engine_Development): Learn how to target, develop, and deploy advanced algorithms using a Versal AI Engine array in conjunction with PL IP/kernels and software applications running on the embedded processors.
-- [Hardware Acceleration](./Hardware_Acceleration): Learn how to use the Vitis to build, analyze, and optimize an accelerated algorithm developed in C++, OpenCL, and even low-level hardware description languages (HDLs) like Verilog and VHDL.
 - [Vitis Platform Creation](./Vitis_Platform_Creation): Learn how to develop a Vitis platform for your own board, or customize the platform on Xilinx demo boards.
-- [Developer Contributed](./Developer_Contributed): Developer contributed Vitis tutorials from inside and outside AMD.
 
 ## What is the release schedule of Vitis-Tutorials?
 
@@ -39,7 +37,7 @@ The default branch of Vitis-Tutorials always follows the latest released Vitis t
 
 ## How do I contribute to Vitis-Tutorials?
 
-Contributions to Vitis-Tutorials are welcome. Create Pull Requests to the branch that matches the version of the tool you created and verified with the tutorial. For details, check the [Pull Request (PR) Guidelines](./Developer_Contributed/README.md)
+Contributions to Vitis-Tutorials are welcome. Create Pull Requests to the branch that matches the version of the tool you created and verified with the tutorial.
 
 
 
