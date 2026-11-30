@@ -1,11 +1,29 @@
 # Vitis-Tutorials ChangeLog
 
-## 2026.2 (TBD)
+## 2026.2 (Nov. 30, 2026)
+
+### Tutorial Updates
+
+- Replaced Getting Started with a new template-based flow using base platforms and IDE system templates
+    - Replaces the legacy `Getting_Started/Vitis/`, `Getting_Started/Vitis_HLS/`, `Getting_Started/Vitis_Libraries/`, and `Getting_Started/Vitis_Platform/` content.
+    - New flow: create a system project from a board template, build, run in hw_emu or on hardware
+    - Shared environment setup and GUI flow guides with per-board folders
+    - Supported boards: VCK190, VEK280, VEK385, VRK160, VCK190 (DFX)
+- Added PetaLinux deprecation notices to the following tutorials. They remain available in 2026.2 and are scheduled for removal in 2027.1:
+    - Vitis_Platform_Creation/Feature_Tutorials/02_petalinux_customization/
+    - Vitis_System_Design/Design_Tutorials/05-Versal_Segmented_configuration_Petalinux_Flow/
+- Updated selected AIE and AIE-ML tutorials for Vitis 2026.2 and the EDF/Yocto flow.
+- Migrated selected v++ link/package flows from XPFM to XSA inputs.
+- Retargeted the AIE-MLv2 Radio-ML, Channelizer, and Farrow Filter design tutorials to VEK385 Rev. B.
+- Updated selected platform-creation and system-design tutorials, including Vitis Export to Vivado and the VSS/VMA/NPM Advanced Flow.
 
 ### Removed
 
-- Removed `Developer_Contributed` section and all 3 tutorials. These tutorials are still available in previous branches.
-- Removed `Hardware_Acceleration` section (tutorials were already removed in 2025.2). All references cleaned up from README, FAQs, index, and AIE tutorial pages.
+- Removed the legacy `Developer_Contributed` section and its three tutorial entry pages. Earlier tutorial content remains available in previous branches.
+- Removed the remaining `Hardware_Acceleration` section and navigation references. Its tutorial content had already been removed in 2025.1.
+
+<details open>
+    <summary>2026.1 Release</summary>
 
 ## 2026.1_update (Sep. 8, 2026)
 
@@ -42,7 +60,9 @@
     - Getting_Started/Vitis/Versal_w_PetaLinux/VCK190_dfx/
     - Getting_Started/Vitis/Versal_w_PetaLinux/VEK280/
 
-<details open>
+</details>
+
+<details close>
     <summary>2025.2 Release</summary>
 
 ## 2025.2_update (May 22, 2026)
@@ -374,6 +394,6 @@
 
 
 
-<p class="sphinxhide" align="center"><sub>Copyright © 2020–2025 Advanced Micro Devices, Inc.</sub></p>
+<p class="sphinxhide" align="center"><sub>Copyright © 2020–2026 Advanced Micro Devices, Inc.</sub></p>
 
 <p class="sphinxhide" align="center"><sup><a href="https://www.amd.com/en/legal/copyright.html">Terms and Conditions</a></sup></p>

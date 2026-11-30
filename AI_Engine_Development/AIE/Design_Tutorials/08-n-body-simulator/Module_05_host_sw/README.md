@@ -136,6 +136,6 @@ The following figure shows the general execution flow for the host applications.
 
 After compiling the host software, you are ready to create the sd_card.img and run the design on hardware in the next module ([Module 06 - SD Card and Hardware Run](../Module_06_sd_card_and_hw_run)).
 
-<p class="sphinxhide" align="center"><sub>Copyright © 2020–2025 Advanced Micro Devices, Inc.</sub></p>
+<p class="sphinxhide" align="center"><sub>Copyright © 2020–2026 Advanced Micro Devices, Inc.</sub></p>
 
 <p class="sphinxhide" align="center"><sup><a href="https://www.amd.com/en/legal/copyright.html">Terms and Conditions</a></sup></p>

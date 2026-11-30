@@ -24,6 +24,6 @@ For details, see [Simulate AIE+PL in XSIM with RTL testbench](../../Design_Tutor
 **Note**: This is an Early Access feature and can be subject to change. Please contact your local FAE for information and details.
 
 
-<p class="sphinxhide" align="center"><sub>Copyright © 2020–2025 Advanced Micro Devices, Inc.</sub></p>
+<p class="sphinxhide" align="center"><sub>Copyright © 2020–2026 Advanced Micro Devices, Inc.</sub></p>
 
 <p class="sphinxhide" align="center"><sup><a href="https://www.amd.com/en/legal/copyright.html">Terms and Conditions</a></sup></p>

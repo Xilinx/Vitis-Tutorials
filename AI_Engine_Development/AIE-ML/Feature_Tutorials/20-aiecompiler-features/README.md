@@ -147,6 +147,6 @@ Explore the graph view and the array view shown by the AMD Vitis™ Analyzer:
 
 ```make ARCH=aie-ml CASE=2 clean data aie aieviz```
 
-<p class="sphinxhide" align="center"><sub>Copyright © 2020–2025 Advanced Micro Devices, Inc.</sub></p>
+<p class="sphinxhide" align="center"><sub>Copyright © 2020–2026 Advanced Micro Devices, Inc.</sub></p>
 
 <p class="sphinxhide" align="center"><sup><a href="https://www.amd.com/en/legal/copyright.html">Terms and Conditions</a></sup></p>

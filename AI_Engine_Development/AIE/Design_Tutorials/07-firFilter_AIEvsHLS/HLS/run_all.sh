@@ -1,3 +1,7 @@
+#!/bin/bash
+# Copyright (C) 2020-2022 Xilinx, Inc. All rights reserved.
+# Copyright (C) 2022-2026 Advanced Micro Devices, Inc. All rights reserved.
+# SPDX-License-Identifier: MIT
 
 base_mk_trgts="$1"
 en_trace="$2"

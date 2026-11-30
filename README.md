@@ -45,10 +45,10 @@ The default branch always reflects the latest Vitis release. If you need a diffe
 
 Alternatively, you can download the repository as a ZIP file. This includes only the selected branch and is smaller than a full clone. To download a ZIP file of a specific branch, do one of the following:
 - From a browser, select the desired branch. Next, click the green `Code` button and select `Download ZIP`.
-- From a terminal, execute the following command. The following uses the 2026.1 branch as an example.
+- From a terminal, execute the following command. The following uses the 2026.2 branch as an example.
 
 ```code
-wget https://github.com/Xilinx/Vitis-Tutorials/archive/refs/heads/2026.1.zip && unzip 2026.1.zip 
+wget https://github.com/Xilinx/Vitis-Tutorials/archive/refs/heads/2026.2.zip && unzip 2026.2.zip 
 ```
 
 If you already know exactly which tutorials or folders you need, `git sparse-checkout` is an option to download only those parts. Please refer to Git documentation for usage details.
@@ -68,12 +68,12 @@ If you already know exactly which tutorials or folders you need, `git sparse-che
         </tr>
         <tr>
             <td colspan="3" height="48">
-                Start here! Learn the basics of the Vitis programming model by putting together your very first application. No experience necessary!
+                Start here! Create a system project from a base platform and an example template, build it, and run it in hardware emulation or on an AMD Versal evaluation board. No experience necessary!
             </td>
         </tr>
         <tr>
             <td height="24">
-                <a href="./Getting_Started">Vitis Unified IDE with EVB Platforms</a>
+                <a href="./Getting_Started">Base Platform + System Example with EDF Flow</a>
             </td>
             <td>
             </td>
@@ -116,10 +116,10 @@ If you already know exactly which tutorials or folders you need, `git sparse-che
                 <a href="./AI_Engine_Development/AIE-MLv2/Design_Tutorials/01-Radio-ML">Radio-ML on AIE-MLv2</a>
             </td>
             <td>
-                <a href="./AI_Engine_Development/AIE-MLv2/Design_Tutorials/02-Channelizer-Using-Vitis-Libraries/">Channelizer on AIE-MLv2 using Vitis Libraries :new:</a>
+                <a href="./AI_Engine_Development/AIE-MLv2/Design_Tutorials/02-Channelizer-Using-Vitis-Libraries/">Channelizer on AIE-MLv2 using Vitis Libraries</a>
             </td>
             <td>
-                <a href="./AI_Engine_Development/AIE-MLv2/Design_Tutorials/06-farrow_filter/">Fractional Delay Farrow Filter on AIE-MLv2 :new:</a>
+                <a href="./AI_Engine_Development/AIE-MLv2/Design_Tutorials/06-farrow_filter/">Fractional Delay Farrow Filter on AIE-MLv2</a>
             </td>                                  
         </tr>     
     </tbody>
@@ -395,7 +395,7 @@ If you already know exactly which tutorials or folders you need, `git sparse-che
                 <a href="./AI_Engine_Development/AIE/Feature_Tutorials/27-system-timeline/">System Timeline Tutorial</a>         
             </td>
             <td>              
-                <a href="./AI_Engine_Development/AIE/Feature_Tutorials/28-solver_library/">Solving Linear Systems Using Solver Libraries :new: </a>
+                <a href="./AI_Engine_Development/AIE/Feature_Tutorials/28-solver_library/">Solving Linear Systems Using Solver Libraries </a>
             </td>
             <td>
             </td> 
@@ -414,7 +414,7 @@ If you already know exactly which tutorials or folders you need, `git sparse-che
         </tr>
         <tr>
             <td colspan="4" height="48">
-                Learn how to develop applications using the Vitis Unified IDE and CLI with tutorials that focus on System design flows and their use cases.
+                End-to-end system design flows that integrate PS, PL, and AI Engine layers, including VSS, VMA, and NPM workflows. Covers system integration, packaging, validation, and hardware execution.
             </td>
         </tr>
         <tr>
@@ -436,7 +436,7 @@ If you already know exactly which tutorials or folders you need, `git sparse-che
                 <a href="./Vitis_System_Design/Design_Tutorials/02-Versal_Vitis_Subsystem_Flow/">Versal Custom Platform Integration using Vitis Subsystem </a>
             </td>
             <td>
-                <a href="./Vitis_System_Design/Design_Tutorials/03-Versal_AI_Edge_Gen2_Design_Flow/">Versal AI Edge Gen2 Design flow with Vitis Unified IDE :new: </a>
+                <a href="./Vitis_System_Design/Design_Tutorials/03-Versal_AI_Edge_Gen2_Design_Flow/">Versal AI Edge Gen2 Design flow with Vitis Unified IDE </a>
             </td>            
         </tr>     
         <tr>
@@ -444,17 +444,17 @@ If you already know exactly which tutorials or folders you need, `git sparse-che
                 <a href="./Vitis_System_Design/Feature_Tutorials/02-Vitis_Subsystem_Simulation/">Vitis Subsystem Simulation </a>     
             </td>
             <td>
-                <a href="./Vitis_System_Design/Design_Tutorials/04-Versal_AIE_Advanced_Flow_VSS_VMA_NPM/">Flexible AIE Development Flow :new: </a>        
+                <a href="./Vitis_System_Design/Design_Tutorials/04-Versal_AIE_Advanced_Flow_VSS_VMA_NPM/">Flexible AIE Development Flow </a>        
             </td>
             <td>
-                <a href="./Vitis_System_Design/Design_Tutorials/05-Versal_Segmented_configuration_Petalinux_Flow/">VCK190 Segmented Configuration with Petalinux :new: </a>
+                <a href="./Vitis_System_Design/Design_Tutorials/05-Versal_Segmented_configuration_Petalinux_Flow/">VCK190 Segmented Configuration with Petalinux </a>
             </td>
             <td>
             </td>            
         </tr>   
         <tr>
             <td height="24">
-                <a href="./Vitis_System_Design/Feature_Tutorials/03-Vitis_Hardware_in_the_Loop/">Vitis Hardware in the Loop :new: </a>     
+                <a href="./Vitis_System_Design/Feature_Tutorials/03-Vitis_Hardware_in_the_Loop/">Vitis Hardware in the Loop </a>     
             </td>
             <td>
             </td>
@@ -536,7 +536,7 @@ If you already know exactly which tutorials or folders you need, `git sparse-che
         </tr>
         <tr>
             <td height="24">
-                <a href="./Vitis_HLS/Feature_Tutorials/01-performance-pragma">Streamlined Optimization with Vitis HLS Performance Pragma :new:</a>
+                <a href="./Vitis_HLS/Feature_Tutorials/01-performance-pragma">Streamlined Optimization with Vitis HLS Performance Pragma</a>
             </td>
             <td>
                 <a href="./Vitis_HLS/Design_Tutorials/02-Beamformer">Adaptive Beamforming for Radar</a>
@@ -555,56 +555,52 @@ If you already know exactly which tutorials or folders you need, `git sparse-che
 <table border="0" width="100%">
     <tbody>
         <tr>
-            <td colspan="3" height="24" align="center">
+            <td colspan="4" height="24" align="center">
                 <strong> <a href="./Vitis_Platform_Creation">Vitis Platform Creation</a></strong>
             </td>
         </tr>
         <tr>
-            <td colspan="3" height="48">
-                Learn how to build custom platforms for Vitis to target your own boards built with Xilinx devices, and how to modify and extend existing platforms.
+            <td colspan="4" height="48">
+                Learn how to build custom platforms for Vitis to target your own boards, and how to modify and extend existing platforms.
             </td>
         </tr>
         <tr>
-            <td height="24">
+            <td colspan="2" height="24">
                 <strong>Design Tutorials</strong>
             </td>
-            <td height="24">
+            <td colspan="2" height="24">
                 <strong>Feature Tutorials</strong>
             </td>
         </tr>
         <tr>
             <td height="24">
-                <a href="./Vitis_Platform_Creation/Feature_Tutorials/01_platform_creation_streaming_ip">Incorporating Stream Interfaces</a>
+                <a href="./Vitis_Platform_Creation/Design_Tutorials/03_Edge_VCK190">Versal Custom Platform Creation</a>
             </td>
             <td>
+                <a href="./Vitis_Platform_Creation/Design_Tutorials/04_Edge_VCK190_DFX">Versal Custom DFX Platform Creation</a>
             </td>
-        </tr>
-        <tr>
-            <td height="24">
-                <a href="./Vitis_Platform_Creation/Design_Tutorials/03_Edge_VCK190">Custom Platform Creation on Versal</a>
+            <td>
+                <a href="./Vitis_Platform_Creation/Feature_Tutorials/01_platform_creation_streaming_ip">Custom IP with Streaming Interfaces</a>
             </td>
             <td>
                 <a href="./Vitis_Platform_Creation/Feature_Tutorials/02_petalinux_customization">PetaLinux Building and System Customization</a>
             </td>
         </tr>
-            <tr>
-                <td height="24">
-                    <a href="./Vitis_Platform_Creation/Design_Tutorials/04_Edge_VCK190_DFX">Versal Custom DFX Platform Creation Tutorial</a>
-                </td>
-                <td>
-                  <a href="./Vitis_Platform_Creation/Feature_Tutorials/03_Vitis_Export_To_Vivado/">Vitis Export to Vivado Flow </a>
-                </td>
-            </tr>
-            <tr>
-                <td height="24">
-                    <a href="./Vitis_Platform_Creation/Design_Tutorials/05_Edge_VEK280_DFX">Versal AI Edge Custom DFX Platform Creation Tutorial :new:</a>
-                </td>
-                <td>
-                  <a href="./Vitis_Platform_Creation/Feature_Tutorials/04_platform_validation">Versal Extensible Hardware Design Validation</a>             
-                </td>
-            </tr>
-        </tbody>
-    </table>
+        <tr>
+            <td height="24">
+                <a href="./Vitis_Platform_Creation/Design_Tutorials/05_Edge_VEK280_DFX">Versal AI Edge Custom DFX Platform Creation</a>
+            </td>
+            <td>
+            </td>
+            <td>
+                <a href="./Vitis_Platform_Creation/Feature_Tutorials/03_Vitis_Export_To_Vivado/">Vitis Export to Vivado Flow</a>
+            </td>
+            <td>
+                <a href="./Vitis_Platform_Creation/Feature_Tutorials/04_platform_validation">Extensible Hardware Design Validation</a>
+            </td>
+        </tr>
+    </tbody>
+</table>
 
 
 ## Other Vitis Tutorial Repositories
@@ -655,6 +651,6 @@ If you already know exactly which tutorials or folders you need, `git sparse-che
 </table>
 
 
-<p class="sphinxhide" align="center"><sub>Copyright © 2020–2025 Advanced Micro Devices, Inc.</sub></p>
+<p class="sphinxhide" align="center"><sub>Copyright © 2020–2026 Advanced Micro Devices, Inc.</sub></p>
 
 <p class="sphinxhide" align="center"><sup><a href="https://www.amd.com/en/legal/copyright.html">Terms and Conditions</a></sup></p>

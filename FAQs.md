@@ -25,7 +25,10 @@ Tutorials are organized into the following topics, and each topic contains two s
 
 - [Getting Started](./Getting_Started): Getting started with the Vitis Unified IDE on AMD Versal evaluation boards using templates, base platforms and EDF binaries.
 - [AI Engine Development](./AI_Engine_Development): Learn how to target, develop, and deploy advanced algorithms using a Versal AI Engine array in conjunction with PL IP/kernels and software applications running on the embedded processors.
-- [Vitis Platform Creation](./Vitis_Platform_Creation): Learn how to develop a Vitis platform for your own board, or customize the platform on Xilinx demo boards.
+- [Vitis Platform Creation](./Vitis_Platform_Creation): Learn how to build custom platforms for Vitis to target your own boards, and how to modify and extend existing platforms.
+- [Vitis System Design](./Vitis_System_Design): End-to-end system design flows that integrate PS, PL, and AI Engine layers, including VSS, VMA, and NPM workflows. Covers system integration, packaging, validation, and hardware execution.
+- [Vitis HLS](./Vitis_HLS): Vitis High-Level Synthesis (HLS) lets you compile C/C++ code into RTL code. These tutorials offer a broader introduction to the Vitis HLS flows and use cases.
+- [Embedded Software](./Embedded_Software): Learn embedded software development flows using the Vitis Unified IDE.
 
 ## What is the release schedule of Vitis-Tutorials?
 
@@ -41,6 +44,6 @@ Contributions to Vitis-Tutorials are welcome. Create Pull Requests to the branch
 
 
 
-<p class="sphinxhide" align="center"><sub>Copyright © 2020–2025 Advanced Micro Devices, Inc.</sub></p>
+<p class="sphinxhide" align="center"><sub>Copyright © 2020–2026 Advanced Micro Devices, Inc.</sub></p>
 
 <p class="sphinxhide" align="center"><sup><a href="https://www.amd.com/en/legal/copyright.html">Terms and Conditions</a></sup></p>

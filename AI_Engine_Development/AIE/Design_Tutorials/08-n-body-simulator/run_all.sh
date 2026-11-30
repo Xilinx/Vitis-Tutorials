@@ -1,4 +1,7 @@
 #! /bin/bash
+# Copyright (C) 2020-2022 Xilinx, Inc. All rights reserved.
+# Copyright (C) 2022-2026 Advanced Micro Devices, Inc. All rights reserved.
+# SPDX-License-Identifier: MIT
 
 
 bsub -q sil_vivado -sp 1000 -R "rusage[mem=40000]" -J Nbody_sim_x100_aie_hw -oo Nbody_sim_x100_aie_hw.log "make all" &
