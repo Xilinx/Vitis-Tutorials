@@ -1,7 +1,7 @@
 #!/bin/bash
 #
 # Copyright (C) Advanced Micro Devices, Inc. All rights reserved.
-# SPDX-License-Identifier: X11
+# SPDX-License-Identifier: MIT
 #
 
 

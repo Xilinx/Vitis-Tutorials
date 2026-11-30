@@ -1,10 +1,10 @@
 /*
- Copyright (C) 2024, Advanced Micro Devices, Inc. All rights reserved.
+ Copyright (C) 2024-2026, Advanced Micro Devices, Inc. All rights reserved.
  SPDX-License-Identifier: MIT
 
  Author: Peifang Zhou, Bachir Berkane, Mark Rollins
 
-Copyright (C) 2023, Advanced Micro Devices, Inc. All rights reserved.
+Copyright (C) 2023-2026, Advanced Micro Devices, Inc. All rights reserved.
 */
 
 

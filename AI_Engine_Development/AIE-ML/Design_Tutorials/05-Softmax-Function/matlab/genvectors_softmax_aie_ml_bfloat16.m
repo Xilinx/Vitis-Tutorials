@@ -1,5 +1,5 @@
 %
-% Copyright (C) 2024, Advanced Micro Devices, Inc. All rights reserved.
+% Copyright (C) 2024-2026, Advanced Micro Devices, Inc. All rights reserved.
 % SPDX-License-Identifier: MIT
 %
 % Author: Richard Buz
@@ -69,7 +69,7 @@ pad = buffsz - nclass;
 
 % create config.h file
 fid = fopen('../aie-ml/src/config.h','w');
-fprintf(fid, ['//\n// Copyright (C) 2024, Advanced Micro Devices, Inc. All ' ...
+fprintf(fid, ['//\n// Copyright (C) 2024-2026, Advanced Micro Devices, Inc. All ' ...
               'rights reserved.\n// SPDX-License-Identifier: MIT\n//\n' ...
               '// Author: Richard Buz\n\n#pragma once\n\n#define\tBUFFSZ\t%d\n' ...
               '#define\tNRUN\t%d'],buffsz, ncalc);

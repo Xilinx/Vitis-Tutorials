@@ -57,6 +57,6 @@ Design tutorials illustrate higher-level concepts or design flows, walk through 
 
 
 
-.. Copyright © 2020–2024 Advanced Micro Devices, Inc
+.. Copyright © 2020–2026 Advanced Micro Devices, Inc
 
 .. `Terms and Conditions <https://www.amd.com/en/corporate/copyright>`_.

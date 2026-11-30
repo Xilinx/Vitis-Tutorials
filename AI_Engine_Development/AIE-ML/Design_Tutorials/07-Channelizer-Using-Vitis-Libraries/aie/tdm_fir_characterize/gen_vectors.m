@@ -1,5 +1,5 @@
 %
-% Copyright (C) 2024, Advanced Micro Devices, Inc. All rights reserved.
+% Copyright (C) 2024-2026, Advanced Micro Devices, Inc. All rights reserved.
 % SPDX-License-Identifier: MIT
 %
 % Author: Faisal El-Shabani
@@ -68,7 +68,7 @@ taps_hw = reshape(taps_fxp,NCHAN,TP_FIR_LEN);
 % Assign 16 channels to each instance:
 fid = fopen('firbank_init_taps.h','w');
 fprintf(fid,'//\n');
-fprintf(fid,'// Copyright (C) 2024, Advanced Micro Devices, Inc. All rights reserved.\n');
+fprintf(fid,'// Copyright (C) 2024-2026, Advanced Micro Devices, Inc. All rights reserved.\n');
 fprintf(fid,'// SPDX-License-Identifier: MIT\n');
 fprintf(fid,'//\n');
 fprintf(fid,'// Author: Faisal El-Shabani\n');

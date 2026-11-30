@@ -1,6 +1,6 @@
 # /*
-# Copyright (C) 2023, Advanced Micro Devices, Inc. All rights reserved.
-# SPDX-License-Identifier: X11
+# Copyright (C) 2023-2026, Advanced Micro Devices, Inc. All rights reserved.
+# SPDX-License-Identifier: MIT
 # */
 
 PLATFORM_VER	:= vck190_base

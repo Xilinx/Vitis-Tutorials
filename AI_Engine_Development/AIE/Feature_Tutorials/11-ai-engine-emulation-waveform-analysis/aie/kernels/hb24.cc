@@ -1,6 +1,6 @@
 /*
  * Copyright Advanced Micro Devices, Inc.
- * SPDX-License-Identifier: X11
+ * SPDX-License-Identifier: MIT
  */
 
 #include <aie_api/aie.hpp>

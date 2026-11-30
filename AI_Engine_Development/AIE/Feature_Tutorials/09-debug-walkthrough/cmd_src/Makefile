@@ -1,6 +1,6 @@
 #
 # Copyright Advanced Micro Devices, Inc.
-# SPDX-License-Identifier: X11
+# SPDX-License-Identifier: MIT
 
 F_PROJ_ROOT ?= $(shell bash -c 'export MK_PATH=$(MK_PATH); echo $${MK_PATH%/AI_Engine_Development/*}')
 

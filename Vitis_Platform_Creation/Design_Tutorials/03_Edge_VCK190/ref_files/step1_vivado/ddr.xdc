@@ -1,5 +1,5 @@
 #/*
-#Copyright (C) 2023, Advanced Micro Devices, Inc. All rights reserved.
+#Copyright (C) 2023-2026, Advanced Micro Devices, Inc. All rights reserved.
 #SPDX-License-Identifier: MIT
 #*
 set_property PACKAGE_PIN AN1 [get_ports {CH0_LPDDR4_0_0_dq_a[0]}]

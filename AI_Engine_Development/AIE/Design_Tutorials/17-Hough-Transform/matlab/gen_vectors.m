@@ -1,5 +1,5 @@
 %
-% Copyright (C) 2024, Advanced Micro Devices, Inc. All rights reserved.
+% Copyright (C) 2024-2026, Advanced Micro Devices, Inc. All rights reserved.
 % SPDX-License-Identifier: MIT
 %
 % Author: Mark Rollins
@@ -23,7 +23,7 @@ sincos = reshape(sincos,theta_num,[]);
 assert(size(sincos,2) == NT);
 fid = fopen('../aie/hough_tile_sincos_lut.h','w');
 fprintf(fid,'//\n');
-fprintf(fid,'// Copyright (C) 2024, Advanced Micro Devices, Inc. All rights reserved.\n');
+fprintf(fid,'// Copyright (C) 2024-2026, Advanced Micro Devices, Inc. All rights reserved.\n');
 fprintf(fid,'// SPDX-License-Identifier: MIT\n');
 fprintf(fid,'//\n');
 fprintf(fid,'// Author: Mark Rollins\n');

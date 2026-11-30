@@ -1,5 +1,5 @@
 %
-% Copyright (C) 2024, Advanced Micro Devices, Inc. All rights reserved.
+% Copyright (C) 2024-2026, Advanced Micro Devices, Inc. All rights reserved.
 % SPDX-License-Identifier: MIT
 %
 % Author: Mark Rollins
@@ -26,7 +26,7 @@ tmp = 2*FREQ;
 PHASE = fi(tmp,1,32,31,FF);
 fid = fopen('../aie/tdm_mixer_phase_inc.h','w');
 fprintf(fid,'//\n');
-fprintf(fid,'// Copyright (C) 2024, Advanced Micro Devices, Inc. All rights reserved.\n');
+fprintf(fid,'// Copyright (C) 2024-2026, Advanced Micro Devices, Inc. All rights reserved.\n');
 fprintf(fid,'// SPDX-License-Identifier: MIT\n');
 fprintf(fid,'//\n');
 fprintf(fid,'// Author: Mark Rollins\n');

@@ -1,6 +1,6 @@
 #=====================================================================
-Copyright (C) 2023, Advanced Micro Devices, Inc. All rights reserved.
-SPDX-License-Identifier: X11
+Copyright (C) 2023-2026, Advanced Micro Devices, Inc. All rights reserved.
+SPDX-License-Identifier: MIT
 ======================================================================#
 
 # Ref: https://docs.juliadsp.org/latest/filters/#Filters-filter-design-and-filtering
@@ -196,8 +196,8 @@ if write_cmatrix
 
     copyright_str = """
     /*********************************************************************
-    Copyright (C) 2023, Advanced Micro Devices, Inc. All rights reserved.
-    SPDX-License-Identifier: X11
+    Copyright (C) 2023-2026, Advanced Micro Devices, Inc. All rights reserved.
+    SPDX-License-Identifier: MIT
     **********************************************************************/
     """
 

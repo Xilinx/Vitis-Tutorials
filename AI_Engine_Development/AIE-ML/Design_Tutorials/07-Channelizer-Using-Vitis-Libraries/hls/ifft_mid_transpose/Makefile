@@ -1,5 +1,5 @@
 #
-# Copyright (C) 2023, Advanced Micro Devices, Inc. All rights reserved.
+# Copyright (C) 2023-2026, Advanced Micro Devices, Inc. All rights reserved.
 # SPDX-License-Identifier: MIT
 #
 # Author: Faisal El-Shabani
@@ -37,7 +37,7 @@ ${XO}: ${HLS_CFG} ${KERNEL_SRC}
 
 ${HLS_CFG}:
 	@echo "#"                                                                                                               >> ${HLS_CFG}
-	@echo "# Copyright (C) 2023, Advanced Micro Devices, Inc. All rights reserved."                                         >> ${HLS_CFG}
+	@echo "# Copyright (C) 2023-2026, Advanced Micro Devices, Inc. All rights reserved."                                         >> ${HLS_CFG}
 	@echo "# SPDX-License-Identifier: MIT"                                                                                  >> ${HLS_CFG}
 	@echo "#"                                                                                                               >> ${HLS_CFG}
 	@echo "part=${PART}"                                                                                                    >> ${HLS_CFG}

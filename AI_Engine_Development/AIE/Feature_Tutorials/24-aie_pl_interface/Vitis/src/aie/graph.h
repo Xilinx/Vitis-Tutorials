@@ -1,6 +1,6 @@
 /*
 Copyright (C) 2023-2026, Advanced Micro Devices, Inc. All rights reserved.
-SPDX-License-Identifier: X11
+SPDX-License-Identifier: MIT
 */
 #include <adf.h>
 #include "k_1_buff_i_1_buff_o.h"

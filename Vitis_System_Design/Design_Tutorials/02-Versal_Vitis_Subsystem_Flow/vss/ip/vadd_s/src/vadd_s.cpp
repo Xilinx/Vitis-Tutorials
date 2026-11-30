@@ -1,7 +1,7 @@
 //
 // Copyright (C) 2022-2022, Xilinx, Inc. All rights reserved.
 // Copyright (C) 2022-2026, Advanced Micro Devices, Inc. All rights reserved.
-// SPDX-License-Identifier: X11
+// SPDX-License-Identifier: MIT
 //
 #include "vadd_s.h"
 #include <math.h>

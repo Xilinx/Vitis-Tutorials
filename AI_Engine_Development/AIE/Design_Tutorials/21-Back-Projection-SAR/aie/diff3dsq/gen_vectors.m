@@ -1,5 +1,5 @@
 %
-% Copyright (C) 2025, Advanced Micro Devices, Inc. All rights reserved.
+% Copyright (C) 2025-2026, Advanced Micro Devices, Inc. All rights reserved.
 % SPDX-License-Identifier: MIT
 %
 % Author: Mark Rollins
@@ -63,7 +63,7 @@ fclose(fid);
 % Create LUT for pulses:
 fid = fopen('antenna_coord.h','w');
 fprintf(fid,'//\n');
-fprintf(fid,'// Copyright (C) 2025, Advanced Micro Devices, Inc. All rights reserved.\n');
+fprintf(fid,'// Copyright (C) 2025-2026, Advanced Micro Devices, Inc. All rights reserved.\n');
 fprintf(fid,'// SPDX-License-Identifier: MIT\n');
 fprintf(fid,'//\n');
 fprintf(fid,'// Author: Mark Rollins\n\n');

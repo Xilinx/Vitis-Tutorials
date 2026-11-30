@@ -45,7 +45,7 @@ If you are new to AI Engine, take these training courses to understand the archi
 
 ### Environment Settings
 
-**IMPORTANT**: Before starting any tutorial, read and follow the *Vitis Release Notes and Installation Guide* ([UG1742](https://docs.amd.com/r/en-US/ug1742-vitis-release-notes)) (v2026.1) to set up software.
+**IMPORTANT**: Before starting any tutorial, read and follow the *Vitis Release Notes and Installation Guide* ([UG1742](https://docs.amd.com/r/en-US/ug1742-vitis-release-notes)) (v2026.2) to set up software.
 
 Follow these steps to set up your environment (do **not** apply to tutorials that do not use the VCK190 base platform):
 

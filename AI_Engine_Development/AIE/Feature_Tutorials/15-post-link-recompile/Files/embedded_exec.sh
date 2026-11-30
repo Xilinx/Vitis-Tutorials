@@ -1,7 +1,7 @@
 #!/bin/bash
 #
 # Copyright Advanced Micro Devices, Inc.
-# SPDX-License-Identifier: X11
+# SPDX-License-Identifier: MIT
 
 export XILINX_XRT=/usr
 

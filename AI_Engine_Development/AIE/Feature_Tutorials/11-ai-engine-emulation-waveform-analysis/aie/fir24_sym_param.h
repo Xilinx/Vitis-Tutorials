@@ -1,6 +1,6 @@
 /*
  * Copyright Advanced Micro Devices, Inc.
- * SPDX-License-Identifier: X11
+ * SPDX-License-Identifier: MIT
  */
 
 #ifndef FIR24_SYM_H

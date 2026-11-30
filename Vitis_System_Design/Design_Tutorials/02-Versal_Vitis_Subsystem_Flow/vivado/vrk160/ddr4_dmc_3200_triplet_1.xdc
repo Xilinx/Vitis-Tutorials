@@ -1,6 +1,6 @@
 #
-# Copyright (C) 2023-2025, Advanced Micro Devices, Inc. All rights reserved.
-# SPDX-License-Identifier: X11
+# Copyright (C) 2023-2026, Advanced Micro Devices, Inc. All rights reserved.
+# SPDX-License-Identifier: MIT
 #
 
  set_property PACKAGE_PIN AF47     [get_ports "CH0_DDR4_0_0_dqs_t[4]"] ;# Bank 700 VCCO - VCC1V2_DDR4 - IO_L0P_XCC_N0P0_M0P0_700

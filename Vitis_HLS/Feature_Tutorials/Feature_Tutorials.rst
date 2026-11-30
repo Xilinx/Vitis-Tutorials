@@ -32,6 +32,6 @@ Feature tutorials illustrate specific features of Vitis HLS development flow. So
 
 
 
-.. Copyright © 2020–2024 Advanced Micro Devices, Inc
+.. Copyright © 2020–2026 Advanced Micro Devices, Inc
 
 .. `Terms and Conditions <https://www.amd.com/en/corporate/copyright>`_.

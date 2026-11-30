@@ -43,6 +43,6 @@ Design tutorials illustrate higher-level concepts or design flows, walk through 
 
 
 
-.. Copyright © 2025 Advanced Micro Devices, Inc
+.. Copyright © 2025-2026 Advanced Micro Devices, Inc
 
 .. `Terms and Conditions <https://www.amd.com/en/corporate/copyright>`_.

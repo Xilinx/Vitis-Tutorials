@@ -1,6 +1,6 @@
 
 %
-% Copyright (C) 2023, Advanced Micro Devices, Inc. All rights reserved.
+% Copyright (C) 2023-2026, Advanced Micro Devices, Inc. All rights reserved.
 % SPDX-License-Identifier: MIT
 %
 % Author: Mark Rollins
@@ -124,7 +124,7 @@ tw4d = fi(generate_tw(Nfft,4,  1),TT,FF);
 
 fid = fopen('ifft256p4_rot_twiddle.h','w');
 fprintf(fid,'//\n');
-fprintf(fid,'// Copyright (C) 2024, Advanced Micro Devices, Inc. All rights reserved.\n');
+fprintf(fid,'// Copyright (C) 2024-2026, Advanced Micro Devices, Inc. All rights reserved.\n');
 fprintf(fid,'// SPDX-License-Identifier: MIT\n');
 fprintf(fid,'//\n');
 fprintf(fid,'// Author: Mark Rollins\n');

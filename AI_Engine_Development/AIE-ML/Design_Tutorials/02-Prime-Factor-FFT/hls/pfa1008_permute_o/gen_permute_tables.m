@@ -1,5 +1,5 @@
 %
-% Copyright (C) 2023, Advanced Micro Devices, Inc. All rights reserved.
+% Copyright (C) 2023-2026, Advanced Micro Devices, Inc. All rights reserved.
 % SPDX-License-Identifier: MIT
 %
 % Author: Mark Rollins
@@ -27,7 +27,7 @@ lut_o(1+P_o) = sig_i;
 
 fid = fopen('pfa1008_permute_o_luts.h','w');
 fprintf(fid,'//\n');
-fprintf(fid,'// Copyright (fid,C) 2023, Advanced Micro Devices, Inc. All rights reserved.\n');
+fprintf(fid,'// Copyright (fid,C) 2023-2026, Advanced Micro Devices, Inc. All rights reserved.\n');
 fprintf(fid,'// SPDX-License-Identifier: MIT\n');
 fprintf(fid,'//\n');
 fprintf(fid,'// Author: Mark Rollins\n');

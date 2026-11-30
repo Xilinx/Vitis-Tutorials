@@ -30,7 +30,7 @@ In this repository, tutorials are organized by topic based on function and appli
 ## How to Get Help
 
 - Check the [FAQ](./FAQs.md).
-- For questions about the Vitis software platform, visit the [Vitis Forum](https://support.xilinx.com/s/topic/0TO2E000000YKXhWAO/vitis).
+- For questions about the Vitis software platform, visit the [Vitis Forum](https://adaptivesupport.amd.com/s/topic/0TO2E000000YKXhWAO/vitis).
 - For questions or issues about tutorials, create an [Issue](https://github.com/Xilinx/Vitis-Tutorials/issues).
 
 ## How to Download the Repository

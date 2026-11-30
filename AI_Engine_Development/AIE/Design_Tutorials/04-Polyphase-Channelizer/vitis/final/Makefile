@@ -1,5 +1,5 @@
 #
-# Copyright (C) 2023, Advanced Micro Devices, Inc. All rights reserved.
+# Copyright (C) 2023-2026, Advanced Micro Devices, Inc. All rights reserved.
 # SPDX-License-Identifier: MIT
 #
 # Author: Mark Rollins
@@ -92,7 +92,7 @@ ${BUILD_DIR}/${FIXED_XSA}: ${XO} ${GRAPH_O} ${SYSTEM_CFG} | ${BUILD_DIR}
 ${EMBD_EXC}:
 	@echo "#!/bin/bash"                                                                        >> ${EMBD_EXC}
 	@echo "#"                                                                                  >> ${EMBD_EXC}
-	@echo "# Copyright (C) 2024, Advanced Micro Devices, Inc. All rights reserved."            >> ${EMBD_EXC}
+	@echo "# Copyright (C) 2024-2026, Advanced Micro Devices, Inc. All rights reserved."            >> ${EMBD_EXC}
 	@echo "# SPDX-License-Identifier: MIT"                                                     >> ${EMBD_EXC}
 	@echo "#"                                                                                  >> ${EMBD_EXC}
 	@echo ""                                                                                   >> ${EMBD_EXC}

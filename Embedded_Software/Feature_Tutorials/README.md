@@ -43,6 +43,6 @@ These tutorials illustrate specific features of the Vitis Embedded Software deve
  </table>
 
 
-<p class="sphinxhide" align="center"><sub>Copyright © 2020-2024, Advanced Micro Devices, Inc. All rights reserved. SPDX-License-Identifier: X11</sub></p>
+<p class="sphinxhide" align="center"><sub>Copyright © 2020-2026, Advanced Micro Devices, Inc. All rights reserved. SPDX-License-Identifier: MIT</sub></p>
 
 <p class="sphinxhide" align="center"><sup><a href="https://www.amd.com/en/legal/copyright.html">Terms and Conditions</a></sup></p>

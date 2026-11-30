@@ -34,6 +34,6 @@ The tutorials under the `Vitis HLS <https://docs.amd.com/r/en-US/Vitis-Tutorials
 
 
 
-.. Copyright © 2025 Advanced Micro Devices, Inc
+.. Copyright © 2025-2026 Advanced Micro Devices, Inc
 
 .. `Terms and Conditions <https://www.amd.com/en/corporate/copyright>`_.

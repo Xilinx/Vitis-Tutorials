@@ -94,7 +94,7 @@ This tutorial uses the Linux software components provided by the Common Images. 
 
 1. Download and extract the Common Images for AMD Versal™ devices.
 
-   - Visit the [Vitis Embedded Platforms](https://www.xilinx.com/support/download/index.html/content/xilinx/en/downloadNav/embedded-platforms.html) download page.
+   - Visit the [Vitis Embedded Platforms](https://edf.docs.amd.com/en/latest/downloads-and-release-notes.html
    - Download the Versal common image to `step2_sw/build/common` from the download page.
    - Extract the downloaded package using the `cd step2_sw/build/common; tar -xzf xilinx-versal-common-v2024.2.tar.gz` command.
 

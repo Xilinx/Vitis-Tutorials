@@ -1,6 +1,6 @@
 //
 // Copyright (C) 2026, Advanced Micro Devices, Inc. All rights reserved.
-// SPDX-License-Identifier: X11
+// SPDX-License-Identifier: MIT
 //
 #include "axis1to2.h"
 #include <math.h>

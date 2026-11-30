@@ -1,5 +1,5 @@
 %
-% Copyright (C) 2024, Advanced Micro Devices, Inc. All rights reserved.
+% Copyright (C) 2024-2026, Advanced Micro Devices, Inc. All rights reserved.
 % SPDX-License-Identifier: MIT
 %
 % Author: Richard Buz
@@ -182,7 +182,7 @@ num_krnl_call = max_pxl_per_proc / numpxl;
 
 % create config.h file
 fid = fopen('../aie/src/config.h','w');
-fprintf(fid, ['//\n// Copyright (C) 2024, Advanced Micro Devices, Inc. All ' ...
+fprintf(fid, ['//\n// Copyright (C) 2024-2026, Advanced Micro Devices, Inc. All ' ...
               'rights reserved.\n// SPDX-License-Identifier: MIT\n//\n' ...
               '// Author: Richard Buz\n\n#pragma once\n\n#define\tNCORE\t%d\n' ...
               '#define\tNRUN\t%d\n#define\tPXLPERGRP\t%d\n'],ncore,num_krnl_call,numpxl);

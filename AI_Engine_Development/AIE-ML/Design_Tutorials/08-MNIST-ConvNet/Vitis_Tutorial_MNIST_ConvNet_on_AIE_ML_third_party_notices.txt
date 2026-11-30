@@ -6,7 +6,7 @@ Third-Party Notices Report for Inventory for Vitis_Tutorial_MNIST_ConvNet_on_AIE
     
         Copyright Statements
 
-         Copyright (C) 2024, Advanced Micro Devices, Inc. All rights reserved.
+         Copyright (C) 2024-2026, Advanced Micro Devices, Inc. All rights reserved.
     
         License Text https://spdx.org/licenses/MIT.html
     
