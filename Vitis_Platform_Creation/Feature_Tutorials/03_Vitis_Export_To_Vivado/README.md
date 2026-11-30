@@ -13,7 +13,7 @@
 
 # Vitis Export to Vivado Flow
 
-***Version: Vivado and Vitis 2025.2***
+***Version: Vivado and Vitis 2026.2***
 
 This tutorial has been subject to change for the last couple of releases following the updates and improvements of the tools.
 
@@ -76,7 +76,7 @@ The result should look like this:
 
 ```
 #
-# Copyright (C) 2023-2025, Advanced Micro Devices, Inc. All rights reserved.
+# Copyright (C) 2023-2026, Advanced Micro Devices, Inc. All rights reserved.
 # SPDX-License-Identifier: X11
 #
 
@@ -239,7 +239,7 @@ The following documents provide supplemental information for this tutorial.
 
 
 <p class="sphinxhide" align="center"><sub>Copyright © 2020–2022 Xilinx, Inc</sub></p>
-<p class="sphinxhide" align="center"><sub>Copyright © 2022–2025 Advanced Micro Devices, Inc</sub></p>
+<p class="sphinxhide" align="center"><sub>Copyright © 2022–2026 Advanced Micro Devices, Inc</sub></p>
 
 <p class="sphinxhide" align="center"><sup><a href="https://www.amd.com/en/legal/copyright.html">Terms and Conditions</a></sup></p>
 
