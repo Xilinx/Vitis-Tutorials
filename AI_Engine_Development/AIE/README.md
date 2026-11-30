@@ -49,10 +49,9 @@ If you are new to AI Engine, take these training courses to understand the archi
 
 Follow these steps to set up your environment (do **not** apply to tutorials that do not use the VCK190 base platform):
 
-1. Set up your platform: Run the `xilinx-versal-common-v2026.1/environment-setup-cortexa72-cortexa53-amd-linux` script from the platform download. This script sets up the `SYSROOT` and `CXX` variables. If the script is not present, you **must** run the `xilinx-versal-common-v2026.1/sdk.sh` command.
-2. Set the `ROOTFS` path: Point it to `xilinx-versal-common-v2026.1/rootfs.ext4`.
-3. Set the `IMAGE` path: Point it to `xilinx-versal-common-v2026.1/Image`.
-4. Set the `PLATFORM_REPO_PATHS` environment variable to `$XILINX_VITIS/base-platforms`.
+1. Download the Embedded Development Framework (EDF) artifacts from the [EDF downloads page](https://edf.docs.amd.com/en/latest/downloads-and-release-notes.html).
+2. Set the `YOCTO_ARTIFACTS` environment variable to the directory where you unzipped the EDF artifacts.
+3. Set the `PLATFORM_REPO_PATHS` environment variable to `$XILINX_VITIS/base_platforms`.
 
 ### Getting Started with AI Engine Development Using the AI Engine Tutorials
 

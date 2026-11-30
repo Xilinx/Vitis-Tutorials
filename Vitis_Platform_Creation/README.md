@@ -19,7 +19,7 @@ Before going to platform creation, let's get an initial idea of platform.
 
 ![image](XPFM.PNG)
 
-Briefly speaking, a platform is a package that contains the HPFM (`.xsa`) file and SPFM (software components). When you input the `.xsa` file and software components, the Vitis IDE tool will package them together and generate a platform `.xpfm` file, while the `.xsa` file is designed and exported from the AMD Vivado tool. Software components are prepared by AMD and ready to use for evaluation. Software components customization is also supported with Petalinux, if needed.
+Briefly speaking, a platform is a package that contains the HPFM (`.xsa`) file and SPFM (software components). When you input the `.xsa` file and software components, the Vitis IDE tool will package them together and generate a platform `.xpfm` file, while the `.xsa` file is designed and exported from the AMD Vivado tool. Software components are prepared by AMD and ready to use for evaluation. Software components customization is also supported with EDF/Yocto, if needed.
 
 ### Platform Creation Example Quick Access
 
@@ -56,7 +56,7 @@ The tutorials under the Vitis Platform Creation category help you learn how to d
   <td><b>Highlights</b>: Platform design flow for custom boards.
       <ul>
         <li><b>Hardware design</b>: Using Vivado Customizable Example Design (device part based) to create the hardware and do further customizations. </li>
-        <li><b>Software design</b>: Using `createdts` and Common Image to quick start. </li>
+        <li><b>Software design</b>: Using `createdts` and EDF to quick start. </li>
         <li><b>Verification</b>: Vector Addition</li>
       </ul>
       <b>Note</b>: This tutorial uses VCK190 board as a custom board. The design doesn't use any of its presets.
@@ -73,7 +73,7 @@ The tutorials under the Vitis Platform Creation category help you learn how to d
     <b>Highlights</b>: Design flow for Vitis DFX (Dynamic Function eXchange) Platform.
       <ul>
         <li><b>Hardware design</b>: Using Vivado Customizable Example Design for DFX platform and doing further customizations. </li>
-        <li><b>Software design</b>: Using `createdts` and Common Image to quick start. </li>
+        <li><b>Software design</b>: Using `createdts` and EDF to quick start. </li>
         <li><b>Verification</b>: Vector Addition</li>
       </ul>
   </td>
@@ -152,7 +152,7 @@ These tutorials illustrate various platform features and how you can incorporate
 
 ## Abbreviation
 
-- **XSA**   : Vivado exported archive file that contains hardware information required for Vitis and PetaLinux
+- **XSA**   : Vivado exported archive file that contains hardware information required for Vitis and EDF
 - **DFX**   ：Dynamic Function eXchange
 - **SOM**   : System-on-Modules
 - **DTB**   : Device Tree Binary
