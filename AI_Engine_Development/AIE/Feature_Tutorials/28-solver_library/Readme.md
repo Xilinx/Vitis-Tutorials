@@ -15,13 +15,13 @@
 
 # Solving Linear Systems Using Solver Libraries
 
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
 ## Introduction
 
 Many wireless and signal-processing algorithms reduce to **solving linear systems** or related least-squares problems. The AI Engine Solver Library provides optimized building blocks—such as **Cholesky decomposition** and **forward/backward substitution**—that you can connect in a dataflow graph to solve structured problems efficiently on Versal AI Engines.
 
-**IMPORTANT**: Before starting this tutorial, read and follow the *Vitis Software Platform Release Notes* (v2026.1) to set up the software. This tutorial compiles and simulates the AI Engine graph directly against the `xcvc1902-vsva2197-2MP-e-S` part (the device used on the **VCK190** board) using the x86 and AI Engine simulators, so no base platform installation or hardware build is required.
+**IMPORTANT**: Before starting this tutorial, read and follow the *Vitis Software Platform Release Notes* (v2026.2) to set up the software. This tutorial compiles and simulates the AI Engine graph directly against the `xcvc1902-vsva2197-2MP-e-S` part (the device used on the **VCK190** board) using the x86 and AI Engine simulators, so no base platform installation or hardware build is required.
 
 Then complete the following steps:
 
@@ -449,3 +449,7 @@ In this tutorial, you learned how to:
 - Identify Cholesky decomposition and substitution parameters and understand their usage.
 - Configure Cholesky decomposition, forward substitution, and backward substitution parameters according to your specific design requirements.
 - Implement and verify the design end-to-end using x86 and AI Engine simulation flows.
+
+<p class="sphinxhide" align="center"><sub>Copyright © 2026 Advanced Micro Devices, Inc.</sub></p>
+
+<p class="sphinxhide" align="center"><sup><a href="https://www.amd.com/en/legal/copyright.html">Terms and Conditions</a></sup></p>
