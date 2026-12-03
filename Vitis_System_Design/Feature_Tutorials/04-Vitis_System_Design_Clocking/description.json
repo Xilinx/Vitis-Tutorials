@@ -1,0 +1,35 @@
+{
+    "name": "Vitis_System_Design-04-Vitis_System_Design_Clocking",
+    "description": "04-Vitis_System_Design_Clocking",
+    "gui": "false",
+    "flow": "versal",
+    "platform_allowlist": ["xilinx_vck190_base_2", "^vck190_base$"],
+    "platform_blocklist": [],
+    "testinfo": {
+        "test_name": "",
+        "disable": false,
+        "jobs": [
+            {
+                "max_memory_MB": 65536,
+                "max_time_min": {
+                    "vitis_hw_build": 180
+                }
+            }
+        ],
+        "targets": [
+            "vitis_hw_build"
+        ],
+        "custom_build_target": {
+            "all": "all"
+        },
+        "category": "canary",
+        "make_options": [
+        ],
+        "tasks": {
+            "build": {
+                "pre_exec": []
+            }
+        }
+    }
+}
+

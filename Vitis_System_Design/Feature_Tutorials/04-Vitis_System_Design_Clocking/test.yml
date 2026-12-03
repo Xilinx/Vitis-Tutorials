@@ -1,0 +1,13 @@
+name: VSD_F_04-Vitis_System_Design_Clocking
+category: canary
+platform:
+flow: versal
+deps:
+  - Vitis_System_Design/Design_Tutorials/02-Versal_Vitis_Subsystem_Flow
+env:
+  build: echo "export XILINX_VITIS=<path_to_Vitis>"
+targets:
+  vitis_hw_build:
+    timeout: 180m
+    memory: 64GB
+    run: make all BOARD_NAME=vck190 TMP_DIR=tmp/yocto-$USER
