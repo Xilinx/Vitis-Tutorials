@@ -4,5 +4,5 @@
 #
 
 
-AIE_PKG_DIR=/home/oliviert/xirguup/NewVersions/SourceCode/AIEML/SparseMatrixMultiply/aie/Work
+AIE_PKG_DIR=./aie/Work
 AIE_DUMP_VCD=foo

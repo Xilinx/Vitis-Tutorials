@@ -34,11 +34,7 @@ SYSTEM_VAR :=  NAntenna=$(NAntenna) MULTIRATE=$(MULTIRATE) NIterations=$(NIterat
 
 SYSTEM_VAR_D := -DNAntenna=$(NAntenna) -DMULTIRATE=$(MULTIRATE) -DNIterations=$(NIterations) -DPLIOW=$(PLIOW) -DFREQ_HZ=$(FREQ_HZ) -DFRAME_LENGTH=$(FRAME_LENGTH) -DMARGIN_LENGTH=$(MARGIN_LENGTH) -DARCH_AIECMP=$(ARCH_AIECMP)
 
-ifeq ($(TOOLV),2024.2)
-	PreProc := --aie.Xpreproc "\"$(SYSTEM_VAR_D)\""
-else
-	PreProc := --aie.Xpreproc "$(SYSTEM_VAR_D)"
-endif
+PreProc := --aie.Xpreproc "$(SYSTEM_VAR_D)"
 
 GRAPH    = src/graph.cpp
 LIBADF  = libadf.a

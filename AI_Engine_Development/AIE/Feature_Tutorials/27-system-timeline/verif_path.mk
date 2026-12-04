@@ -17,17 +17,11 @@ __check_defined = \
 	$(if $(value $1),, \
 		$(error Undefined $1$(if $2, ($2))))
 
-guard-PLATFORM_REPO_PATHS:
-	$(call check_defined, PLATFORM_REPO_PATHS, Set your where you downloaded your platform)
-
-guard-ROOTFS:
-	$(call check_defined, ROOTFS, Set to: xilinx-versal-common-v$(TOOLV)/rootfs.ext4)
-
-guard-IMAGE:
-	$(call check_defined, IMAGE, Set to: xilinx-versal-common-v(TOOLV)/Image)
+guard-YOCTO_ARTIFACTS:
+	$(call check_defined, YOCTO_ARTIFACTS, Set to EDF Yocto artifacts directory)
 
 guard-CXX:
-	$(call check_defined, CXX, Run: xilinx-versal-common-v(TOOLV)/environment-setup-cortexa72-cortexa53-xilinx-linux)
+	$(call check_defined, CXX, Set by EDF SDK environment)
 
 guard-SDKTARGETSYSROOT:
-	$(call check_defined, SDKTARGETSYSROOT, Run: xilinx-versal-common-v(TOOLV)/environment-setup-cortexa72-cortexa53-xilinx-linux)
+	$(call check_defined, SDKTARGETSYSROOT, Set by EDF SDK environment)

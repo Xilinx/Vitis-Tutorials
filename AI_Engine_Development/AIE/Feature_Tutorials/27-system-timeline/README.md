@@ -10,26 +10,27 @@
 
 # System Timeline Tutorial
 
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
 This tutorial is based on a basic design to test the Vitis System Timeline feature.
 
 ## Introduction
 
-AMD introduced a new (early access) feature called **System Timeline** in the AMD Vitis™ unified software platform 2025.2. This allows you to trace all subsystems of the device (PL, PS and AI Engine array). You can display them in the Vitis Analyzer on the same graph with a synchronized timeline. The goal is to understand how the various elements of the system work together. You can also track system controller bugs such as missing kernel start, incorrect number of iterations, and so on.
+AMD introduced a new (early access) feature called **System Timeline** in the AMD Vitis™ unified software platform. This allows you to trace all subsystems of the device (PL, PS and AI Engine array). You can display them in the Vitis Analyzer on the same graph with a synchronized timeline. The goal is to understand how the various elements of the system work together. You can also track system controller bugs such as missing kernel start, incorrect number of iterations, and so on.
 
->**IMPORTANT**: Before beginning the tutorial, install the Vitis™ 2025.2 software platform. This release includes all the embedded base platforms, including the VCK190 base platform used in this tutorial. Also download the Common Images for Embedded Vitis Platforms from [this link](https://www.xilinx.com/support/download/index.html/content/xilinx/en/downloadNav/embedded-platforms.html).
+>**IMPORTANT**: Before beginning the tutorial, install the Vitis™ 2026.2 software platform. This release includes the VCK190 base platform used in this tutorial. Also download the AMD Embedded Development Framework (EDF) artifacts from [AMD EDF Downloads](https://edf.docs.amd.com/en/latest/downloads.html).
 
-The 'common image' package contains a prebuilt Linux kernel and root file system. You can use it with AMD Versal™ adaptive SoC boards for embedded design development using the Vitis software platform.
+This tutorial uses the EDF application SDK for cross-compilation and the prebuilt EDF platform disk image for running on the VCK190 board.
 
 Before starting this tutorial, run the following steps:
 
-1. Go to the directory where you have unzipped the Versal Common Image package.
-2. In a Bash shell, run the ``/Common Images Dir/xilinx-versal-common-v2025.2/environment-setup-cortexa72-cortexa53-amd-linux`` script. This script sets up the SDKTARGETSYSROOT and CXX variables. If the script is not present, run ``/Common Images Dir/xilinx-versal-common-v2025.2/sdk.sh``.
-3. Set up your ROOTFS and IMAGE to point to the ``rootfs.ext4`` and image files located in the ``/Common Images Dir/xilinx-versal-common-v2025.2`` directory.
-4. Set up your PLATFORM_REPO_PATHS environment variable to ``$XILINX_VITIS/base_platforms``.
+1. Source the Vitis 2026.2 environment: ``source <Vitis_install>/settings64.sh``.
+2. Download and install the EDF application SDK (`amd-cortexa72-common` SDK installer). Set `YOCTO_ARTIFACTS` to point to the directory containing the EDF artifacts.
+3. Download the VCK190 EDF platform disk image (`.wic.xz`) for flashing to SD card.
 
->**IMPORTANT**: This tutorial targets VCK190 production board for 2025.2 version.
+The Makefile automatically configures the cross-compiler (CXX), sysroot (SDKTARGETSYSROOT), and platform from the Vitis installation and EDF SDK.
+
+>**IMPORTANT**: This tutorial targets VCK190 production board for 2026.2 version.
 
 Data generation for this tutorial requires [Python 3](https://www.python.org/downloads/). Ensure that are following packages are available:
 
@@ -136,7 +137,15 @@ The --profile option profiles many different activities. For more information, r
 
 ### Run on Hardware
 
-The packaging step creates a zip version of the SD card image that you can use with any usual SD Card flash software like balenaEtcher. When you run the application on hardware using XRT on Linux, capture the trace using the following `xrt.ini` file specification:
+To prepare the SD card, build the design and create the SD card image:
+
+```bash
+make sd_card TARGET=hw ARCH=aie
+```
+
+This builds the design, decompresses the prebuilt EDF WIC image, and inserts the boot firmware, application binary, and xclbin into the WIC image. Flash the resulting WIC image in `edf_sd_card_images/` to an SD card using a tool such as balenaEtcher.
+
+When you run the application on hardware using XRT on Linux, capture the trace using the following `xrt.ini` file specification:
 
 ```shell
 # Debug group for the aie, ps and pl
@@ -180,22 +189,20 @@ The option `enable-system-timeline`is true by default. Find more information at 
 
 Follow these steps to boot the board, configure the environment, and run the application to capture trace data:
 
-1. Plug the SD card in your board
-2. Connect the right COM port.
+1. Plug the SD card in your board.
+2. Connect the UART/USB serial console.
 3. Boot the board.
-4. Login with username `petalinux` and set the password to whatever you want, let say `p`.
+4. Login with username `amd-edf` and set a password when prompted.
 5. For the next steps you must be a superuser: `sudo su` and enter your password.
-6. Change `root` password: `passwd root` to use `r` as the password.
-7. As you must copy back the trace files, allow connection with `root` through ethernet: `vi /etc/ssh/sshd_config`.
-8. Change the option of `PermitRootLogin` into `yes`.
-9. Now, go to the application directory: `cd /run/media/mmcblk0p1`.
-10. To run the application multiple times with different options, use the script `newdir` which copies the necessary files into directory `ptest1`, `ptest2`, and more.
-11. In `ptest1`, check the content of `xrt.ini` and `embedded_exec.sh`.
-12. Run the application: `./embedded_exec.sh`
+6. Mount the application partition: `mount /dev/mmcblk0p2 /media`.
+7. Go to the application directory: `cd /media`.
+8. To run the application multiple times with different options, use the script `newdir` which copies the necessary files into directory `ptest1`, `ptest2`, and more.
+9. In `ptest1`, check the content of `xrt.ini` and `embedded_exec.sh`.
+10. Run the application: `./embedded_exec.sh`
 
-    All trace files generate in 2 s. To perform another test with other parameters, run `./newdir` from `/run/media/mmcblk0p1` and change the parameters in `ptest2/xrt.ini`. Type `reboot` to restart the board and re-run the application.
+    All trace files generate in 2 s. To perform another test with other parameters, run `./newdir` from `/media` and change the parameters in `ptest2/xrt.ini`. Type `reboot` to restart the board and re-run the application.
 
-After running the application with multiple sets of parameters, copy the various `ptest` directories back to your development machine using `scp`. Use `ifconfig` to get the board IP address.
+After running the application with multiple sets of parameters, copy the various `ptest` directories back to your development machine using `scp`. Use `ip -br address` to get the board IP address.
 
 You can copy the whole `ptest*`directories to `ProfileData` on your development machine. The minimum set of files that you have to copy is: `*.csv, *.txt, *.bin, *summary`
 

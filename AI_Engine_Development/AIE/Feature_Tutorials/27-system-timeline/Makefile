@@ -35,7 +35,7 @@ ifeq ($(strip $(ENABLE_TRACE)),true)
 	VPP_FLAGS += --profile.data all:all:all
 endif
 
-.PHONY: clean run_hw_emu data
+.PHONY: clean data
 
 disp:
 	echo $(KERNELS_DIR)
@@ -44,7 +44,8 @@ disp:
 
 
 ###
-.PHONY: all_hw all_hw_emu run upd_host_hw aie postaie data aiesim aieviz aiesim-fifo compareaie x86 x86sim comparex86
+.PHONY: all_hw run upd_host_hw aie postaie data aiesim aieviz aiesim-fifo compareaie x86 x86sim comparex86
+.PHONY: sd_card sd_card_combined copy_bin insert_image
 
 
 ######################################################################
@@ -56,14 +57,13 @@ disp:
 build_hw:
 	make TARGET=hw  clean data aie kernels xclbin host package
 
-build_hw_emu:
-	make TARGET=hw_emu  clean data aie kernels xclbin host package
+sd_card:
+	make build_hw sd_card_combined copy_bin insert_image
 
-launch_hw_emu:
-	./launch_hw_emu.sh -add-env AIE_COMPILER_WORKDIR=$(AIE_DIR)/Work -aie-sim-options $(ADDON_DIR)/aiesim_options.txt -run-app embedded_exec.sh
-
-run_hw_emu:
-	make build_hw_emu launch_hw_emu
+run_test:
+ifeq ($(TARGET),hw)
+	@echo "Run on hardware board - follow instructions in README.md"
+endif
 
 upd_host_hw:
 	make TARGET=hw host package
@@ -103,7 +103,7 @@ x86sim:
 #
 ######################################################################
 
-kernels: guard-PLATFORM_REPO_PATHS ${XOS}
+kernels: ${XOS}
 ${XOS}:
 	make -C pl_kernels/ PLATFORM=${PLATFORM}  all
 
@@ -114,7 +114,7 @@ ${XOS}:
 #
 ######################################################################
 
-xclbin: guard-PLATFORM_REPO_PATHS ${XSA}
+xclbin: ${XSA}
 ${XSA}: ${LIBADF} ${VPP_SPEC} ${XOS}
 	${VCC} -g -l --platform ${PLATFORM} ${XOS} ${LIBADF} -t ${TARGET} ${VPP_FLAGS} -o $@
 
@@ -139,14 +139,9 @@ ${HOST_EXE}: $(HOST_DIR)/*.cpp
 #
 ######################################################################
 
-package: guard-ROOTFS guard-IMAGE guard-PLATFORM_REPO_PATHS package_${TARGET}
+package: package_${TARGET}
 package_${TARGET}: ${LIBADF} ${XSA} ${HOST_EXE}
 	${VCC} -p -t ${TARGET} -f ${PLATFORM} \
-		--package.rootfs ${ROOTFS} \
-		--package.kernel_image ${IMAGE} \
-		--package.boot_mode=sd \
-		--package.generate_sdcard \
-		--package.image_format=ext4 \
 		--package.defer_aie_run \
 		--package.sd_dir $(AIE_DIR)/data \
 		--package.sd_file $(ADDON_DIR)/embedded_exec.sh \
@@ -154,9 +149,38 @@ package_${TARGET}: ${LIBADF} ${XSA} ${HOST_EXE}
 		--package.sd_file $(ADDON_DIR)/newdir \
 		--package.sd_file $(ADDON_DIR)/newdir_api \
 		--package.sd_file ${HOST_EXE} ${XSA} ${LIBADF} \
-		--package.sd_file ${HOST_API_EXE} 
-	zip sd_card_$(shell date +%y%m%d_%H%M)_SysLevelTrace.zip sd_card.img
-	mkdir -p ProfileData 
+		--package.sd_file ${HOST_API_EXE} \
+		-o a.xclbin
+	mkdir -p ProfileData
+
+######################################################################
+#
+#   EDF SD Card Image Targets
+#
+######################################################################
+
+sd_card_combined: guard-YOCTO_ARTIFACTS
+	rm -rf $(EDF_COMBINED)
+	mkdir -p $(EDF_COMBINED)
+	xz -dc $(YOCTO_ARTIFACTS)/$(BOARD_PREBUILT)/edf-platform-disk-image-amd-cortexa72-common*multidomain*.wic.xz > $(EDF_COMBINED)/$(WIC_FILE)
+
+copy_bin:
+	rm -f $(QEMU_DEFAULT_BIN)
+	cp $(VPP_BOOT_BIN) $(QEMU_DEFAULT_BIN)
+	rm -f $(EDF_COMBINED)/boot.bin
+	ln -sf $(BOARD_BOOT_BIN) $(EDF_COMBINED)/boot.bin
+
+insert_image:
+	bash -c '\
+	unset LD_LIBRARY_PATH; \
+	source $(YOCTO_ARTIFACTS)/amd-cortexa72-common_meta-edf-app-sdk/sdk/environment-setup-cortexa72-cortexa53-amd-linux; \
+	wic cp --sector-size=512 $(EDF_COMBINED)/boot.bin $(EDF_COMBINED)/$(WIC_BOOT_PARTITION); \
+	wic cp --sector-size=512 $(ADDON_DIR)/embedded_exec.sh $(EDF_COMBINED)/$(WIC_PARTITION); \
+	wic cp --sector-size=512 $(ADDON_DIR)/xrt.ini $(EDF_COMBINED)/$(WIC_PARTITION); \
+	wic cp --sector-size=512 $(HOST_EXE) $(EDF_COMBINED)/$(WIC_PARTITION); \
+	wic cp --sector-size=512 $(HOST_API_EXE) $(EDF_COMBINED)/$(WIC_PARTITION); \
+	wic cp --sector-size=512 a.xclbin $(EDF_COMBINED)/$(WIC_PARTITION); \
+	echo "Images inserted into $(WIC_FILE)"'
 
 ######################################################################
 #
@@ -170,7 +194,8 @@ clean:
 	    	ilpProblem* sol.db drivers .Xil *bin *BIN *.bif launch_hw_emu.sh cfg emu_qemu_scripts \
 			[!d]*.json  *.txt *.wdb *.wcfg *.pdi v++.package_summary sim qemu_dts_files sd_card sd_card.img \
 			dtb_creation.sh .ipcache *summary *.sh .AIE_SIM_CMD_LINE_OPTIONS .crashReporter logs .wsdata sd_card_*_SysLevelTrace.zip _ide \
-			analyzer_input baremetal_metadata_package.cpp
+			analyzer_input baremetal_metadata_package.cpp \
+			edf_sd_card_images
 	make -C ${AIE_DIR} clean
 	make -C ${KERNELS_DIR} clean
 	make -C ${HOST_DIR} clean
