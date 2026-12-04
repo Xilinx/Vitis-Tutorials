@@ -31,14 +31,21 @@ You must acquire the EDF artifacts for VCK190 (2026.2) from the EDF download pag
 Before starting, run the following steps:
 
 1. Go to the directory where you have unzipped the EDF artifacts and set `YOCTO_ARTIFACTS` to that directory.
-2. Decompress the VCK190 platform disk image:
+2. Decompress the VCK190 platform disk image into a directory you can write to (the artifacts directory is often read-only):
 
     ```bash
-    xz -dk $YOCTO_ARTIFACTS/versal-vck190-multidomain_edf-platform-disk-image/edf-platform-disk-image-amd-cortexa72-common+versal-vck190-multidomain.rootfs.wic.xz
+    mkdir -p $HOME/edf
+    xz -dkc $YOCTO_ARTIFACTS/versal-vck190-multidomain_edf-platform-disk-image/edf-platform-disk-image-amd-cortexa72-common+versal-vck190-multidomain.rootfs.wic.xz > $HOME/edf/edf-platform-disk-image-amd-cortexa72-common+versal-vck190-multidomain.rootfs.wic
     ```
 
 3. In a Bash shell run the `$YOCTO_ARTIFACTS/amd-cortexa72-common_meta-edf-app-sdk/sdk/environment-setup-cortexa72-cortexa53-amd-linux` script. This script sets up the `SDKTARGETSYSROOT` and `CXX` variables.
-4. Set up your `ROOTFS` environment variable to point to the decompressed `.wic` disk image from step 2 (the Makefile default uses the path in `YOCTO_ARTIFACTS`).
+4. Set your `ROOTFS` environment variable to the absolute path of the decompressed `.wic` disk image from step 2:
+
+    ```bash
+    export ROOTFS=$HOME/edf/edf-platform-disk-image-amd-cortexa72-common+versal-vck190-multidomain.rootfs.wic
+    ```
+
+    If `ROOTFS` is not set, `make package` decompresses the image from `YOCTO_ARTIFACTS` into the tutorial's `edf/` directory on first use.
 5. Set up your `PLATFORM_REPO_PATHS` (or use the `PLATFORM` variable) to point to `$XILINX_VITIS/base_platforms/vck190_base/vck190_base.xpfm`.
 
 This tutorial targets the VCK190 production board for the 2026.2 version.
@@ -130,8 +137,8 @@ The `mm2s` and `s2mm` are HLS-based kernels that the Vitis compiler packages int
 To build these kernels run the following commands:
 
 ```bash
-v++ -c --platform <path_to_platform/platform.xpfm> -k mm2s pl_kernels/mm2s.cpp -o mm2s.xo
-v++ -c --platform <path_to_platform/platform.xpfm> -k s2mm pl_kernels/s2mm.cpp -o s2mm.xo
+v++ -c --platform <path_to_platform/platform.xpfm> -k mm2s pl_kernels/mm2s.cpp -o pl_kernels/mm2s.xo
+v++ -c --platform <path_to_platform/platform.xpfm> -k s2mm pl_kernels/s2mm.cpp -o pl_kernels/s2mm.xo
 ```
 
 or
@@ -198,7 +205,7 @@ Check the `system.cfg` file, which determines connectivity.
 3. Build the emulation design using the following command:
 
     ```bash
-    v++ -l --platform ${XILINX_VITIS}/base_platforms/vck190_base/vck190_base.xpfm pl_kernels/s2mm.xo pl_kernels/mm2s.xo polar_clip.xo libadf.a -t hw_emu --save-temps -g --config system.cfg -o tutorial.xsa
+    v++ -l --platform ${XILINX_VITIS}/base_platforms/vck190_base/vck190_base.xpfm pl_kernels/s2mm.xo pl_kernels/mm2s.xo ip_repo/polar_clip.xo libadf.a -t hw_emu --save-temps -g --config system.cfg -o tutorial.xsa
     ```
 
     or
@@ -210,13 +217,14 @@ Check the `system.cfg` file, which determines connectivity.
 ## Step 5 - Build Host Application
 Make sure the `SYSROOT` path is set.
 
-Build the host application:
+Build the host application. Source the SDK environment script first (it sets `SDKTARGETSYSROOT`), then run these commands from the `sw` directory, where `host.cpp` is located:
 
 ```bash
+cd sw
 aarch64-linux-gnu-g++ -Wall -c -std=c++17 -Wno-int-to-pointer-cast \
     --sysroot=${SDKTARGETSYSROOT}  \
-    -I$(SDKTARGETSYSROOT)/usr/include/xrt \
-    -I-I$(SDKTARGETSYSROOT)/usr/include \
+    -I${SDKTARGETSYSROOT}/usr/include/xrt \
+    -I${SDKTARGETSYSROOT}/usr/include \
     -o host.o host.cpp
 aarch64-linux-gnu-g++ *.o -lxrt_coreutil \
     --sysroot=${SDKTARGETSYSROOT} \
@@ -238,7 +246,7 @@ To package the design run:
 cd ./sw
 v++ -p -t hw_emu \
     -f ${XILINX_VITIS}/base_platforms/vck190_base/vck190_base.xpfm \
-    --package.rootfs=${YOCTO_ARTIFACTS}/versal-vck190-multidomain_edf-platform-disk-image/edf-platform-disk-image-amd-cortexa72-common+versal-vck190-multidomain.rootfs.wic \
+    --package.rootfs=${ROOTFS} \
     --package.image_format=ext4 \
     --package.boot_mode=sd \
     --package.defer_aie_run \
