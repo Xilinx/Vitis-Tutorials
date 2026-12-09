@@ -13,7 +13,7 @@
 
 # Getting Started with Vitis Hardware in the Loop
 
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
 ## Introduction
 
@@ -24,15 +24,11 @@ This approach allows you to validate hardware execution at full speed against a 
 This tutorial demonstrates the complete Vitis HIL workflow using a polyphase channelizer as the design under test (DUT). The workflow consists of the following steps:
 
 1. Package the design as a Vitis subsystem (VSS) from HLS programmable logic (PL) kernels and AI Engine graphs.
-2. Generate an HIL image from the VSS using the `hil_gen` tool, targeting the AMD VCK190 evaluation board.
-3. Set up and boot the hardware platform, including the Vitis HIL server (one-time setup).
+2. Generate HIL artifacts from the VSS for the AMD VCK190 DFX platform using `hil_gen` and the AMD Embedded Development Framework (EDF) SDK.
+3. Boot the VCK190 from the prebuilt EDF disk image and install the HIL upload service.
 4. Run the host application (MATLAB® or Python®) to download the design, stream data to and from the hardware, and analyze the results.
 
-The following figure shows the Vitis HIL workflow. Refer to the _Vitis Hardware in the Loop User Guide_ ([UG1865](https://docs.amd.com/access/sources/markdown/map?Doc_Version=2026.1%20English&amp;url=ug1865-hardware-in-the-loop)) for additional details on any step.
-
-![figure1](images/vitis_hil_flow.png)
-*Figure: Overview of the Vitis Hardware in the Loop (Vitis HIL) Workflow*
-
+For details on the workflow, see the [Vitis Hardware in the Loop User Guide (UG1865)](https://docs.amd.com/r/en-US/ug1865-hardware-in-the-loop).
 This tutorial is intended for designers who want to validate DSP designs on real hardware while maintaining a high-level MATLAB or Python-based verification flow.
 
 ## Channelizer Design Overview
@@ -56,7 +52,7 @@ If you are not already familiar with the underlying architecture, reviewing that
 
 A Vitis subsystem (VSS) packages AI Engine graphs and HLS PL kernels together as a reusable IP block. The Vitis HIL flow requires a compiled VSS as its starting point. The VSS for this tutorial is generated in `channelizer_vss/`, which contains a Makefile, configuration files, and a top-level AI Engine graph.
 
-For general information on creating and using Vitis subsystems, refer to the [Vitis Subsystem](https://docs.amd.com/access/sources/dita/topic?Doc_Version=2026.1%20English&url=ug1701-vitis-accelerated-embedded&resourceid=yhu1757413857371.html) section in the _Embedded Design Development Using Vitis User Guide_ ([UG1701](https://docs.amd.com/access/sources/dita/map?Doc_Version=2026.1%20English&url=ug1701-vitis-accelerated-embedded)). 
+For general information on creating and using Vitis subsystems, refer to the [Vitis Subsystem](https://docs.amd.com/r/en-US/ug1701-vitis-accelerated-embedded/Vitis-Subsystem) section in the _Embedded Design Development Using Vitis User Guide_ ([UG1701](https://docs.amd.com/r/en-US/ug1701-vitis-accelerated-embedded)).
 
 ---
 
@@ -78,17 +74,15 @@ Available make targets are shown in the following table.
 | `make link` | Link HLS `.xo` files and `libadf.a` into the VSS (requires `hls` and `aie` first). |
 | `make clean` | Remove all build artifacts. |
 
-To build the complete VSS from a clean state, run the following command:
+To build the complete VSS, run `make all` from the tutorial root.
 
 ```bash
-cd channelizer_vss
 make all
 ```
 
-On success, the VSS output is written to `channelizer_vss/vss_out/`.
+The VSS output is written to `channelizer_vss/vss_out/`. The automated build checks this step. HIL artifact generation and the board run are the remaining steps below.
 
 ---
-
 ### HLS Kernel Components
 
 HLS compilation is controlled by the `.cfg` files located in `channelizer_vss/`:
@@ -133,7 +127,7 @@ This file acts as the system-level connectivity specification for assembling the
 
 ### Generating with Vitis Model Composer
 
-As an alternative to the command-line flow, Vitis Model Composer (VMC) provides a graphical environment for building and verifying DSP designs. For more information on Vitis Model Composer, refer to the _Vitis Model Composer User Guide_ ([UG1483](https://docs.amd.com/access/sources/dita/map?Doc_Version=2026.1%20English&url=ug1483-model-composer-sys-gen-user-guide)). 
+As an alternative to the command-line flow, Vitis Model Composer (VMC) provides a graphical environment for building and verifying DSP designs. For more information on Vitis Model Composer, refer to the _Vitis Model Composer User Guide_ ([UG1483](https://docs.amd.com/r/en-US/ug1483-model-composer-sys-gen-user-guide)).
 
 The polyphase channelizer used for this tutorial is also available as a [VMC example design](https://github.com/Xilinx/Vitis_Model_Composer/tree/2025.2/Examples/AIENGINE_plus_PL/AIE_HLS/Channelizer). The AI Engine and HLS kernel layout, and the kernels' connectivity, are visualized on the VMC design canvas shown in the following figure.
 
@@ -147,116 +141,71 @@ You can generate a VSS by clicking the button located on the Export tab of the V
 
 *Figure: Generating VSS from a Vitis Model Composer Hub Block*
 
-## Building the HIL Image and Setting Up the Board
+## Building HIL Artifacts and Setting Up the Board
 
-After the VSS is built, the `hil_gen` command packages the VSS into a bootable SD card image containing the DUT hardware, the HIL server application, and all required runtime libraries.
+`hil_gen` uses the VSS, VCK190 DFX platform, and EDF SDK to build the DUT hardware and HIL server. The prebuilt EDF WIC image supplies the boot firmware, Linux, and runtime for the board.
 
 ### Prerequisites
 
-Before running `hil_gen`, ensure these prerequisites are available:
+- A Linux build host with Vitis 2026.2 and `curl`, and a VCK190 connected to the same network.
+- The `vck190_base_dfx` EDF platform included in Vitis 2026.2 as Early Access. See the [VCK190 DFX Getting Started tutorial](../../../Getting_Started/VCK190_DFX/README.md) for the platform and EDF setup.
+- From [AMD EDF Downloads](https://edf.docs.amd.com/en/latest/downloads.html), download the EDF 26.11 `amd-cortexa72-common` application SDK installer and the board-specific VCK190 platform disk image (`edf-platform-disk-image-amd-cortexa72-common-versal-vck190-multidomain.rootfs-*.wic.xz`).
 
-- Vitis installation with `XILINX_VITIS` set (source `settings64.sh`).
-- VCK190 base DFX platform `.xpfm` file. AMD base platforms are bundled under `<Vitis_install>/base_platforms/`. You can also download them from the [AMD Embedded Platforms downloads page](https://www.xilinx.com/support/download/index.html/content/xilinx/en/downloadNav/embedded-platforms.html).
-- A Versal common image to provide the cross-compilation SDK and root filesystem:
-  - Download the Versal common image from the [AMD Embedded Platforms downloads page](https://www.xilinx.com/support/download/index.html/content/xilinx/en/downloadNav/embedded-platforms.html). 
-  - Extract and install the sysroot by running `sdk.sh -d <install_path>` from the extracted directory. Doing this also provides the `Image` and `rootfs.ext4` files referenced by `rootfs_dir`.
-- **`curl`** installed on the host (used by the HIL API for board communication)
-
-### Configuring hil_gen
-
-You can invoke `hil_gen` directly with command line arguments:
+Install the SDK on the Linux host. Replace the example installer path with the downloaded script. Set `EDF_SDK` to the SDK installation directory that will contain the `environment-setup-*` script and `sysroots/`.
 
 ```bash
-hil_gen -vss <vss_dir> -p <platform.xpfm> -sdk <sdk_dir> -rootfs <rootfs_dir> [-o <out_dir>]
+export EDF_SDK="$HOME/edf/2026.2/vck190-sdk"
+env -u LD_LIBRARY_PATH bash /path/to/edf-sdk-installer.sh -d "$EDF_SDK" -y
 ```
-
-Alternatively, create a `hil_gen.cfg` configuration file in the tutorial root directory. Edit it to match your environment:
-
-```ini
-[hil_gen]
-vss_dir       = <path to channelizer_vss/vss_out>
-platform      = <path to VCK190 platform .xpfm file>
-sdk_dir       = <path to Versal common image / SDK directory>
-rootfs_dir    = <path to Versal root filesystem directory>
-out_dir       = <output directory for HIL artifacts>
-vitis_dir     = <path to Vitis installation root>
-generate_only = false
-```
-
-| Option | Description |
-|--------|-------------|
-| `vss_dir` | Path to the VSS output directory produced by `make all` |
-| `platform` | Path to the VCK190 base DFX platform `.xpfm` file |
-| `sdk_dir` | Path to the installed Versal common image / sysroot |
-| `rootfs_dir` | Path to the Versal root filesystem (`rootfs.ext4` or directory) |
-| `out_dir` | Directory where HIL artifacts are written (default: `hil_out`) |
-| `vitis_dir` | Path to the Vitis installation root (uses `XILINX_VITIS` env var if omitted) |
-| `generate_only` | `true` to generate build scripts without running the hardware build |
 
 ### Running hil_gen
 
-With the Vitis environment sourced, run from the tutorial root:
+With the Vitis environment sourced, run from the tutorial root.
 
 ```bash
-hil_gen -vss ./channelizer_vss/vss_out/ -p $PLATFORM_REPO_PATHS/xilinx_vck190_base_dfx_202610_1/xilinx_vck190_base_dfx_202610_1.xpfm -sdk $SYSROOT_VERSAL -rootfs $ROOTFS_VERSAL -o ./channelizer_hil/
+HIL_PLATFORM="$XILINX_VITIS/base_platforms/vck190_base_dfx/vck190_base_dfx.xpfm"
+hil_gen -vss "$PWD/channelizer_vss/vss_out" \
+  -p "$HIL_PLATFORM" \
+  -sdk "$EDF_SDK" \
+  -o "$PWD/channelizer_hil"
 ```
 
-Ensure the environment variables specified in this command are adjusted to reflect your local installation. The location and name of the output directory are assumed in the host scripts provided with this tutorial. After the initial run of `hil_gen`, a `hil_gen.cfg` file is generated for your convenience. You can use it in subsequent invocations of the `hil_gen` command by entering the following command:
+The Python and MATLAB scripts expect the output in `channelizer_hil/`. `hil_gen` writes `hil_gen.cfg` in the tutorial root. To rebuild with the same settings, run `make all` and reuse the configuration.
 
 ```bash
 hil_gen -cfg hil_gen.cfg
 ```
 
-On success, the `channelizer_hil` directory contains the following files:
-
-- `sd_card/`: SD card contents, including boot files (`Image`, `boot.scr`), DUT bitstream (`rm.xclbin`), HIL server binary (`cosim_host.exe`), and board setup script (`setup_hil.sh`).
-- `hil_interface_spec.json`: Port specification describing input/output port names, data types, frame sizes, and AXI burst widths. Used by the HIL API at test time.
-- `hil_server.sh`: Convenience script to start `cosim_host.exe` manually on the board.
+Check that `channelizer_hil/` contains `sd_card/setup_hil.sh` for board setup and `hil_interface_spec.json` for host-side port configuration. Keep the complete output directory on the host so the HIL client can upload the DUT and server executable.
 
 ### Board Setup
 
-Board setup is a one-time procedure per board. After it is complete, the board boots and becomes ready for HIL testing automatically with no login required.
+1. Flash the downloaded VCK190 EDF `.wic.xz` image to an SD card of at least 16 GB using the [EDF disk image instructions](https://edf.docs.amd.com/en/latest/discovery/discovery-and-evaluation.html). Set the VCK190 boot switches to SD boot, insert the card, connect Ethernet, and power on the board. See the [VCK190 Evaluation Board User Guide (UG1366)](https://docs.amd.com/go/en-US/ug1366-vck190-eval-bd/) for the switch settings.
+2. Open the board's UART serial console at 115200 baud. At the EDF login prompt, sign in as `amd-edf` and set a password when prompted. Run `ip -br address` to find the board's Ethernet address. If DHCP does not assign an address, see [Assigning a Static EDF Address in UG1865](https://docs.amd.com/r/en-US/ug1865-hardware-in-the-loop/Assigning-a-Static-EDF-Address?contentId=~NOL_5X3~BOAS~E2YtPwNg).
+3. From the tutorial root on the host, replace the example IP address and copy the setup script to the board.
 
-1. Flash the SD card. Copy the contents of `sd_card/` to the boot partition of an SD card. You can do this by using the `sd_card.img` file located in `channelizer_hil` with a tool such as `Win32DiskImager`. Refer to the _VCK190 Evaluation Board User Guide_ ([UG1366](https://docs.amd.com/go/en-US/ug1366-vck190-eval-bd/)) for SD card formatting and boot mode switch settings.
+   ```bash
+   BOARD_IP=192.168.1.100
+   scp channelizer_hil/sd_card/setup_hil.sh "amd-edf@$BOARD_IP:~/"
+   ```
 
-2. First boot: install the upload server. Insert the SD card, set the boot mode switches to SD boot, connect the board to your network, and power on. Log in using the UART/USB serial console with a terminal emulator such as PuTTY set to 115200 baud. Enter a username and password if prompted (`petalinux` is a common choice for both). When you are logged in, run the following command:
+4. Run these commands on the board to install the HIL upload service with root privileges.
 
-```bash
-sudo su
-cd /run/media/mmcblk0p1
-./setup_hil.sh
-```
+   ```bash
+   sudo install -m 0755 "$HOME/setup_hil.sh" /root/setup_hil.sh
+   sudo sh -c 'cd /root && ./setup_hil.sh'
+   ```
 
-Running this command installs the `hil-upload-server` systemd service, which starts `upload_server.py` automatically on every boot (listening on HTTP port 8889). The board reboots automatically after installation.
+   The script enables the `hil-upload-server` systemd service and reboots the board.
+5. After reboot, confirm the address from the upload server's `Started at` line on the serial console. Update `BOARD_IP` on the host if the address changed, then check the upload service from the host.
 
-3. Note the board IP address. After reboot, the upload server prints a banner on the serial console:
+   ```bash
+   curl "http://$BOARD_IP:8889/"
+   ```
 
-```
-============================================================
-  HIL Upload Server
-  Started at : 192.168.1.100
-  Upload dir : /run/media/mmcblk0p1/uploads
-============================================================
-```
+Use this address in the host script. `initialize()` uploads the DUT and `cosim_host.exe` through the HTTP service on port 8889 and opens the HIL data connection on TCP port 8888.
 
-  The `Started at` address is the IP address of the board. Use this in `setConnection()` in the host script. If the address shows `0.0.0.0`, DHCP did not assign an address. In that case, assign a static IP by creating `/etc/rc.local` on the board with the following content:
-
-```bash
-#!/bin/bash
-ifconfig end0 <your.static.ip.address>
-```
-
-4. Make it executable and reboot:
-
-```bash
-chmod a+x /etc/rc.local
-reboot
-```
-
-_After initial setup_, no further board interaction is needed. When the host script calls `initialize()`, the HIL client automatically uploads `rm.xclbin` and `cosim_host.exe` to the board over HTTP, starts `cosim_host.exe`, and opens a TCP connection on port 8888.
-
-> **DFX platforms** (such as the VCK190 base DFX platform used here) allow the FPGA bitstream to be reloaded without rebooting between design changes. If you switch to a non-DFX platform, run `hil_update_and_reboot.sh <board_ip> <hil_dir>` from the host after each new hardware build to update `BOOT.bin` and reboot the board.
-
+When you rebuild the VSS and rerun `hil_gen`, the next `initialize()` loads the new design on the DFX platform. If the upload service reports that the board needs an initial update, run `hil_update_and_reboot.sh "$BOARD_IP" "$PWD/channelizer_hil"` from the tutorial root on the host, then wait for the service to restart.
 ## Running the Host Code
 
 Host code is provided in both MATLAB (`matlab/`) and Python (`python/`). Both implementations are functionally equivalent and use the same HIL API.
@@ -278,7 +227,7 @@ A wideband signal source generator is provided for both versions of the `hil_hos
 | `matlab/dmux_ssr_input.m` | Demultiplexes wideband signal into 7 SSR input streams |
 | `matlab/mux_ssr_output.m` | Reorders 8 SSR output streams into 16 channel outputs |
 
-**Requirements:** MATLAB with DSP System Toolbox (for `rcosdesign` and `spectrumAnalyzer`).
+**Requirements:** MATLAB with DSP System Toolbox (for `rcosdesign` and `spectrumAnalyzer`). Run `addToMatlabPath.m` from the Vitis Functional Simulation (VFS) installation to make `hil` and `varray` available in MATLAB.
 
 1. Open MATLAB and set the working directory to `matlab/`. 
 
@@ -340,7 +289,7 @@ The script performs these steps:
 | `python/hil_host.py` | Main script — HIL setup, main processing loop, spectrum display |
 | `python/wb_src.py` | `wb_src` class — wideband signal generator with persistent state |
 
-**Requirements:** Python 3 with `numpy`, `scipy`, and `matplotlib`.
+**Requirements:** Python 3 with `numpy`, `scipy`, and `matplotlib`. Source `addToPythonPath.sh` from the Vitis Functional Simulation (VFS) installation in the shell you use to run the script.
 
 1. Edit `hil_host.py` to set your board IP address:
 
@@ -348,9 +297,10 @@ The script performs these steps:
 hil_server_ip = "192.168.1.100"   # replace with your VCK190 IP address
 ```
 
-2. Run the following command:
+2. From the tutorial root, run the following commands.
 
 ```bash
+cd python
 python hil_host.py
 ```
 
@@ -440,10 +390,10 @@ A small timeout (for example, 0.001 s) enables pipelined execution: `run()` retu
 ## References
 
 - [Polyphase Channelizer](https://docs.amd.com/r/en-US/Vitis-Tutorials-AI-Engine-Development/Polyphase-Channelizer): full description of the channelizer design used as the DUT.
-- _Vitis Hardware in the Loop User Guide_ ([UG1865](https://docs.amd.com/access/sources/markdown/map?Doc_Version=2026.1%20English&amp;url=ug1865-hardware-in-the-loop)): `hil_gen`, board setup, and the HIL API.
-- _Vitis Model Composer User Guide_ ([UG1483](https://docs.amd.com/access/sources/dita/map?Doc_Version=2026.1%20English&url=ug1483-model-composer-sys-gen-user-guide)): generating a VSS from a Simulink model.
-- _Embedded Design Development Using Vitis User Guide_ ([UG1701](https://docs.amd.com/access/sources/dita/map?Doc_Version=2026.1%20English&url=ug1701-vitis-accelerated-embedded)): HIL prerequisites, SDK/rootfs installation, `varray` data types and supported operations, [Vitis Subsystem](https://docs.amd.com/access/sources/dita/topic?Doc_Version=2026.1%20English&url=ug1701-vitis-accelerated-embedded&resourceid=yhu1757413857371.html) section.
-- [AMD Embedded Platforms Downloads](https://www.xilinx.com/support/download/index.html/content/xilinx/en/downloadNav/embedded-platforms.html): VCK190 platform files and Versal common images.
+- [Vitis Hardware in the Loop User Guide (UG1865)](https://docs.amd.com/r/en-US/ug1865-hardware-in-the-loop) covers `hil_gen`, EDF board setup, and the HIL API.
+- _Vitis Model Composer User Guide_ ([UG1483](https://docs.amd.com/r/en-US/ug1483-model-composer-sys-gen-user-guide)): generating a VSS from a Simulink model.
+- _Embedded Design Development Using Vitis User Guide_ ([UG1701](https://docs.amd.com/r/en-US/ug1701-vitis-accelerated-embedded)): `varray` data types and supported operations, [Vitis Subsystem](https://docs.amd.com/r/en-US/ug1701-vitis-accelerated-embedded/Vitis-Subsystem) section.
+- [AMD EDF Downloads](https://edf.docs.amd.com/en/latest/downloads.html) provides the application SDK and the prebuilt VCK190 disk image.
 - _VCK190 Evaluation Board User Guide_ ([UG1366](https://docs.amd.com/go/en-US/ug1366-vck190-eval-bd/)): SD card formatting, boot mode switches, and hardware setup.
 
 ## Support
