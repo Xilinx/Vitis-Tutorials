@@ -39,7 +39,7 @@ The Vitis Tutorials guide you through the design methodology and programming mod
 
 
 *************************************************************************************************
-:doc:`Getting Started <docs/Getting_Started/README>`
+:doc:`Getting Started <docs/Getting_Started/Getting_Started>`
 *************************************************************************************************
 
 .. toctree::
@@ -47,7 +47,7 @@ The Vitis Tutorials guide you through the design methodology and programming mod
    :caption: Introduction
    :hidden:
 
-   Getting Started <docs/Getting_Started/README>
+   Getting Started <docs/Getting_Started/Getting_Started>
 
 Learn the basics of the Vitis programming model by putting together your very first application. No experience necessary!
 
