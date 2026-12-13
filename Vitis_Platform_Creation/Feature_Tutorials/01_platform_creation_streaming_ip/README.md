@@ -15,7 +15,7 @@
 
 ***Version: Vitis 2026.2***
 
-This tutorial explains how to add custom IPs into a Versal™ adaptive SoC platform. This tutorial is an 'add-on' to the basic [Versal platform creation tutorial](../../Design_Tutorials/03_Edge_VCK190/README.md). Therefore, for each step, there is a pointer to the corresponding part of that tutorial, as required.
+This tutorial explains how to add custom IPs into a Versal™ adaptive SoC platform. This tutorial is an 'add-on' to the basic [Versal platform creation tutorial](../../Design_Tutorials/01_Versal_Flat/README.md). Therefore, for each step, there is a pointer to the corresponding part of that tutorial, as required.
 
 This tutorial targets the Versal board.
 
@@ -35,7 +35,7 @@ The tutorial is structured as follows:
 
 In this tutorial, you use the prebuilt example design for Versal to build the hardware platform. This method saves time instead of manually creating the IP integrator block design.
 
-Follow the instructions in [Versal platform creation tutorial-Step1](../../Design_Tutorials/03_Edge_VCK190/step1.md). You may skip the optional steps.
+Follow the instructions in [Versal platform creation tutorial-Step1](../../Design_Tutorials/01_Versal_Flat/step1.md). You may skip the optional steps.
 
 
 ### Step 2: Add Custom IP into the Block Design
@@ -124,7 +124,7 @@ The scripted equivalent of steps 1 to 3 is `ref_files/run.tcl`, run by `make hw`
 
 ### Step 4: Test the Extensible XSA
 
-In this step, you build a simple `vadd` application directly from the extensible XSA and run hardware emulation to test the design. Follow the instructions of Application1 in [Versal platform creation tutorial-Step3](../../Design_Tutorials/03_Edge_VCK190/step3.md) along with the following modifications. No Vitis platform or XPFM is involved, so use these settings in place of the platform selection described there:
+In this step, you build a simple `vadd` application directly from the extensible XSA and run hardware emulation to test the design. Follow the instructions of Application1 in [Versal platform creation tutorial-Step2](../../Design_Tutorials/01_Versal_Flat/step2.md) along with the following modifications. No Vitis platform or XPFM is involved, so use these settings in place of the platform selection described there:
 
 - On the hardware page of the project creation wizard, select **Hardware Design (XSA)** instead of a platform, and browse to the **hardware-emulation** XSA from step 3: `custom_hardware_platform_hwemu.xsa`. Select the XSA that matches the target you build: `..._hwemu.xsa` for hardware emulation and `..._hw.xsa` for hardware.
 - Leave **Kernel Image** and **Root FS** empty. Under EDF they come from the Yocto disk image, not from the application package.
@@ -258,7 +258,7 @@ The link configuration file is listed under **Sources** > `hw_link` of the `vadd
 
     > Note: For the complete modification code reference on the `vadd` host application, see [host code modifications](./code_modification_guide/host_modifications.md).
 
-7. Now run emulation on the modified `vadd` application. Follow the instructions in [Versal platform creation tutorial-Step3 Emulation](../../Design_Tutorials/03_Edge_VCK190/step3.md#optional-test-the-application-on-hardware-emulation).
+7. Now run emulation on the modified `vadd` application. Follow the instructions in [Versal platform creation tutorial-Step2 Emulation](../../Design_Tutorials/01_Versal_Flat/step2.md#application-1-run-a-pl-acceleration-application).
 
   Under the EDF flow, emulation boots the EDF rootfs WIC image under QEMU instead of an `sd_card.img` assembled by `v++`. The application, xclbin and run script are injected into the WIC with `wic cp`, and QEMU is driven by the EDF `combined.qemuboot.conf`. The scripted flow in [Fast Track](#fast-track) does all of this; log in as `amd-edf` / `amd-edf`.
 

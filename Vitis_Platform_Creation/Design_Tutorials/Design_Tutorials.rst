@@ -15,7 +15,7 @@ Vitis Platform Creation: Design Tutorials
    :caption: Design Tutorials
    :hidden:
 
-   Custom Platform Creation Tutorial on Versal <./03_Edge_VCK190/README.md>
+   Custom Platform Creation Tutorial on Versal <./01_Versal_Flat/README.md>
    Custom Versal DFX Platform Creation Tutorial <./04_Edge_VCK190_DFX/README.md>
    Versal AI Edge Gen2 Segmented Configuration Tutorial <./03_Versal_Seg_Conf/README.md>
 
@@ -29,7 +29,7 @@ Vitis Platform Creation: Design Tutorials
    * - Tutorial
      - Description
 
-   * - :doc:`Custom Platform Creation Tutorial on Versal <./03_Edge_VCK190/README>`
+   * - :doc:`Custom Platform Creation Tutorial on Versal <./01_Versal_Flat/README>`
      - This tutorial demonstrates how you can create a custom Vitis platform on VCK190 demo board and validate the platform.
 
    * - :doc:`Custom Versal DFX Platform Creation Tutorial <./04_Edge_VCK190_DFX/README>`

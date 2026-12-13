@@ -25,7 +25,7 @@
  <td width="65%" align="center"><b>Description</b>
  </tr>
  <tr>
- <td align="center"><a href="./03_Edge_VCK190/README.md">Custom Platform Creation Tutorial on Versal</a></td>
+ <td align="center"><a href="./01_Versal_Flat/README.md">Custom Platform Creation Tutorial on Versal</a></td>
  <td>This tutorial demonstrates how you can create a custom Vitis platform on VCK190 demo board and validate the platform.</td>
  </tr>
 

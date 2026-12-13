@@ -15,7 +15,7 @@
 
 ***Version: Vitis 2026.2***
 
-In this tutorial, you will learn how to validate an AMD Versal® ACAP extensible platform. This tutorial is an 'add-on' to the basic [Versal platform creation tutorial](../../Design_Tutorials/03_Edge_VCK190/README.md). So for each step, there will be a pointer to the corresponding part of that tutorial, as required.
+In this tutorial, you will learn how to validate an AMD Versal® ACAP extensible platform. This tutorial is an 'add-on' to the basic [Versal platform creation tutorial](../../Design_Tutorials/01_Versal_Flat/README.md). So for each step, there will be a pointer to the corresponding part of that tutorial, as required.
 
 This tutorial targets the Versal board or Versal parts.
 
@@ -75,7 +75,7 @@ In this module we will explain how to verify a platform and go through the two s
 
 ### Step 1: Prepare a hardware design
 
-Please follow the instructions in [Versal platform creation tutorial-Step1](../../Design_Tutorials/03_Edge_VCK190/step1.md) to prepare a custom hardware platform. You can skip the optional steps. Or you can export the XSA file from your Vivado project.
+Please follow the instructions in [Versal platform creation tutorial-Step1](../../Design_Tutorials/01_Versal_Flat/step1.md) to prepare a custom hardware platform. You can skip the optional steps. Or you can export the XSA file from your Vivado project.
 
 >Note: If you created a platform project like the above steps, you need to change it to a normal project to complete bootable design verifications.
 
@@ -205,7 +205,7 @@ General steps are as following:
 
 ### Step 1: Prepare a Hardware Platform
 
-Please follow the instructions in [Versal platform creation tutorial-Step1](../../Design_Tutorials/03_Edge_VCK190/step1.md) to prepare a custom hardware platform. You can skip the optional steps. Or you can export the XSA file from your Vivado project.
+Please follow the instructions in [Versal platform creation tutorial-Step1](../../Design_Tutorials/01_Versal_Flat/step1.md) to prepare a custom hardware platform. You can skip the optional steps. Or you can export the XSA file from your Vivado project.
 
 
 ### Step 2: Utilize the V++ linker to link a kernel and generate fixed XSA file
@@ -230,7 +230,7 @@ Linking XSA file directly can provide fast track for hardware developers to iter
 
 In this step, you create a standalone (bare-metal) Vitis platform from the fixed XSA that the V++ linker generated in Step 2. The validation application runs bare-metal on the Cortex-A72 processor and uses this platform for its BSP (board support package), libraries and headers, and to package the SD card image.
 
-> **Note:** This standalone platform is independent of the Linux flow of the [Versal platform creation tutorial](../../Design_Tutorials/03_Edge_VCK190/README.md). That tutorial does not create a Vitis platform: it builds applications directly from the extensible XSAs and takes the boot components from the EDF (Embedded Development Framework) image. The standalone platform here needs no EDF image, Linux kernel, root file system, or sysroot.
+> **Note:** This standalone platform is independent of the Linux flow of the [Versal platform creation tutorial](../../Design_Tutorials/01_Versal_Flat/README.md). That tutorial does not create a Vitis platform: it builds applications directly from the extensible XSAs and takes the boot components from the EDF (Embedded Development Framework) image. The standalone platform here needs no EDF image, Linux kernel, root file system, or sysroot.
 
 You can create the platform with the Vitis Unified IDE or with a Python script.
 
@@ -291,7 +291,7 @@ Create a bare-metal application based on the standalone platform from Step 3. In
 
    In this test we will make a incorrect design manually and see whether it can report this error or not.
 
-   1. Please follow the instructions in [Versal platform creation tutorial-Step1](../../Design_Tutorials/03_Edge_VCK190/step1.md) to create a custom hardware platform. You can skip the optional steps. Before going through `Generate block design` step, delete the connection between `axi_intc_0.irq` and `pl_ps_irq0` like the following. Then export the platform according to the steps.
+   1. Please follow the instructions in [Versal platform creation tutorial-Step1](../../Design_Tutorials/01_Versal_Flat/step1.md) to create a custom hardware platform. You can skip the optional steps. Before going through `Generate block design` step, delete the connection between `axi_intc_0.irq` and `pl_ps_irq0` like the following. Then export the platform according to the steps.
 
 
    ![missing image](images/delete_irq_connection.PNG)
@@ -312,7 +312,7 @@ Create a bare-metal application based on the standalone platform from Step 3. In
    ./package.hw_emu/launch_hw_emu.sh
    ```
 
-   The XSAs are the ones exported in step 1 of the platform creation tutorial. Set `XSA_DIR` to the folder that holds them in your workspace. For example, if you followed the [03_Edge_VCK190](../../Design_Tutorials/03_Edge_VCK190/README.md) tutorial it is `<03_Edge_VCK190>/ref_files/step1_vivado/build/vivado`. `EXTENSIBLE_XSA` is the hardware XSA that the kernel and AI Engine compilations use, because `v++ -c --mode hls` and `v++ -c --mode aie` accept only the `hw` target. For hardware emulation, `PLATFORM` is the hardware emulation XSA that the V++ linker and packager use. If you do not set `PLATFORM`, it defaults to `EXTENSIBLE_XSA`, which is correct for `TARGET=hw`.
+   The XSAs are the ones exported in step 1 of the platform creation tutorial. Set `XSA_DIR` to the folder that holds them in your workspace. For example, if you followed the [01_Versal_Flat](../../Design_Tutorials/01_Versal_Flat/README.md) tutorial it is `<01_Versal_Flat>/ref_files/step1_vivado/build/vivado`. `EXTENSIBLE_XSA` is the hardware XSA that the kernel and AI Engine compilations use, because `v++ -c --mode hls` and `v++ -c --mode aie` accept only the `hw` target. For hardware emulation, `PLATFORM` is the hardware emulation XSA that the V++ linker and packager use. If you do not set `PLATFORM`, it defaults to `EXTENSIBLE_XSA`, which is correct for `TARGET=hw`.
    The build creates the standalone platform from Step 3, builds the bare-metal application, and packages the SD card image `sd_card.img` in the package output directory (`package_hw` in `aie_validation`, `package.hw` in `pl_validation`). Write `sd_card.img` to an SD card, insert it in the board, set the board to SD boot mode, and connect a serial terminal to the UART to see the test log.
 
    <details>
@@ -349,7 +349,7 @@ Create a bare-metal application based on the standalone platform from Step 3. In
 
    In this test we will focus on the AI engine side. We will test whether the AI engine is working correctly or not.
 
-   1. Please follow the instructions in [Versal platform creation tutorial-Step1](../../Design_Tutorials/03_Edge_VCK190/step1.md) to create a custom hardware platform. You can skip the optional steps.
+   1. Please follow the instructions in [Versal platform creation tutorial-Step1](../../Design_Tutorials/01_Versal_Flat/step1.md) to create a custom hardware platform. You can skip the optional steps.
 
    2. Go to the `ref_files` directory.
 
@@ -367,7 +367,7 @@ Create a bare-metal application based on the standalone platform from Step 3. In
    ./package_hw_emu/launch_hw_emu.sh
    ```
 
-   The XSAs are the ones exported in step 1 of the platform creation tutorial. Set `XSA_DIR` to the folder that holds them in your workspace. For example, if you followed the [03_Edge_VCK190](../../Design_Tutorials/03_Edge_VCK190/README.md) tutorial it is `<03_Edge_VCK190>/ref_files/step1_vivado/build/vivado`. `EXTENSIBLE_XSA` is the hardware XSA that the kernel and AI Engine compilations use, because `v++ -c --mode hls` and `v++ -c --mode aie` accept only the `hw` target. For hardware emulation, `PLATFORM` is the hardware emulation XSA that the V++ linker and packager use. If you do not set `PLATFORM`, it defaults to `EXTENSIBLE_XSA`, which is correct for `TARGET=hw`.
+   The XSAs are the ones exported in step 1 of the platform creation tutorial. Set `XSA_DIR` to the folder that holds them in your workspace. For example, if you followed the [01_Versal_Flat](../../Design_Tutorials/01_Versal_Flat/README.md) tutorial it is `<01_Versal_Flat>/ref_files/step1_vivado/build/vivado`. `EXTENSIBLE_XSA` is the hardware XSA that the kernel and AI Engine compilations use, because `v++ -c --mode hls` and `v++ -c --mode aie` accept only the `hw` target. For hardware emulation, `PLATFORM` is the hardware emulation XSA that the V++ linker and packager use. If you do not set `PLATFORM`, it defaults to `EXTENSIBLE_XSA`, which is correct for `TARGET=hw`.
    The build creates the standalone platform from Step 3, builds the bare-metal application, and packages the SD card image `sd_card.img` in the package output directory (`package_hw` in `aie_validation`, `package.hw` in `pl_validation`). Write `sd_card.img` to an SD card, insert it in the board, set the board to SD boot mode, and connect a serial terminal to the UART to see the test log.
 
    <details>

@@ -22,8 +22,8 @@ Platform Creation Example Quick Access
 ===============================================
 
 * For a first experience of platforms, refer to `Vitis Platform Quick Start <https://docs.amd.com/r/en-US/Vitis-Tutorials-Getting-Started/Vitis-Platform>`_
-* For **Versal** device family, refer to :doc:`VCK190 platform tutorial <./docs/Design_Tutorials/03_Edge_VCK190/README>`
-* For **Segmented Configuration** on **Versal AI Edge Gen2**, refer to :doc:`Segmented Configuration tutorial <./docs/Design_Tutorials/03_Versal_Seg_Conf/README>`
+* For **Versal** device family, refer to :doc:`VCK190 platform tutorial <./docs/Design_Tutorials/01_Versal_Flat/README>`
+* For **Segmented Configuration**, refer to :doc:`Segmented Configuration tutorial <./docs/Design_Tutorials/03_Versal_Seg_Conf/README>`
 * For :term:`DFX`, refer to :doc:`DFX platform tutorial <./docs/Design_Tutorials/04_Edge_VCK190_DFX/README>`
 * For **PetaLinux** customization, refer to :doc:`PetaLinux Customization <./docs/Feature_Tutorials/02_petalinux_customization/README>`
 
@@ -88,7 +88,7 @@ Design Tutorials
 
           This design flow is applicable to most AMD demo boards. 
 
-   * - :doc:`Create a Vitis Platform for Custom Versal Boards <./docs/Design_Tutorials/03_Edge_VCK190/README>`
+   * - :doc:`Create a Vitis Platform for Custom Versal Boards <./docs/Design_Tutorials/01_Versal_Flat/README>`
      - Versal AI Core
      - VCK190
      - Flat

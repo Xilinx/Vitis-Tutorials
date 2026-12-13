@@ -13,7 +13,7 @@
 
 # Step 2: Create the Software Components and the Vitis DFX Platform
 
-The software components of an AMD Vitis™ extensible platform are identical regardless of whether the platform supports DFX. Refer to the [VCK190 Custom Platform Tutorial](../03_Edge_VCK190/README.md) for details about preparing software components from the common image or building them from scratch.
+The software components of an AMD Vitis™ extensible platform are identical regardless of whether the platform supports DFX. Refer to the [VCK190 Custom Platform Tutorial](../01_Versal_Flat/README.md) for details about preparing software components from the common image or building them from scratch.
 
 The unique requirement of a DFX platform comes from the device tree.
 

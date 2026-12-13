@@ -388,7 +388,7 @@ Finally, the software platform is generated with the `platform generate` command
 * [Creating Embedded Platforms in Vitis](https://docs.amd.com/r/en-US/ug1701-vitis-accelerated-embedded/Creating-and-Using-Vitis-Platforms)
 * [Vitis Tutorials](https://github.com/Xilinx/Vitis-Tutorials)
 * [Vitis Tutorials: Platform Creation](https://github.com/Xilinx/Vitis-Tutorials/tree/master/Vitis_Platform_Creation)
-* [Versal Custom Platform Creation Tutorial](https://github.com/Xilinx/Vitis-Tutorials/blob/master/Vitis_Platform_Creation/Design_Tutorials/03_Edge_VCK190/README.md)
+* [Versal Custom Platform Creation Tutorial](https://github.com/Xilinx/Vitis-Tutorials/blob/master/Vitis_Platform_Creation/Design_Tutorials/01_Versal_Flat/README.md)
 * [Vivado Design Suite Tcl Command Reference](https://docs.amd.com/access/sources/dita/map?url=ug835-vivado-tcl-commands&ft:locale=en-US
 )
 * [Software Command-Line Tool (XSCT)](https://docs.amd.com/r/en-US/ug1400-vitis-embedded)

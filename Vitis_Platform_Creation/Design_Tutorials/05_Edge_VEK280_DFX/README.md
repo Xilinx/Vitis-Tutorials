@@ -46,7 +46,7 @@ You must have the following toolchain and assets installed and accessible:
 | Vivado 2026.1 | Required for step 1 (synth, P&R, write_hw_platform). Bundled with the Vitis install. |
 | Common image for Versal (2026.1) | `Image`, `rootfs.ext4`, `boot.scr`, `bl31.elf`, `u-boot.elf`, `sdk.sh`. Export as `COMMON_IMAGE_VERSAL`. Download from the [AMD Embedded Platforms](https://www.xilinx.com/support/download/index.html/content/xilinx/en/downloadNav/embedded-platforms.html) page. |
 
-This tutorial assumes you are familiar with the standard Vitis flat-platform creation flow. If not, refer to the [VCK190 Platform Creation Tutorial](../03_Edge_VCK190/README.md) and the [Vitis Acceleration Flow User Guide (UG1701)](https://docs.amd.com/r/en-US/ug1701-vitis-accelerated-embedded/Getting-Started-with-Vitis-Unified-Software-Platform) before starting.
+This tutorial assumes you are familiar with the standard Vitis flat-platform creation flow. If not, refer to the [VCK190 Platform Creation Tutorial](../01_Versal_Flat/README.md) and the [Vitis Acceleration Flow User Guide (UG1701)](https://docs.amd.com/r/en-US/ug1701-vitis-accelerated-embedded/Getting-Started-with-Vitis-Unified-Software-Platform) before starting.
 
 ## What's Next
 

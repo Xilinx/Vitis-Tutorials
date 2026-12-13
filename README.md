@@ -571,7 +571,7 @@ If you already know exactly which tutorials or folders you need, `git sparse-che
         </tr>
         <tr>
             <td height="24">
-                <a href="./Vitis_Platform_Creation/Design_Tutorials/03_Edge_VCK190">Versal Custom Platform Creation</a>
+                <a href="./Vitis_Platform_Creation/Design_Tutorials/01_Versal_Flat">Custom Platform Creation on Versal</a>
             </td>
             <td>
                 <a href="./Vitis_Platform_Creation/Design_Tutorials/04_Edge_VCK190_DFX">Versal Custom DFX Platform Creation</a>
