@@ -1,0 +1,9 @@
+{
+    "main_board_dtsi": "versal2-vek385-revb.dtsi",
+    "apu_linux_yamls": [
+      "vek385-revb-linux-overlay.yaml",
+      "versal-2ve-2vm-linux-only-base.yaml"
+    ],
+    "domain_yaml": "vek385-revb-linux-overlay.yaml",
+    "hier_name": "VitisRegion"
+}

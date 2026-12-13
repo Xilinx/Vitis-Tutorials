@@ -13,7 +13,6 @@ Design tutorials illustrate higher-level concepts or design flows, walk through 
 
    Versal Custom Thin Platform Extensible System <./01-Versal_Custom_Thin_Platform_Extensible_System/README.md>
    Versal Custom Platform Integration using Vitis Subsystem <./02-Versal_Vitis_Subsystem_Flow/README.md>
-   Versal AI Edge Gen2 Design Flow with Vitis Unified IDE <./03-Versal_AI_Edge_Gen2_Design_Flow/README.md>
    Flexible AI Engine Development - From Vitis to Vivado with Advanced Control <./04-Versal_AIE_Advanced_Flow_VSS_VMA_NPM/README.md>
    VCK190 Segmented Configuration with Petalinux <./05-Versal_Segmented_configuration_Petalinux_Flow/README.md>
 
@@ -31,9 +30,6 @@ Design tutorials illustrate higher-level concepts or design flows, walk through 
 
    * - :doc:`Versal Custom Platform Integration using Vitis Subsystem <./02-Versal_Vitis_Subsystem_Flow/README>`
      - An end to end system design tutorial using Vitis Subsystem design and Vitis Export to Vivado Flow as described in UG1701. Check out the features demonstrated in this tutorial.
-
-   * - :doc:`Versal AI Edge Gen2 Design Flow with Vitis Unified IDE <./03-Versal_AI_Edge_Gen2_Design_Flow/README>`
-     - This tutorial guides you creating an acceleration application for the VEK385 Evaluation board, starting from an extensible XSA with pre-built YOCTO binaries supporting EDF flow and built together in Vitis Unified IDE.
 
    * - :doc:`Flexible AI Engine Development: From Vitis to Vivado with Advanced Control <./04-Versal_AIE_Advanced_Flow_VSS_VMA_NPM/README>`
      - This tutorial demonstrates a complete workflow for integrating AI Engine designs using the Vitis Subsystem (VSS) → Vitis Metadata Archive (VMA) → Vivado Non-Project Mode (NPM) flow. This workflow enables independent AIE development, seamless transition from Vitis to Vivado, and advanced control for experienced hardware designers.

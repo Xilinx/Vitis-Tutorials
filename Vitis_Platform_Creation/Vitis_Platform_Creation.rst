@@ -23,6 +23,7 @@ Platform Creation Example Quick Access
 
 * For a first experience of platforms, refer to `Vitis Platform Quick Start <https://docs.amd.com/r/en-US/Vitis-Tutorials-Getting-Started/Vitis-Platform>`_
 * For **Versal** device family, refer to :doc:`VCK190 platform tutorial <./docs/Design_Tutorials/03_Edge_VCK190/README>`
+* For **Segmented Configuration** on **Versal AI Edge Gen2**, refer to :doc:`Segmented Configuration tutorial <./docs/Design_Tutorials/03_Versal_Seg_Conf/README>`
 * For :term:`DFX`, refer to :doc:`DFX platform tutorial <./docs/Design_Tutorials/04_Edge_VCK190_DFX/README>`
 * For **PetaLinux** customization, refer to :doc:`PetaLinux Customization <./docs/Feature_Tutorials/02_petalinux_customization/README>`
 
@@ -120,6 +121,21 @@ Design Tutorials
        - **Hardware design**: Using Vivado Customizable Example Design template to quick start.  
        - **Software design**: Using ``createdts`` and Common Image to quick start. 
        - **Verification**: Vector Addition.
+
+   * - :doc:`Versal AI Edge Gen2 Segmented Configuration Tutorial <./docs/Design_Tutorials/03_Versal_Seg_Conf/README>`
+     - Versal AI Edge Gen2
+     - VEK385
+     - Segmented configuration
+     - 
+
+       - Vivado
+       - Vitis IDE
+  
+     - **Highlights**: Build a segmented configuration design from scratch and run applications directly from the extensible XSA.
+
+       - **Hardware design**: Using the Versal Gen2 Customizable Example Design and exporting the extensible XSA.
+       - **Software design**: Using the EDF Yocto artifacts and the boot metadata archive (BMA).
+       - **Verification**: PL and AI Engine application in hardware emulation and on hardware.
 
 
 

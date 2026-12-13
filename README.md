@@ -435,9 +435,6 @@ If you already know exactly which tutorials or folders you need, `git sparse-che
             <td>
                 <a href="./Vitis_System_Design/Design_Tutorials/02-Versal_Vitis_Subsystem_Flow/">Versal Custom Platform Integration using Vitis Subsystem </a>
             </td>
-            <td>
-                <a href="./Vitis_System_Design/Design_Tutorials/03-Versal_AI_Edge_Gen2_Design_Flow/">Versal AI Edge Gen2 Design flow with Vitis Unified IDE </a>
-            </td>            
         </tr>     
         <tr>
             <td height="24">
@@ -591,6 +588,7 @@ If you already know exactly which tutorials or folders you need, `git sparse-che
                 <a href="./Vitis_Platform_Creation/Design_Tutorials/05_Edge_VEK280_DFX">Versal AI Edge Custom DFX Platform Creation</a>
             </td>
             <td>
+                <a href="./Vitis_Platform_Creation/Design_Tutorials/03_Versal_Seg_Conf">Versal AI Edge Gen2 Segmented Configuration (VEK385, VRK160) :new:</a>
             </td>
             <td>
                 <a href="./Vitis_Platform_Creation/Feature_Tutorials/03_Vitis_Export_To_Vivado/">Vitis Export to Vivado Flow</a>

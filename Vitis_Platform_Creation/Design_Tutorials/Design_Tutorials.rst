@@ -17,6 +17,7 @@ Vitis Platform Creation: Design Tutorials
 
    Custom Platform Creation Tutorial on Versal <./03_Edge_VCK190/README.md>
    Custom Versal DFX Platform Creation Tutorial <./04_Edge_VCK190_DFX/README.md>
+   Versal AI Edge Gen2 Segmented Configuration Tutorial <./03_Versal_Seg_Conf/README.md>
 
 
 
@@ -34,3 +35,5 @@ Vitis Platform Creation: Design Tutorials
    * - :doc:`Custom Versal DFX Platform Creation Tutorial <./04_Edge_VCK190_DFX/README>`
      - This tutorial demonstrates how you can create a custom DFX Vitis platform on VCK190 demo board and validate the platform.
 
+   * - :doc:`Versal AI Edge Gen2 Segmented Configuration Tutorial <./03_Versal_Seg_Conf/README>`
+     - This tutorial builds a segmented configuration design for the VEK385 evaluation board from scratch and runs acceleration applications on it directly from the extensible XSA.

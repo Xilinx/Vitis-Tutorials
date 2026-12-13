@@ -24,6 +24,7 @@ Briefly speaking, a platform is a package that contains the HPFM (`.xsa`) file a
 ### Platform Creation Example Quick Access
 
 - For the **Versal** device family, refer to [VCK190 platform tutorial](./Design_Tutorials/03_Edge_VCK190/)
+- For the **Segmented Configuration** flow on **Versal AI Edge Gen2**, refer to [Segmented Configuration tutorial](./Design_Tutorials/03_Versal_Seg_Conf/)
 - For the **DFX** platform, refer to [DFX platform tutorial](./Design_Tutorials/04_Edge_VCK190_DFX/)
 - For the **PetaLinux** customization, refer to [PetaLinux customization](./Feature_Tutorials/02_petalinux_customization/)
 
@@ -75,6 +76,22 @@ The tutorials under the Vitis Platform Creation category help you learn how to d
         <li><b>Hardware design</b>: Using Vivado Customizable Example Design for DFX platform and doing further customizations. </li>
         <li><b>Software design</b>: Using `createdts` and EDF to quick start. </li>
         <li><b>Verification</b>: Vector Addition</li>
+      </ul>
+  </td>
+ </tr>
+
+ <tr>
+  <td align="center"><a href="./Design_Tutorials/03_Versal_Seg_Conf/README.md">Versal AI Edge Gen2 Segmented Configuration Tutorial</a></td>
+  <td>Versal AI Edge Gen2</td>
+  <td>VEK385</td>
+  <td>Segmented configuration</td>
+  <td>Vivado &<br>Vitis IDE</td>
+  <td>
+    <b>Highlights</b>: Build a segmented configuration design from scratch and run applications directly from the extensible XSA.
+      <ul>
+        <li><b>Hardware design</b>: Using the Versal Gen2 Customizable Example Design and exporting the extensible XSA. </li>
+        <li><b>Software design</b>: Using the EDF Yocto artifacts and the boot metadata archive (BMA). </li>
+        <li><b>Verification</b>: PL and AI Engine application in hardware emulation and on hardware</li>
       </ul>
   </td>
  </tr>

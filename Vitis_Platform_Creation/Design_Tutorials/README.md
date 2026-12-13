@@ -9,6 +9,11 @@
       <a href="https://www.amd.com/en/products/software/adaptive-socs-and-fpgas/vitis.html">See Vitis™ Development Environment on amd.com</a>
     </td>
   </tr>
+
+ <tr>
+  <td align="center"><a href="./03_Versal_Seg_Conf/README.md">Versal AI Edge Gen2 Segmented Configuration Tutorial</a></td>
+  <td>This tutorial builds a segmented configuration design for the VEK385 evaluation board from scratch and runs acceleration applications on it directly from the extensible XSA.</td>
+ </tr>
 </table>
 
 

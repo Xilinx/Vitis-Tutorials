@@ -1,0 +1,4 @@
+ref_files/build/
+*.log
+*.jou
+.Xil/
