@@ -15,7 +15,7 @@
 
 # AI Engine Versal Integration
 
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
 ## Introduction
 
@@ -23,20 +23,32 @@ Versal™ adaptive SoCs combine programmable logic (PL), processing system (PS),
 
 This tutorial demonstrates creating a system design running on the AI Engine, PS, and Programmable Logic (PL). The AI Engine domain contains a simple graph with three kernels. Windows and streams connect these kernels. The PL domain contains data movers that provide input and capture output from the AI Engine. The PS domain contains a host application that controls the entire system. Validate the design running on these heterogeneous domains by first emulating the hardware and then running on actual hardware.
 
-This tutorial steps through software emulation, hardware emulation, and hardware flow in the context of a complete Versal adaptive SoC system integration. By default, the Makefile sets the build target to `hw_emu`. To build for `hw`, use the corresponding TARGET option as described in the following sections.
+This tutorial steps through hardware emulation and hardware flow in the context of a complete Versal adaptive SoC system integration. By default, the Makefile sets the build target to `hw_emu`. To build for `hw`, use the corresponding TARGET option as described in the following sections.
 
->**IMPORTANT**: Before beginning the tutorial, install the AMD Vitis™ unified software platform 2026.1. The software includes all the embedded base platforms including the VCK190 base platform that this tutorial uses. Also, download the Common Images for Embedded Vitis Platforms from this link: https://www.xilinx.com/support/download/index.html/content/xilinx/en/downloadNav/embedded-platforms/2026.1.html
-
-The 'common image' package contains a prebuilt Linux kernel and root file system for embedded design development with the Versal board using the Vitis IDE.
+>**IMPORTANT**: This tutorial uses the Embedded Development Framework (EDF) / Yocto flow. Before beginning, install the AMD Vitis™ unified software platform 2026.2 (includes the VCK190 base platform) and download the EDF Yocto artifacts for VCK190 from the [AMD Embedded Development Framework downloads page](https://edf.docs.amd.com/en/latest/downloads-and-release-notes.html).
 
 Before starting this tutorial, run the following steps:
 
-1. Navigate to the directory where you have unzipped the Versal Common Image package.
-2. In a Bash shell, run the ```/Common Images Dir/xilinx-versal-common-v2026.1/environment-setup-cortexa72-cortexa53-amd-linux``` script. This script sets up the SDKTARGETSYSROOT and CXX variables. If the script is not present, you must run the ```/Common Images Dir/xilinx-versal-common-v2026.1/sdk.sh```.
-3. Set up your ROOTFS, and IMAGE to point to the ```rootfs.ext4``` and Image files located in the ```/Common Images Dir/xilinx-versal-common-v2026.1``` directory.
-4. Set up your PLATFORM_REPO_PATHS environment variable to ```$XILINX_VITIS/base_platforms/xilinx_vck190_base_202610_1/xilinx_vck190_base_202610_1.xpfm```.
+1. Set `PLATFORM_REPO_PATHS` to `$XILINX_VITIS/base_platforms`.
+2. Create a directory for EDF artifacts and export it:
 
-This tutorial targets VCK190 production board for 2026.1 version.
+    ```bash
+    export YOCTO_ARTIFACTS=<path-to-design>/yocto_artifacts
+    ```
+
+3. Install the EDF Application SDK (Cortex-A72) into `${YOCTO_ARTIFACTS}/amd-cortexa72-common_meta-edf-app-sdk/sdk`.
+4. Extract the VCK190 QEMU prebuilt `amd-cortexa72-common_vck190_qemu_prebuilt` into `${YOCTO_ARTIFACTS}/`.
+5. Place the VCK190 multidomain WIC image under `${YOCTO_ARTIFACTS}/versal-vck190-multidomain_edf-platform-disk-image/`.
+
+After setup, `${YOCTO_ARTIFACTS}` should contain:
+
+```text
+amd-cortexa72-common_meta-edf-app-sdk/
+amd-cortexa72-common_vck190_qemu_prebuilt/
+versal-vck190-multidomain_edf-platform-disk-image/
+```
+
+This tutorial targets the VCK190 production board for the 2026.2 release.
 
 ## Objectives
 
@@ -46,13 +58,10 @@ After completing this tutorial, you can:
 * Compile ADF graphs.
 * Explore Vitis Analyzer for viewing compilation and simulation summary reports.
 * Create a configuration file that describes system connections and use it during the link stage.
-* Package the design to run on software emulation, hardware emulation, and an easy-to-boot SD card image to run on hardware.
-* Become familiar with the new Vitis unified IDE.
+* Package the design with the EDF flow for hardware emulation and an SD card image to run on hardware.
+* Become familiar with the Vitis unified command line and IDE.
 
-This tutorial contains two flows that you can work through:
-
-* The Vitis classic command line flow incorporating the aiecompiler, aiesimulator, and v++ command
-* The new Vitis unified IDE flow which demonstrates the use of the new tool available in the 2026.1 release as described in the *Vitis Unified IDE and Common Command-Line Reference Guide* ([UG1702](https://docs.amd.com/r/en-US/ug1702-vitis-accelerated-reference)). The following text documents the classic command-line flow. Find the new Vitis unified IDE flow [here](./unified-ide.md).
+This tutorial uses the Vitis unified command line flow incorporating the aiesimulator, and v++ commands for AIE and HLS kernel compilation. For the Vitis unified IDE flow, see the [Getting Started tutorial](../../../Getting_Started/).
 
 ## Tutorial Overview
 
@@ -78,7 +87,7 @@ The following figure shows the design used in this tutorial.
 
 ## Section 1: Compiling the AI Engine Code for AIE Simulator and Viewing Compilation Results in the Vitis Analyzer
 
-1. Set the `SYSROOT` and `CXX` variables as mentioned in the **Introduction**.
+1. Set `YOCTO_ARTIFACTS` and `PLATFORM_REPO_PATHS` as mentioned in the **Introduction**.
 2. Clean the `Working` directory to remove all files related to software emulation by running the following command:
 
     ```bash
@@ -96,7 +105,7 @@ make aie TARGET=hw
 Or
 
 ```bash
-v++ -c --mode aie --target hw --platform $PLATFORM_REPO_PATHS/xilinx_vck190_base_202610_1/xilinx_vck190_base_202610_1.xpfm --include "$XILINX_VITIS/aietools/include" --include "./aie" --include "./data" --include "./aie/kernels" --include "./" --aie.xlopt=0 --work_dir=./Work aie/graph.cpp
+v++ -c --mode aie --target hw --platform $PLATFORM_REPO_PATHS/vck190_base/hw/hw.xsa --include "$XILINX_VITIS/aietools/include" --include "./aie" --include "./data" --include "./aie/kernels" --include "./" --aie.xlopt=0 --work_dir=./Work aie/graph.cpp
 ```
 
 The generated output from `aiecompiler` is the `Work` directory and the `libadf.a` file. This file contains the compiled AI Engine configuration, graph, and Kernel `.elf` files.
@@ -269,8 +278,8 @@ make kernels TARGET=hw_emu
 or
 
 ```bash
-v++ -c --mode hls --platform $PLATFORM_REPO_PATHS/xilinx_vck190_base_202610_1/xilinx_vck190_base_202610_1.xpfm --config pl_kernels/s2mm.cfg
-v++ -c --mode hls --platform $PLATFORM_REPO_PATHS/xilinx_vck190_base_202610_1/xilinx_vck190_base_202610_1.xpfm --config pl_kernels/mm2s.cfg
+v++ -c --mode hls -t hw --platform $PLATFORM_REPO_PATHS/vck190_base/hw/hw.xsa --config pl_kernels/s2mm.cfg
+v++ -c --mode hls -t hw --platform $PLATFORM_REPO_PATHS/vck190_base/hw/hw.xsa --config pl_kernels/mm2s.cfg
 ```
 
 ### 2. Using v++ to Link AI Engine and HLS Kernels with the Platform
@@ -296,7 +305,7 @@ make xsa TARGET=hw_emu
 or
 
 ```bash
-v++ -l --platform $PLATFORM_REPO_PATHS/xilinx_vck190_base_202610_1/xilinx_vck190_base_202610_1.xpfm s2mm.xo mm2s.xo libadf.a -t hw_emu --save-temps -g --config system.cfg -o tutorial.xsa
+v++ -l --platform $PLATFORM_REPO_PATHS/vck190_base/hw_emu/hw_emu.xsa s2mm.xo mm2s.xo libadf.a -t hw_emu --save-temps -g --config system.cfg -o tutorial.hw_emu.xsa
 ```
 
 Now you have a generated `.xsa` that can be used to execute your design on the platform.
@@ -314,44 +323,49 @@ Or
 ```bash
 cd ./sw
 
-aarch64-xilinx-linux-g++ -Wall -c -std=c++14 -Wno-int-to-pointer-cast --sysroot=$SDKTARGETSYSROOT -I$SDKTARGETSYSROOT/usr/include/xrt -I$SDKTARGETSYSROOT/usr/include -I./ -I../aie -I$XILINX_VITIS/aietools/include -I$XILINX_VITIS/include -o main.o .cpp
+$YOCTO_ARTIFACTS/amd-cortexa72-common_meta-edf-app-sdk/sdk/sysroots/x86_64-amdedfsdk-linux/usr/bin/aarch64-amd-linux/aarch64-amd-linux-g++ \
+    -Wall -c -std=c++17 -Wno-int-to-pointer-cast --sysroot=$SYSROOT \
+    -I$SYSROOT/usr/include/xrt -I$SYSROOT/usr/include \
+    -o host.o host.cpp
 
-aarch64-xilinx-linux-g++ main.o -lxrt_coreutil -L$SDKTARGETSYSROOT/usr/lib --sysroot=$SDKTARGETSYSROOT -L$XILINX_VITIS/aietools/lib/aarch64.o -o host.exe
+$YOCTO_ARTIFACTS/amd-cortexa72-common_meta-edf-app-sdk/sdk/sysroots/x86_64-amdedfsdk-linux/usr/bin/aarch64-amd-linux/aarch64-amd-linux-g++ \
+    host.o -lxrt_coreutil -L$SYSROOT/usr/lib --sysroot=$SYSROOT -o host.exe
 cd ..
 ```
 
+The Makefile sets `SYSROOT` from `${YOCTO_ARTIFACTS}/amd-cortexa72-common_meta-edf-app-sdk/sdk/sysroots/cortexa72-cortexa53-amd-linux`.
+
 ### 4. Packaging the Design
 
-With the AI Engine outputs and the new platform created, you can now generate the Programmable Device Image (PDI) and a package for use on an SD card. The PDI contains all executables, bitstreams, and configurations of every element of the device. The packaged SD card directory contains everything to boot Linux and includes your generated application and `.xclbin`.
+With the AI Engine outputs and the platform linked XSA created, package the design for EDF. `v++ --package` produces `BOOT.bin` and `a.xclbin`. The Linux root file system comes from the prebuilt EDF WIC image; `run_copy_wic.sh` injects `BOOT.bin`, `host.exe`, `a.xclbin`, and `embedded_exec.sh` into that image.
 
-To package the design, run the following command:
+To package the design and prepare EDF images, run:
+
+```bash
+make all TARGET=hw_emu
+```
+
+Or package only:
 
 ```bash
 make package TARGET=hw_emu
 ```
 
-Or
-
 ```bash
-cd ./sw
-v++ --package -t hw_emu \
-    -f $PLATFORM_REPO_PATHS/xilinx_vck190_base_202610_1/xilinx_vck190_base_202610_1.xpfm \
-    --package.rootfs=$PLATFORM_REPO_PATHS/sw/versal/xilinx-versal-common-v2026.1/rootfs.ext4 \
-    --package.image_format=ext4 \
+v++ -p -t hw_emu \
+    -f tutorial.hw_emu.xsa \
+    --package.out_dir ./package.hw_emu \
     --package.boot_mode=sd \
-    --package.kernel_image=$PLATFORM_REPO_PATHS/sw/versal/xilinx-versal-common-v2026.1/Image \
     --package.defer_aie_run \
-    --package.sd_file host.exe ../tutorial.xsa ../libadf.a
-cd ..
+    libadf.a \
+    -o ./package.hw_emu/a.xclbin
 ```
 
->**NOTE:** By default the `--package` flow creates a `a.xclbin` automatically when you do not set the `-o` switch.
+Then combine QEMU/WIC prebuilts and copy design files into the WIC (`make qemu_combined copy_bin copy_wic` for `hw_emu`, or `make sd_card_combined copy_wic` for `hw`).
 
 ### 5. Running Hardware Emulation
 
-After packaging, everything is set to run emulation. Because you ran `aiesimulator` with profiling enabled, you can bring that to hardware emulation. You can pass the `aiesim_options.txt` to the `launch_hw_emu.sh` which enables the profiling options used in `aiesimulator` to apply to hardware emulation. To do this, add the `-aie-sim-options ../aiesimulator_output/aiesim_options.txt`.
-
->**NOTE:** Because Profiling is deprecated in the Hardware Emulation Flow, comment the line 'AIE_PROFILE=All' in `aiesimulator_output/aiesim_options.txt`
+After packaging, run hardware emulation with the EDF QEMU configuration. The Makefile generates `aiesim_options_hw_emu.txt` with only `AIE_PKG_DIR` (do not reuse `aiesimulator_output/aiesim_options.txt` from `aiesimulator --profile` — `AIE_PROFILE` enables a missing `*_dbg.so` and breaks hw_emu).
 
 1. To run emulation use the following command:
 
@@ -362,47 +376,33 @@ After packaging, everything is set to run emulation. Because you ran `aiesimulat
     or
 
     ```bash
-    cd ./sw
-    ./launch_hw_emu.sh -aie-sim-options ../aiesimulator_output/aiesim_options.txt -add-env AIE_COMPILER_WORKDIR=../Work
+    cd ./package.hw_emu
+    ./launch_hw_emu.sh \
+      -qemu-config ../edf_qemu_images/combined.qemuboot.conf \
+      -login "amd-edf" -password "amd-edf" \
+      -aie-sim-options ../aiesim_options_hw_emu.txt \
+      -run-app " mount /dev/mmcblk0p2 /media; cd /media; ./embedded_exec.sh"
     ```
 
-    When launched, use the Linux prompt presented to run the design. Note that the emulation process is slow, so do not touch the keyboard of your terminal or you might halt the emulation of the Versal booth (as it happens in the real HW board).
+    Emulation auto-logs in as `amd-edf` and runs `embedded_exec.sh` from the WIC data partition. The emulation process is slow; avoid typing in the terminal while QEMU is booting.
 
-2. Execute the following command when the emulated Linux prompt appears:
+2. You should see an output displaying **TEST PASSED**. When this is shown, run the keyboard command: `Ctrl+A x` to end the QEMU instance.
 
-    ```bash
-    cd /run/media/*1
-    export XILINX_XRT=/usr
-    dmesg -n 4 && echo "Hide DRM messages..."
-    ```
-
-    This sets up the design to run emulation and remove any unnecessary DRM messaging.
-
-3. Run the design using the following command:
+3. To view the profiling results and trace in Vitis Analyzer, run the command:
 
     ```bash
-    ./host.exe a.xclbin
-    ```
-
-    >**Note**: The design runs with dumping VCD, which extends emulation time. It might seem frozen, but it is not.
-
-4. You should see an output displaying **TEST PASSED**. When this is shown, run the keyboard command: `Ctrl+A x` to end the QEMU instance.
-
-5. To view the profiling results and trace in Vitis Analyzer, run the command:
-
-    ```bash
-    vitis_analyzer -a sw/sim/behav_waveform/xsim/default.aierun_summary
+    vitis_analyzer -a package.hw_emu/sim/behav_waveform/xsim/default.aierun_summary
     ```
 
     ![hw_emu analyzer](./images/hw_emu_analyzer.png)
 
     When you open the run Summary, notice that it is the same layout as that from `aiesimulator`.
 
-6. Click **Trace**. This opens the VCD data (as defined in the `aiesim_options.txt`). This gives detailed information about kernels, tiles, and nets within the AI Engine during execution. Here you can see stalls for each kernel. This can help you identify where they are originating.
+4. Click **Trace**. This opens the VCD data (as defined in the `aiesim_options.txt`). This gives detailed information about kernels, tiles, and nets within the AI Engine during execution. Here you can see stalls for each kernel. This can help you identify where they are originating.
 
     ![hw_emu trace](./images/hw_emu_trace.png)
 
-7. From the trace information, calculate the kernel latency as follows:
+5. From the trace information, calculate the kernel latency as follows:
 
    Click the Trace in the AI Engine simulation run summary, and navigate to the any function to calculate the latency. For example, consider the classifier function.
    You can notice the function classifier ran for seven iterations. Zoom into the period of one iteration (between two main() function calls as follows), add a  marker, and drag it to the end of the kernel function as follows:
@@ -414,61 +414,54 @@ After packaging, everything is set to run emulation. Because you ran `aiesimulat
 
    You can also compare this calculated latency with the value (average latency) displayed in the trace.
 
-8. Explore the two reports and note any differences and similarities. This helps you debug and optimize your design.
+6. Explore the two reports and note any differences and similarities. This helps you debug and optimize your design.
 
-9. Open the `aiesimulator` run Summary by clicking **File** > **Open Summary**, navigating to the `aiesimulator_output` directory, and clicking `default.aierun_summary`.
+7. Open the `aiesimulator` run Summary by clicking **File** > **Open Summary**, navigating to the `aiesimulator_output` directory, and clicking `default.aierun_summary`.
 
     Explore the two reports and take note of any differences and similarities. This will help you debug and optimize your design.
 
-10. Close out of the **Vitis Analyzer** and build for hardware.
+8. Close out of the **Vitis Analyzer** and build for hardware.
 
 ## Section 4: Building and Running on Hardware
 
 1. To build for hardware, run the following command:
 
     ```bash
-    cd ..
+    make all TARGET=hw
+    ```
+
+    or build the XSA and EDF SD image steps separately:
+
+    ```bash
     make xsa TARGET=hw
-    ```
-
-    or
-
-    ```bash
-    v++ -l --platform $PLATFORM_REPO_PATHS/xilinx_vck190_base_202610_1/xilinx_vck190_base_202610_1.xpfm s2mm.xo mm2s.xo libadf.a -t hw --save-temps -g --config system.cfg -o tutorial.xsa
-   ```
-
-2. Then re-run the packaging step with:
-
-    ```bash
+    make host TARGET=hw
     make package TARGET=hw
+    make sd_card_combined copy_wic TARGET=hw
     ```
 
-    or
+    ```bash
+    v++ -l --platform $PLATFORM_REPO_PATHS/vck190_base/hw/hw.xsa s2mm.xo mm2s.xo libadf.a -t hw --save-temps -g --config system.cfg -o tutorial.hw.xsa
+    ```
 
     ```bash
-    cd ./sw
-    v++ --package -t hw \
-        -f $PLATFORM_REPO_PATHS/xilinx_vck190_base_202610_1/xilinx_vck190_base_202610_1.xpfm \
-        --package.rootfs=$PLATFORM_REPO_PATHS/sw/versal/xilinx-versal-common-v2026.1/rootfs.ext4 \
-        --package.image_format=ext4 \
+    v++ -p -t hw \
+        -f tutorial.hw.xsa \
+        --package.out_dir ./package.hw \
         --package.boot_mode=sd \
-        --package.kernel_image=$PLATFORM_REPO_PATHS/sw/versal/xilinx-versal-common-v2026.1/Image \
         --package.defer_aie_run \
-        --package.sd_file host.exe ../tutorial.xsa ../libadf.a
-    cd ..
+        libadf.a \
+        -o ./package.hw/a.xclbin
     ```
 
-    When you run on hardware, ensure you have a supported SD card. Format the SD card with the `sw/sd_card.img` file. Then plug the SD card into the board and power it up.
+    Write the prepared EDF WIC image from `edf_sd_card_images/` to an SD card, then plug the card into the board and power it up.
 
-3. When a Linux prompt appears, run the following commands:
+2. When a Linux prompt appears, log in as `amd-edf` / `amd-edf`, then run:
 
     ```bash
-    dmesg -n 4 && echo "Hide DRM messages..."
-    sudo -i
-    enter password 'root'
-    cd /run/media/mmcblk0p1
-    export XILINX_XRT=/usr
-    ./host.exe a.xclbin
+    sudo su -
+    mount /dev/mmcblk0p2 /media
+    cd /media
+    ./embedded_exec.sh
     ```
 
 You should see **TEST PASSED**. You have successfully run your design on hardware.
@@ -480,9 +473,9 @@ You should see **TEST PASSED**. You have successfully run your design on hardwar
 In this tutorial you learned the following:
 
 * How to compile PLIO and PL Kernels using `v++ -c`
-* How to link the `libadf.a`, PLIO, and PL kernels to the `xilinx_vck190_base_202610_1` platform
+* How to link the `libadf.a`, PLIO, and PL kernels to the VCK190 base platform
 * How to use Vitis Analyzer to explore the various reports generated from compilation and emulation/simulation
-* How to package your host code, and the generated `xclbin` and `libadf.a` into an SD card directory
+* How to package your design with the EDF/Yocto flow and inject artifacts into a prebuilt WIC image
 * How to execute the design for hardware emulation
 * How to execute the design on the board
 
