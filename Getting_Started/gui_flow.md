@@ -131,25 +131,29 @@ The Vitis Unified IDE records every action as a Python script (`<workspace>/_ide
 
 ```bash
 cd <board-folder>
+vitis -s vitis_flow.py --workspace ${WS} --steps all         # prepare, create, build, package, run
 vitis -s vitis_flow.py --workspace ${WS} --steps prepare,create,build,package
-vitis -s vitis_flow.py --workspace ${WS} --steps emulate     # starts the emulator
+vitis -s vitis_flow.py --workspace ${WS} --steps run         # runs the application in hardware emulation
+vitis -s vitis_flow.py --workspace ${WS} --steps emulate     # only starts the emulator
 vitis -s vitis_flow.py --workspace ${WS} --steps stop        # stops the emulator
-vitis -s vitis_flow.py --workspace ${WS} --steps package_hw  # builds the system project for the board
+vitis -s vitis_flow.py --workspace ${WS} --steps build_hw,package_hw  # builds the system project for the board
 ```
 
 | Step | What it does | Matches |
 |---|---|---|
 | `prepare` | Copies the QEMU prebuilt into `<workspace>/qemu_combined` and makes it writable | Environment setup, step 4 |
 | `create` | Creates the integration project and its components and system projects from the template | 1. Create |
-| `build` | Builds the integration project for `hw_emu` and `hw` | 2. Build |
+| `build` | Builds the integration project for `hw_emu` | 2. Build |
+| `build_hw` | Builds the integration project for `hw`. This is the full hardware implementation and takes hours, so run it only for the board | 2. Build, step 3 |
 | `package` | Builds the `_sys_hw_emu` system project | 2. Build |
 | `package_hw` | Builds the `_sys_hw` system project | 4. Run on Hardware, step 1 |
-| `emulate` | Starts the emulator with the QEMU config file and the automatic Pre-Emulator Command. **Does not run the application** — use the IDE to run it (see below) | 3. Run in Hardware Emulation, point 1 |
+| `run` | Runs the host application in hardware emulation without the IDE. It copies the host executable, `container.xclbin` (and, on boards that load the programmable logic with `fpgautil`, `container.pdi` and `container.dtbo`) and a start script into partition 2 of your private root file system image, starts the emulator, runs the script on the emulated board, and waits until it ends. The step fails if the run does not complete | 3. Run in Hardware Emulation |
+| `emulate` | Starts the emulator with the QEMU config file and the automatic Pre-Emulator Command. **Does not run the application**: use `run`, or the IDE (see below) | 3. Run in Hardware Emulation, point 1 |
 | `stop` | Stops the emulator | |
 
-`--steps all` runs `prepare`, `create`, `build`, `package` and `emulate`. The script reads `XILINX_VITIS` and `YOCTO_ARTIFACTS` from the environment.
+`--steps all` runs `prepare`, `create`, `build`, `package` and `run`. The script reads `XILINX_VITIS` and `YOCTO_ARTIFACTS` from the environment. The `run` step needs `emconfigutil` (from Vitis) and `wic` (from the EDF application SDK, see the [environment setup](./environment_setup.md)).
 
-> **Note:** The `emulate` step only starts the QEMU emulator. It does not run the host application. After `emulate`, open the workspace in the IDE and use the `launch.json` run configuration (step 3, points 2 and 3) to run the application on the emulated board.
+> **Note:** The `run` step is available for VCK190, VEK280, VRK160 and VEK385. The `emulate` step only starts the QEMU emulator and does not run the host application. To run the application from the IDE instead, open the workspace and use the `launch.json` run configuration (step 3, points 2 and 3).
 
 ## Troubleshooting
 
