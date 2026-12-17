@@ -15,22 +15,24 @@
 
 # Tiling Parameter Programming
 
-***Version: Vitis 2026.1***
+***Version: Vitis 2026.2***
 
 ## Introduction
 
->**IMPORTANT**: Before beginning the tutorial make sure you have installed the AMD Vitis™ 2026.1 software. The Vitis release includes all the embedded base platforms including the VEK280 base platform that is used in this tutorial. In addition, ensure you have downloaded the Common Images for Embedded Vitis Platforms from [this link](https://www.xilinx.com/support/download/index.html/content/xilinx/en/downloadNav/embedded-platforms.html).
-
-The ‘common image’ package contains a prebuilt Linux kernel and root file system that can be used with the AMD Versal™ board for embedded design development using the Vitis software platform.
+>**IMPORTANT**: Before beginning the tutorial, install the AMD Vitis™ unified software platform 2026.2 (includes the VEK280 base platform) and download the EDF Yocto artifacts for VEK280 from the [AMD Embedded Development Framework downloads page](https://edf.docs.amd.com/en/latest/downloads-and-release-notes.html).
 
 Before starting this tutorial, run the following steps:
 
-1. Go to the directory where you have unzipped the Versal Common Image package.
-2. In a Bash shell, run the ``/Common Images Dir/xilinx-versal-common-v2026.1/environment-setup-cortexa72-cortexa53-amd-linux`` script. This script sets up the SDKTARGETSYSROOT and CXX variables. If the script is not present, you must run the ``/Common Images Dir/xilinx-versal-common-v2026.1/sdk.sh``.
-3. Set up your ROOTFS and IMAGE to point to the ``rootfs.ext4`` and Image files located in the ``/Common Images Dir/xilinx-versal-common-v2026.1`` directory.
-4. Set up your PLATFORM_REPO_PATHS environment variable to ``$XILINX_VITIS/base_platforms``.
+1. Create a directory for EDF artifacts and export it:
 
-This tutorial targets VEK280 board for 2026.1 version.
+    ```bash
+    export YOCTO_ARTIFACTS=<path-to-design>/yocto_artifacts
+    ```
+
+2. Install the EDF Application SDK (Cortex-A72) into `${YOCTO_ARTIFACTS}/amd-cortexa72-common_meta-edf-app-sdk/sdk`.
+3. Extract the VEK280 QEMU prebuilt `amd-cortexa72-common_vek280_qemu_prebuilt` into `${YOCTO_ARTIFACTS}/`.
+
+This tutorial targets the VEK280 board for the 2026.2 release.
 
 Data generation for this tutorial requires [Python 3](https://www.python.org/downloads/). The following packages are required:
 

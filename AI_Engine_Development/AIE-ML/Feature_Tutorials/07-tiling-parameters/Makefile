@@ -30,7 +30,7 @@ VPP_SPEC = $(ADDON_DIR)/system_ExtBuf.cfg
 
 # Targets
 
-.PHONY: data disp_repetition full_extbuf_hw full_extbuf_hwemu full_extbuf_sim_hwemu run_hw_emu clean preprocessor run_tests aie_run
+.PHONY: data disp_repetition full_extbuf_hw full_extbuf_hwemu full_extbuf_sim_hwemu run_hw_emu clean preprocessor run_tests aie_run qemu_combined copy_bin insert_image sd_card_combined run_test aiesim_options
 
 run_tests: 
 	make SECTION=doc clean_all data aie aiesim 
@@ -104,13 +104,8 @@ update_defines:
 
 D_VAR := -DDim0=$(Dim0) -DDim1=$(Dim1) -DDim2=$(Dim2) -DDim3=$(Dim3) -DNIterations=$(NIterations_Data)
 
-ifeq ($(TOOLV),2024.2)
-preprocessor: update_defines
-	$(eval PreProc := --aie.Xpreproc "\"$(D_VAR) $(D_VAR_TC)\"")
-else
 preprocessor: update_defines
 	$(eval PreProc := --aie.Xpreproc "$(D_VAR)  $(D_VAR_TC)")
-endif
 
 
 AIE_CMPL_CMD = v++ --compile --mode aie --include "./$(SRC_DIR)" --aie.workdir $(WorkDirAIE) ${GRAPH} --platform=$(PLATFORM) --aie.output-archive $(LIBADFAIE) 
@@ -174,12 +169,13 @@ x86sim: ${LIBADFX86}
 ##
 ###########################################################
 
-VPP_FLAGS=--save-temps --verbose --config ${VPP_SPEC}
-VPP := v++ 
-VPP_LINK_FLAG := -l --platform $(PLATFORM)  $(LIBADFAIE) -t $(TARGET) --save-temps -g  -o $(XSA)
+VPP := v++
+VPP_LINK_FLAG := -l --platform $(PLATFORM) $(LIBADFAIE) -t $(TARGET) --save-temps -g -o $(XSA)
+
+HW_EMU_AIESIM_OPTIONS := hw_emu_aiesim_options.txt
 
 
-link: guard-PLATFORM_REPO_PATHS ${XSA}
+link: ${XSA}
 ${XSA}: ${LIBADFAIE} ${VPP_SPEC}
 	$(VPP) $(VPP_LINK_FLAG)
 
@@ -197,10 +193,10 @@ HOST_INC := -I$(HOST_DIR)
 CXXFLAGS += -std=c++17 -I$(XILINX_HLS)/include/ -I${SDKTARGETSYSROOT}/usr/include/xrt/ -g -Wall -c -fmessage-length=0 --sysroot=${SDKTARGETSYSROOT}  ${HOST_INC} $(D_VAR) -O1
 LDFLAGS +=  -lgcc -lc  -lxrt_coreutil -lpthread -lrt -ldl -lcrypt -lstdc++ -L${SDKTARGETSYSROOT}/usr/lib/ --sysroot=${SDKTARGETSYSROOT} -L$(XILINX_VITIS)/aietools/lib/aarch64.o
 
-host: guard-CXX guard-SDKTARGETSYSROOT ${HOST_EXE}
+host: guard-YOCTO_ARTIFACTS ${HOST_EXE}
 
-${HOST_EXE}: ${HOST_OBJ} 
-	${CXX} -o $@  ${LDFLAGS} $^
+${HOST_EXE}: ${HOST_OBJ}
+	${CXX} -o $@ $^ ${LDFLAGS}
 
 %.o: %.cpp
 	${CXX} ${CXXFLAGS} $(D_VAR) -o $@ $<
@@ -211,35 +207,68 @@ ${HOST_EXE}: ${HOST_OBJ}
 ##
 ###########################################################
 
-package: guard-ROOTFS guard-IMAGE guard-PLATFORM_REPO_PATHS package_${TARGET}
+package: package_${TARGET}
 package_${TARGET}: ${LIBADFAIE} ${XSA} ${HOST_EXE}
 	v++ -p -t ${TARGET} -f ${PLATFORM} \
-		--package.rootfs ${ROOTFS} \
-		--package.kernel_image ${IMAGE} \
-		--package.boot_mode=sd \
-		--package.generate_sdcard \
-		--package.image_format=ext4 \
 		--package.defer_aie_run \
 		--package.sd_file addon_files/embedded_exec.sh \
-		--package.sd_file ${HOST_EXE} ${XSA} ${LIBADFAIE}
-ifeq ($(TARGET),hw)
-	zip sd_card_$(shell date +%y%m%d_%H%M).zip sd_card.img
-endif
+		--package.sd_file ${HOST_EXE} \
+		${XSA} ${LIBADFAIE} \
+		-o a.xclbin
 
 
 full_extbuf_hw:
-	make SECTION=extbuf TARGET=hw aie link host package
+	make SECTION=extbuf TARGET=hw aie link host package sd_card_combined copy_bin insert_image
 
 full_extbuf_hwemu:
-	make SECTION=extbuf TARGET=hw_emu  aie link host package run_hw_emu
+	make SECTION=extbuf TARGET=hw_emu aie link host package qemu_combined copy_bin insert_image run_hw_emu
 
 full_extbuf_sim_hwemu:
-	make SECTION=extbuf TARGET=hw_emu clean data aie aiesim link host package run_hw_emu
+	make SECTION=extbuf TARGET=hw_emu clean data aie aiesim link host package qemu_combined copy_bin insert_image run_hw_emu
 
-run_hw_emu:
-	chmod 744 qemu_resize_img.sh
-	qemu_resize_img.sh sd_card.img 4G
-	./launch_hw_emu.sh -add-env AIE_COMPILER_WORKDIR=./extbuf_WorkAie  -run-app embedded_exec.sh
+qemu_combined:
+	rm -rf $(EDF_COMBINED)
+	mkdir -p $(EDF_COMBINED)
+	cp -Lf $(YOCTO_ARTIFACTS)/$(QEMU_IMAGES)/combined.qemuboot.conf $(EDF_COMBINED)/
+	cp -Lf $(YOCTO_ARTIFACTS)/$(QEMU_IMAGES)/$(QEMU_FLASH_BIN) $(EDF_COMBINED)/
+	cp -Lf $(YOCTO_ARTIFACTS)/$(QEMU_IMAGES)/$(WIC_FILE) $(EDF_COMBINED)/
+	cp -rLf $(YOCTO_ARTIFACTS)/$(QEMU_IMAGES)/qemu-hw-devicetrees $(EDF_COMBINED)/
+
+copy_bin:
+	rm -f $(QEMU_DEFAULT_BIN)
+	cp $(VPP_BOOT_BIN) $(QEMU_DEFAULT_BIN)
+	rm -f $(EDF_COMBINED)/boot.bin
+	ln -sf $(BOARD_BOOT_BIN) $(EDF_COMBINED)/boot.bin
+
+insert_image:
+	bash -c '\
+	unset LD_LIBRARY_PATH; \
+	source $(YOCTO_ARTIFACTS)/amd-cortexa72-common_meta-edf-app-sdk/sdk/environment-setup-cortexa72-cortexa53-amd-linux; \
+	wic cp --sector-size=512 $(EDF_COMBINED)/boot.bin $(EDF_COMBINED)/$(WIC_BOOT_PARTITION); \
+	wic cp --sector-size=512 addon_files/embedded_exec.sh $(EDF_COMBINED)/$(WIC_PARTITION); \
+	wic cp --sector-size=512 $(HOST_EXE) $(EDF_COMBINED)/$(WIC_PARTITION); \
+	wic cp --sector-size=512 a.xclbin $(EDF_COMBINED)/$(WIC_PARTITION); \
+	echo "Images inserted into $(WIC_FILE)"'
+
+sd_card_combined:
+	rm -rf $(EDF_COMBINED)
+	mkdir -p $(EDF_COMBINED)
+	xz -dc $(YOCTO_ARTIFACTS)/$(BOARD_PREBUILT)/edf-platform-disk-image-amd-cortexa72-common*multidomain*.wic.xz > $(EDF_COMBINED)/$(WIC_FILE)
+
+aiesim_options: $(HW_EMU_AIESIM_OPTIONS)
+$(HW_EMU_AIESIM_OPTIONS): ${LIBADFAIE}
+	rm -f $@
+	echo "AIE_PKG_DIR=$(abspath $(WorkDirAIE))" > $@
+
+run_hw_emu: aiesim_options
+	./launch_hw_emu.sh \
+		-qemu-config $(EDF_COMBINED)/combined.qemuboot.conf \
+		-aie-sim-options $(HW_EMU_AIESIM_OPTIONS) \
+		-login "amd-edf" -password "amd-edf" \
+		-run-app "mount /dev/mmcblk0p2 /media; cd /media; ./embedded_exec.sh"
+
+run_test:
+	@echo "hw_run stub — board execution is managed externally"
 	
 		
 clean:
@@ -249,10 +278,11 @@ clean:
 	rm -rf  logs _ide .crashReporter
 	find *.json | grep -v "description.json" | xargs rm -f
 	rm -rf  doc_*  memtile_* memmodule_* extbuf_*
-	rm  -f *.zip *.img *.wcfg *.wdb plm.bin pmc_cdo.bin qemu_resize_img.sh v++.package_summary
+	rm  -f *.zip *.img *.wcfg *.wdb plm.bin pmc_cdo.bin v++.package_summary
 	rm -f *.xclbin aie.merged.cdo.bin BOOT* boot_image.bif ExtBuf.* launch_hw_emu.sh
 	rm -rf sd_card .ipcache emu_qemu_scripts cfg sim sw_extbuf/host.exe sw_extbuf/host.o
 	rm -rf analyzer_input baremetal_metadata_package.cpp
+	rm -rf edf_qemu_images edf_sd_card_images $(HW_EMU_AIESIM_OPTIONS)
 
 clean_all: clean
 	rm -rf data

@@ -1,9 +1,9 @@
 name: AIE-ML_F_07-Tiling_Parameters
 category: canary
-platform: [xilinx_vek280_base]
+platform: [vek280_base]
 flow: versal
 env:
-  build: env_setup_versal.sh
+  build: env_setup_yocto_edf.sh
 targets:
   vitis_aie_sim:
     timeout: 50m
@@ -11,3 +11,6 @@ targets:
   vitis_x86_sim:
     timeout: 60m
     run: make run_tests TARGET=x86sim ARCH=aie-ml
+  vitis_hw_build:
+    timeout: 470m
+    run: make full_extbuf_hw ARCH=aie-ml
