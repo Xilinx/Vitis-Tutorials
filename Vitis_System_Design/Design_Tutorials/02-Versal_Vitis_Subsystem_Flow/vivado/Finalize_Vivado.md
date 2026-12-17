@@ -15,10 +15,10 @@
 # Part 4. Import VMA and finalize the design in Vivado
 
 ### Background for finalizing the design in Vivado
-Import the VMA file into the Vivado project and continue the further development in Vivado to finalize the design in Vivado and export fixed XSA from Vivado. If you come across any synthesis or implementation violation, you can resolve that in Vivado. This flow is very helpful to continue the hardware development in Vivado. Earlier, for any change in the Vivado design you have to export the extensible XSA and sometimes it was challenging to investigate and resolve the synthesis or implementation failures during v++ linking stage.
+Import the VMA file into the Vivado project and continue development in Vivado to finalize the design in Vivado and export fixed XSA from Vivado. If you come across any synthesis or implementation violation, you can resolve that in Vivado. This flow is very helpful to continue the hardware development in Vivado. Earlier, for any change in the Vivado design you have to export the extensible XSA and sometimes it was challenging to investigate and resolve the synthesis or implementation failures during v++ linking stage.
 
 ### Overview
-This section focus on importing the VMC Subsystem into the Vivado Extensible Platform.
+This section focuses on importing the VMC Subsystem into the Vivado Extensible Platform.
 Key steps are
 - Importing a VMA
 - Review results and optionally edit the BD
@@ -27,14 +27,14 @@ Key steps are
 
 ## Instructions
 
-The guide demo how to do the steps manually through Vivado. It can also be completed using makefile commands.
+The guide demonstrates how to do the steps manually through Vivado. It can also be completed using makefile commands.
 ```
 make vivado_fixed
 ```
-This calls [vck190/finalize_design.tcl](vck190/finalize_design.tcl) that completes the mandatory steps to write the fixed xsa handoff for embedded application and packaging steps.
+This calls [vck190/finalize_design.tcl](vck190/finalize_design.tcl) that completes the mandatory steps to write the fixed XSA handoff for embedded application and packaging steps.
 
 #### 1. Open the Vivado Platform project
-  **Note** Launch Vivado in the vivado folder as all instructions later on is relative to this location.
+  **Note** Launch Vivado in the vivado folder as all instructions later on are relative to this location.
 ```
 vivado build/vck190_thin_vivado/vck190_thin.xpr
 ```
@@ -47,23 +47,23 @@ vivado build/vck190_thin_vivado/vck190_thin.xpr
 ```
 #### 4. Inspect the design by opening the `vck190_thin_vma` block design and expand the `VitisRegion` block.
 
-  - **Important!** If you need to change interfaces or update the VMA it first need to be removed from the project.
+  - **Important!** If you need to change interfaces or update the VMA it first needs to be removed from the project.
   - This is done with
 ```
 ::vitis::remove_archive_hierarchy
 ```
   - Once the VMA is updated using [Vitis hardware integration](../vitis/README.md#1.-Hardware-integration) repeat importing VMA described in previous step.
-  - **Important!** If your modifications require new SPTAG, i.e. for new RTL IPs, It's required to re-export the platform as when [adding RTL Source code to BD](Vivado.md)
+  - **Important!** If your modifications require a new SPTAG, i.e. for new RTL IPs, it's required to re-export the platform as when [adding RTL Source code to BD](Vivado.md)
 
 #### 5. **Optional** Modify the BD.
  - Add an AXI4-Stream Register Slice into BD. Configure Register Pipeline type to `fully registered`.
- - Disconnect any of the highlighted AXIS wire **outside** of VitisRegion and rewire it via the added AXIS Register Slice `S_AXIS` port and `M_AXIS` port.
+ - Disconnect any of the highlighted AXIS wires **outside** of VitisRegion and rewire it via the added AXIS Register Slice `S_AXIS` port and `M_AXIS` port.
  - Connect `aclk` and `areset` to same clock and reset respectively used by `counter_0`.
 
 #### 6. Generate a new wrapper for `vck190_thin_vma` BD.
-A flat design use a single BD, so the new BD with VMA imported needs to be prepared with a new wrapper.
- - Select vck190_thin_vma BD from the design sources. Rightclick and choose `Create HLD Wrapper...`
- - Check that the new wrapper is added to the design sources. Rightclick and choose `Set as Top`
+A flat design uses a single BD, so the new BD with VMA imported needs to be prepared with a new wrapper.
+ - Select vck190_thin_vma BD from the design sources. Right-click and choose `Create HLD Wrapper...`
+ - Check that the new wrapper is added to the design sources. Right-click and choose `Set as Top`
 
 The source files should now look like this:
 ![](../documentation/readme_files/thin_custom_vss_complete.png)

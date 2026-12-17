@@ -12,7 +12,7 @@
 </table>
 
 # HLS Vector AXI Stream splitter
-Simple HLS design that copy an input cint16 AXI Stream to two outputs.
+Simple HLS design that copies an input cint16 AXI Stream to two outputs.
 
 Files used in this lab:
 | Component                        | Type   | Description
@@ -22,7 +22,7 @@ Files used in this lab:
 
 
 ## Simulating and checking the HLS kernel
-**Note This component have no prebuilt testbench.** Please use the [VFS Python lab](../../python/README.md) or [VFS Matlab lab](../../matlab/README.md) as inspiration to create your own testbench!
+**Note This component have no prebuilt testbench.** Please use the [VFS Python lab](../../python/README.md) or [VFS MATLAB lab](../../matlab/README.md) as inspiration to create your own testbench!
 
 [Return to VSS IP](../README.md)
 

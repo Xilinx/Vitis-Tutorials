@@ -14,9 +14,9 @@
 
 # Develop Custom Vivado Extensible Platform
 
-This section focus on the creation process of a Vivado Extensible Platform.
-The target demonstrate a AMD Versal™ VCK190 board, but the principles can be applied to any Versal AI Edge or Core board.
-Focus areas for this part of the example is to
+This section focuses on the creation process of a Vivado Extensible Platform.
+The target demonstrates a AMD Versal™ VCK190 board, but the principles can be applied to any Versal AI Edge or Core board.
+Focus areas for this part of the example are to
 - Use a custom Block Design (Flat) based platform
 - Add RTL Modules to BD
 - Setup Platform properties
@@ -24,8 +24,8 @@ Focus areas for this part of the example is to
 
 
 ## Background notes on Extensible Platforms
-In Vivado there are several Configurable example design that can be used as starting point and modified for custom purpose.
-The common features they have to make them Extensible by Vitis is the Block Design contains:
+In Vivado there are several configurable example design that can be used as a starting point and modified for custom purposes.
+The common features that make them extensible by Vitis are the following blocks in the block design:
 - CIPS
 - AI Engine
 - NoC (Typically split in logical instance for AXI and DDR Memory Controllers)
@@ -38,12 +38,12 @@ The common features they have to make them Extensible by Vitis is the Block Desi
   ![](../documentation/readme_files/base_platform_bd.png)
 
 ### Refining the example Extensible Platform and adding RTL modules
-Observing the example platform, the associated resets for each clock was only partially added. Vitis is capable of inferring missing clocks and resets if needed by the kernels. In this tutorial the prepared clocks and reset already match the required kernel clocks.
+Observing the example platform, the associated resets for each clock were only partially added. Vitis is capable of inferring missing clocks and resets if needed by the kernels. In this tutorial the prepared clocks and resets already match the required kernel clocks.
 Additional RTL modules can be imported and added to the platform, but these will not be covered by XRT managed driver API.
-When Vitis extend a design, it require access to AIE, NoC, Clock/Resets and AXI SmartConnect/Interrupt Controller. IPs and blocks added through Vitis can benefit from XRT driver API.
+When Vitis extends a design, it require access to AIE, NoC, Clock/Resets and AXI SmartConnect/Interrupt Controller. IPs and blocks added through Vitis can benefit from XRT driver API.
 
 ## Instructions
-To give more time to interact with analyzing the Vivado Platform, the provided scripts will generate the Vivado, add RTL Modules, and setup the platform properties.
+To give more time to interact with analyzing the Vivado Platform, the provided scripts will generate the Vivado project, add RTL Modules, and setup the platform properties.
 
 ### 1 Build the Vivado Platform
 If this was done with the prebuild instruction, skip to Inspecting the Vivado Platform design.
@@ -73,11 +73,11 @@ make vivado_platform XILINX_VITIS=<path_to_vitis> BOARD_NAME=<vck190|vck190seg|v
 See details in [xsa_platform_classic.tcl (Line: 26-42)](vck190/xsa_platform_classic.tcl#L26)
 
 ####  (Optional) Add source code for RTL blocks
-Before connecting RTL modules, the source file should be added to the Vivado project.
+Before connecting RTL modules, the source files should be added to the Vivado project.
 
 ### 3. Create a flat block design
-Calling `dr.bd.tcl` and add mandatory IPI blocks and optional instances and RTL modules. [`xsa_platform_classic.tcl` (line 62)](vck190/xsa_platform_classic.tcl#L62)
- - It's recommended to start with a configurable example design and modify it for custom requirements. This helps making a bootable design already from start.
+Call `dr.bd.tcl` and add mandatory IPI blocks and optional instances and RTL modules. [`xsa_platform_classic.tcl` (line 62)](vck190/xsa_platform_classic.tcl#L62)
+ - It's recommended to start with a configurable example design and modify it for custom requirements. This helps make a bootable design from the start.
  - Another benefit of editing in Vivado IPI, is you can check the design with `Validate` before saving.
 
 Custom platform example used for VCK190.
@@ -91,13 +91,13 @@ write_bd_tcl -exclude_pfm new_dr.bd.tcl
 
 #### 3.1 Setup Platform Properties [(Line: 843-862)](vck190/dr.bd.tcl#L843).
 ##### Setup of AXI Ports
-This figure show how the platform ports are listed in Vivado IPI blockdesign.
+This figure shows how the platform ports are listed in Vivado IPI blockdesign.
   ![](./doc_files/pfm_axi.png)
 
   
 ##### Setup of AXI Stream Ports
   ***This tutorial currently does not use any RTL modules in the extensible platform.***<br>
-  ***The figure below show how it would be setup if the RTL counter and subtractor is put in the extensible BD.***<br>
+  ***The figure below shows how it would be setup if the RTL counter and subtractor is put in the extensible BD.***<br>
   **Important** Note the Corresponding names for **SPTAG. These will be used when connecting the RTL with Vitis Subsystem!**
   ![](./doc_files/pfm_axis.png)
 
@@ -121,7 +121,7 @@ This figure show how the platform ports are listed in Vivado IPI blockdesign.
 #### 4.2. Set project properties. [(Line: 95-104)](vck190/xsa_platform_classic.tcl#L95).
   Sets platform to extensible, default output and design intent.
 #### 4.3. Wrap up project and generate target [(Line: 116-150)](vck190/xsa_platform_classic.tcl#L116).
-  Ensure all files are added, addresses assigned and generate support blocks for the design.
+  Ensure all files are added and addresses assigned, then generate support blocks for the design.
 #### 4.5. Write/Export XSA and validate results. [(Line: 155-157)](vck190/xsa_platform_classic.tcl#L155).
  
 
@@ -131,7 +131,7 @@ Open the generated project in Vivado.
 cd vivado
 vivado build/vck190_thin_vivado/vck190_thin.xpr
 ```
-**Note** Launch Vivado in the vivado folder as all instructions later on is relative to this location.
+**Note** Launch Vivado in the vivado folder as all instructions later on are relative to this location.
  
 Open the `vck190_thin` (top level).
 Check the Platform Setup on top BD with the detailed instructions.

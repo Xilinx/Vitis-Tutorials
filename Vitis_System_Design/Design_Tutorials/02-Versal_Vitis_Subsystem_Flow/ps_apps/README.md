@@ -12,27 +12,27 @@
 </table>
 
 
-# Compile and build host applications executables
+# Compile and build host application executables
 
 The host applications are organized per domain. Examples of Linux user space host applications are available in the [linux](./linux) folder and a bare-metal application is available in the [bare](./bare) folder.
-The examples share similar structure except for the outputs, where Linux applications are created in an `exe` folder and bare-metal application in an `elf` folder.
+The examples share a similar structure except for the outputs, where Linux applications are created in an `exe` folder and a bare-metal application is created in an `elf` folder.
 
 ***Note:*** Currently the tutorial only uses a single bare-metal application on apu core 0. To use multiple cores, modify the package_bare recipe in [../vitis/Makefile](../vitis/Makefile) or run the package command manually.
 
 
 ## Linux host applications
 
-To compile and build linux executables, call Makefile from top folder:
+To compile and build linux executables, call Makefile from top-level folder:
 ```
 make ps_apps XILINX_VITIS=<path to Vitis install>
 ```
 
-The command assumes the host application SDK (sysroot) has been built and installed to `../linux/sysroot`. See [Setup SDK](../linux/yocto/README.md#Install-host-application-SDK) how to build and install sysroot.
+The command assumes the host application SDK (sysroot) has been built and installed to `../linux/sysroot`. See [Setup SDK](../linux/yocto/README.md#Install-host-application-SDK) for how to build and install sysroot.
 To use a prebuilt sysroot locate and override the SYSROOT and SYSROOT_SETUP variables in [linux/aie_dly_test/Makefile](./linux/aie_dly_test/Makefile).
 
 
 ### Description of files and folders for Linux host application
-Each application is self-contained per folder to make it easy to transfer and reused in other designs.
+Each application is self-contained per folder to make it easy to transfer and reuse in other designs.
 
 
 | Folder                           | Type   | Description
@@ -46,19 +46,19 @@ Each application is self-contained per folder to make it easy to transfer and re
 
 ## Bare-metal host application
 
-To compile and build bare-metal elf, call Makefile from top folder:
+To compile and build a bare-metal elf, call Makefile from top-level folder:
 ```
 make ps_bare XILINX_VITIS=<path to Vitis install>
 ```
 
 ### Prerequisites
-The bare-metal host application require a BSP configured and built using [Vitis platform component](../vitis/Platform.md) for details.
+The bare-metal host application requires a BSP configured and built using [Vitis platform component](../vitis/Platform.md) for details.
 
 
 ## Description of files and folders for Linux host application
-Following the same philosophy as the linux application, each application is self-contained per folder to make it easy to transfer and reused in other designs.
-A bare-metal application require a linker script to set stack and heap sizes, plus declaring memory tables.
-Basic example is provided per board. To regenerate new examples, it is recommended to use the Vitis IDE Host application which automatically extracts the memory table from the custom platform (fixed XSA).
+Following the same philosophy as the linux application, each application is self-contained per folder to make it easy to transfer and reuse in other designs.
+A bare-metal application requires a linker script to set stack and heap sizes, plus declaring memory tables.
+A basic example is provided per board. To generate new examples, it is recommended to use the Vitis IDE Host application which automatically extracts the memory table from the custom platform (fixed XSA).
 
 ***Note:*** Stack and heap size depend on the application and may require modifying per use case.
 
@@ -72,7 +72,7 @@ Basic example is provided per board. To regenerate new examples, it is recommend
 | [bare/main/src](./bare/main/src)            | Source | Application source code folder.
 | [bare/main/Makefile](./bare/main/Makefile)  | Source | Cross compile recipe using compiler from Vitis install.
 
-***Note:*** This tutorial only supports one bare-metal application per core. If multiple elf files are built, tune the `v++ package` recipe to select only one elf.
+***Note:*** This tutorial only supports one bare-metal application per core. If multiple elf files are built, tune the `v++ package` recipe to select only one elf file.
 
 ## Navigation helper
  - [Next step - Package the design](../vitis/Package.md)

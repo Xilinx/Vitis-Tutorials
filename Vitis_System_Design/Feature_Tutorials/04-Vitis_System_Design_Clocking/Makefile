@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: X11
 #
 
-# Top-level Makefile -- Calls sub-makefiles
+# Top-level Makefile -- Calls sub-Makefiles
 
 SHELL                              := /bin/bash
 ECHO                               = @echo

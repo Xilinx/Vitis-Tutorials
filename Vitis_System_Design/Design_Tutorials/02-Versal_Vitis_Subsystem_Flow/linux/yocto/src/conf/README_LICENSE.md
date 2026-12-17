@@ -8,7 +8,7 @@
 
 # Files for Yocto config
 
-All files listed in this folder is covered by this license statement:
+All files listed in this folder are covered by this license statement:
 
 ```
 # Copyright (C) 2023-2026, Advanced Micro Devices, Inc. All rights reserved.

@@ -14,14 +14,14 @@
 
 # System integration and packaging with Vitis
 
-Vitis serves both hardware and software activities. To guide through the design flow, the detailed description use link to previous and next step.
+Vitis serves both hardware and software activities. To guide through the design flow, the detailed descriptions use link to previous and next step.
 
 #### Overview of Vitis activities
 1. Hardware integration
     1. [Compile additional Vitis kernels](./ip/README.md).
     2. Integrating [VSS component](../vss/README.md) and Vitis kernels to a [custom extensible platform](../vivado/README.md) and export to a VMA.
 3. Packaging to delivery container
-    1. [Vitis Package](./Package.md) collect binaries, boot artifacts and apply device tree overlays.
+    1. [Vitis Package](./Package.md) collects binaries, boot artifacts and apply device tree overlays.
 
 
 ## 1. Hardware integration
@@ -40,7 +40,7 @@ v++ --link --target <hw|hw_emu> --export -save-temps --platform <platform_name> 
 ```
 
 Makefiles are provided to build everything from the tutorial top folder. It will automatically compile RTL and HLS components from the [`ip` folder](./ip/README.md) as required by Vitis during linking.<br>
-**Note** The VSS component need to be compiled as described in [Using VSS to develop AIE+PL Subsystem](../vss/README.md).
+**Note** The VSS component needs to be compiled as described in [Using VSS to develop AIE+PL Subsystem](../vss/README.md).
 
 From top folder, run:
 ```
@@ -52,10 +52,10 @@ After the VMA export, the design is synthesized and implemented in Vivado:
 
 
 ## 2. Prepare Software / Embedded platform
-After building the fixed Vivado platform and prepared [Linux build tools (sysroot), Image and filesystem](../linux/README.md), the device tree overlay is applied and BSP/drivers is generated. See [creating Vitis Platform component](./Platform.md)
+After building the fixed Vivado platform and preparing [Linux build tools (sysroot), Image and filesystem](../linux/README.md), the device tree overlay is applied and BSP/drivers are generated. See [creating Vitis Platform component](./Platform.md)
 
 ## 3. Package to delivery container
-Last step in the flow is to package the design to a suitable container, see [Vitis Package](./Package.md) for details.
+The last step in the flow is to package the design to a suitable container, see [Vitis Package](./Package.md) for details.
 
 ## Navigation helper
  - [Return to top](../README.md)

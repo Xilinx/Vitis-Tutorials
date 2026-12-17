@@ -15,7 +15,7 @@
 The subtractor has 5 AXI Stream inputs, each with 64-bit data, and a AXI4-Lite bus interface.
 It has 4 subtractors, where the first AXI Stream input is the reference common to all subtractions, and the remaining 4 are individual per subtraction.<br>
 
-The subtraction use DSP element and is designed to run up to 625 MHz and performs subtraction using the real part from one of the two cint16 samples from the AXI stream.
+The subtraction uses a DSP, and is designed to run up to 625 MHz to perform subtraction using the real part from one of the two cint16 samples from the AXI stream.
 
 To reduce timing closure issues, the AXI4-Lite parts are clocked separately using<br>
 ***f<sub>axi</sub> = f<sub>dsp</sub> / 2***
@@ -33,10 +33,10 @@ A simple hold circuit is used before the results are collected by the AXI4-Lite 
 
 
 ### Simulating and checking the RTL IP
-The project script will run synthesis and use `report_methodology` as means to check for trivial user errors. It's not required to run synthesis to generate the `xo` for Vitis.<br>
+The project script will run synthesis and use `report_methodology` as a means to check for trivial user errors. It's not required to run synthesis to generate the `xo` for Vitis.<br>
 For real designs, the synthesis step should be replaced with traditional RTL verification.<br>
 
-**Note** It's encouraged to setup either traditional RTL verification or run hardware emulation to verify this block.
+**Note** It's encouraged to set up either traditional RTL verification or run hardware emulation to verify this block.
 
 [Return to Vitis IP](../README.md)
 

@@ -15,8 +15,8 @@
 # Preparing Vitis Subsystem components and building a VSS deliverable
 
 This part of the example will demonstrate adding various AI Engine and PL components to a Vitis Subsystem.
-To test and verify the AI Engine and HLS components individually and in a small DSP system, the new Vitis Functional Simulation is used demonstrating how to run in native Matlab or Python.
-Both Matlab and Python offers rich libraries and toolboxes for creating test vectors, reference modelling and visualizing the results.
+To test and verify the AI Engine and HLS components individually and in a small DSP system, the new Vitis Functional Simulation is used to demonstrating how to run simulations in native MATLAB or Python.
+Both MATLAB and Python offer rich libraries and toolboxes for creating test vectors, reference modelling and visualizing the results.
 
 ## VSS design description
 The design reuses blocks from previous tutorials to make it easier to compare the mechanics for adding and integrating them to a small system.
@@ -29,14 +29,14 @@ Components used for the VSS region:
 | [aie](./ip/aie/README.md)        | AIE    | Top graph consisting of a subgraph with datamover kernels and a subgraph with two FIR filter kernels
 
 The AIE datamover subgraph is connected to the counter and leaves placeholder interfaces so the subtractor from Vitis domain can be connected later.
-The AIE filter subgraph have two instances of a 16 tap FIR filter kernel. By feeding same data to both FIR filters and sum the outputs using vadd_s,
-we can play around with the filter coefficients to test the combined response.
+The AIE filter subgraph has two instances of a 16 tap FIR filter kernel. By feeding the same data to both FIR filters and summing the outputs using vadd_s,
+we can modify the filter coefficients to test the combined response.
 
 Conceptual Design used in the lab
 
 ![](../documentation/readme_files/design_description.svg)
 
-***Note*** the double dash dotted box surrounding the "vss_top" marking the boundary for the VSS component
+***Note*** The double-dash dotted box surrounding the "vss_top" marks the boundary for the VSS component
 
 Steps in this part:
  - 1. Develop a Vitis Subsystem component
@@ -47,16 +47,16 @@ Steps in this part:
     - [1.3 Inspect the AIE graph](./ip/aie/README.md)
       - Adds AIE FIR filter and datamover subgraphs to the top aie graph.
       - A separate testbench for the AIE FIR filter graph is provided to verify the FIR filters.
-    - [1.4 Use VFS with Matlab or Python verify AIE Subsystem](./matlab/README.md)
-      - Use VFS Matlab for functional simulation of DSP (AIE) components to the design
-      - Use VFS Matlab to simulate subsystem setup by passing data between components
+    - [1.4 Use VFS with MATLAB or Python verify AIE Subsystem](./matlab/README.md)
+      - Use VFS MATLAB for functional simulation of DSP (AIE) components to the design
+      - Use VFS MATLAB to simulate subsystem setup by passing data between components
     - [1.5 Integrate the subsystem and generate a VSS archive](#Integrating-the-subsystem-and-generate-VSS-archive)
     - [1.6 Verify the VSS using cosimulation in Xsim](./cosim/README.md)
 
-## Integrating the subsystem and generate VSS archive
+## Integrating the subsystem and generating the VSS archive
 To integrate the various PL and AIE components, a configuration file is used to declare what components to use and which interfaces to connect.
 The syntax is similar to how Vitis connects components to an extensible platform, except here we declare what to be added to a vss archive.
-Specifying the VSS component archive require this syntax:
+Specifying the VSS component archive requires this syntax:
 ```
 vss=amd.com:<vss_library_name>:<vss_component_name>:<version_number>:<list_of_instances>
 ```
@@ -87,7 +87,7 @@ With the VSS archive, we can verify the subsystem using the cosimulation feature
 ***Optional:*** Follow [1.6 Verify the VSS using cosimulation in Xsim](./cosim/README.md)
 
 
-Once confident with the subsystem design, the next step is to create a vivado platform to which we can integrate the VSS.
+Once confident with the subsystem design, the next step is to create a Vivado platform to which we can integrate the VSS.
 
 ## Navigation helper
 

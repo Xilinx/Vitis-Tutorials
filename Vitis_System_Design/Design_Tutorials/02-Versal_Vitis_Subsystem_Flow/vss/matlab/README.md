@@ -13,12 +13,11 @@
 
 # Using MATLAB to develop AIE Subsystem
 
-In this example, we will show how to functionally verify AIE Subsystem using the new MATLAB x86sim features.
+In this example, we will show how to functionally verify an AIE Subsystem using the MATLAB x86sim features.
 
 In the early stages of the development cycle, it is critical to verify the functional behavior of the AI Engine kernels and graph before integrating them with Vivado or Vitis PL IPs.
-Many DSP designers use MATLAB to model their system. The toolboxes or plain MATLAB modelling is very useful for testing and checking equivalence of an AI Engine design.
-The functional simulation speed of design iteration and the high level of data creation and visualization 
-provides the designer valuable tools of the trade.
+Many DSP designers use MATLAB to model their system. The toolboxes or plain MATLAB modelling are very useful for testing and checking equivalence of an AI Engine design.
+Functional simulation speeds up design iteration with the ease of data creation and visualization tools available in MATLAB.
 
 
 ## Starting MATLAB
@@ -40,7 +39,7 @@ init_matlab
 Start a second `bash` shell and setup Vitis tools with `ts` as with previous instruction.
 
  - This shell will be used to recompile the testbench graphs using the makefile from the `lab1` folder.
- - It has been prepared to easy change between the full graph as testbench or a subgraph for testing the FIR filter only.
+ - It has been prepared to easy switch between the full graph as testbench or a subgraph for testing the FIR filter only.
  - The build options have separated work directories so they can both be run before analyzing the graph in MATLAB.
  - When compiling for x86sim, a `<MY_APP>_ws/Work/matlab` folder will be created and populated with the files MATLAB will use to interact with the graph simulation.
 
@@ -54,7 +53,7 @@ make all -C vss/ip/aie TARGET=x86sim MY_APP=tb_fir
 
 ## Compiling the AIE testbench graphs for x86sim using MATLAB
 
-This option is usable when the Vivado extensible platform xsa have not yet been built or if the user want to quickly test graph/kernel updates without having to leave the MATLAB environment.
+This option is usable when the Vivado extensible platform XSA has not yet been built or if the user wants to quickly test graph/kernel updates without having to leave the MATLAB environment.
 When creating a VFS component, a temporary workspace for the component is created for running the verification.
 VFS MATLAB keeps track of source file changes and reuses existing builds for faster turnaround times when the graph doesn't require recompilation.
 
@@ -81,11 +80,11 @@ The data movers have been omitted from simulation as the lab only simulates the 
 
 The filter coefficients are conveniently created using MATLAB Filter Design commands.
 
-After running `verify_fir.m`, the input and output results from both the AIE design and MATLAB reference model is plotted like this:
+After running `verify_fir.m`, the input and output results from both the AIE design and MATLAB reference model are plotted like this:
 ![](./Images/vfs_matlab_fir_lowpass_results.png)
 ![](./Images/vfs_matlab_fir_highpass_results.png)
 
-Running the AIE and HLS functional simulation  with `verify_fir_vadd.m` the result will look like:
+Running the AIE and HLS functional simulation  with `verify_fir_vadd.m`, the result will look like:
 ![](./Images/vfs_matlab_fir_vadd_results.png)
 
 

@@ -19,7 +19,7 @@
 
 ## Introduction
 
-You can use the AMD Vitis™ compiler (`v++`) to develop a system of PL kernels and AI Engine design for the VCK190. You can also use this compiler to compile programmable logic (PL) kernels and connect these PL kernels to the AI Engine and PS device.
+You can use the AMD Vitis™ compiler (`v++`) to develop a system of PL kernels and an AI Engine design for the VCK190. You can also use this compiler to compile programmable logic (PL) kernels and connect these PL kernels to the AI Engine and PS device.
 
 This tutorial covers clocking concepts for the Vitis compiler. It shows how to define clocking for an ADF Graph and PL kernels using clocking automation functionality. The design is a simple classifier design as shown in the following figure:
 
@@ -45,9 +45,11 @@ To adapt the design to benefit from the Vitis™ Subsystem and platform design m
 
 For guidance regarding the build flow, refer to [02-Versal_Vitis_Subsystem_Flow](../../Design_Tutorials/02-Versal_Vitis_Subsystem_Flow) tutorial.
 
+***ATTENTION*** README links to files copied from the `02-Versal_Vitis_Subsystem_Flow` may appear broken until `prepare_tutorial` Makefile rule is executed.
+
 **NOTE**: The original AIE kernels are written with intrinsics so this tutorial is currently compatible with VCK190 and VRK160 only.
 
-**IMPORTANT**: Before beginning the tutorial, ensure the Vitis 2026.2 software is installed and set environment variable with `export XILINX_VITIS=<Vitis_Installation_Path>`.
+**IMPORTANT**: Before beginning the tutorial, ensure the Vitis 2026.2 software is installed and set the environment variable with `export XILINX_VITIS=<Vitis_Installation_Path>`.
 
 For guidance on setting and using clocks with Vitis, refer to [Managing Clock Frequencies in UG1701](https://docs.amd.com/r/en-US/ug1701-vitis-accelerated-embedded/Managing-Clock-Frequencies)
 for overview and [--clock options](https://docs.amd.com/r/en-US/ug1702-vitis-accelerated-reference/clock-Options) for option details.
@@ -65,15 +67,15 @@ This tutorial demonstrates:
 Makefiles are provided to build everything from the lab top folder. They automatically compile all required RTL, AIE and HLS components as required by VSS during linking.
 
 ***ATTENTION***: The `all` rule also builds EDF Linux from scratch which may take a long time. This is only needed for running the design on a VCK190 or VRK160 board.
-The build can be split up in smaller steps. To see available options run `make help` rule.
+The build can be split into smaller steps. To see available options run `make help` rule.
 
-From top folder, run:
+From the top folder, run:
 ```
 make all XILINX_VITIS=<Vitis_Install_Path> BOARD_NAME=<vck190 | vck190seg | vrk160 > VITIS_FLOW=<vma | vitis> TMP_DIR=<any_non_NFS_folder>
 ```
 If BOARD_NAME is omitted, the build defaults to vck190.
 If VITIS_FLOW is omitted, the build uses vma = Vitis Export to Vivado.
-All other values to `VITIS_FLOW` will pick Vitis Integrated flow which use v++ link to implement the fixed XSA.
+All other values to `VITIS_FLOW` will pick Vitis Integrated flow, which uses v++ link to implement the fixed XSA.
 
 
 ### Clocking in Vitis Subsystem vs Vitis Integration
@@ -97,7 +99,7 @@ In this design, you use three kernels, **MM2S**, **S2MM**, and **Polar_Clip**, t
 The **MM2S** and **S2MM** are AXI memory-mapped to AXI4-Stream HLS designs to handle mapping from DDR and streaming the data to the AI Engine.
 These act as source and sink data movers to the design under test. Kernels with DDR mapped interfaces over NoC cannot be simulated in the simplified NoC model used in VSS cosim, so these kernels are best added through Vitis linker.
 
-The **Polar_Clip** is a free running kernel that only contains two AXI4-Stream interfaces (input and output) that receive data from the AI Engine, processes the data, and sends it back to the AI Engine. Clocking of these PLIO kernels is separate from the ADF Graph.
+The **Polar_Clip** is a free running kernel that only contains two AXI4-Stream interfaces (input and output). The kernel receive data from the AI Engine, processes the data, and sends it back to the AI Engine. Clocking of these PLIO kernels are separate from the ADF Graph.
 You specify these when compiling the kernel and when linking the design together.
 There are different methods to achieve clocking, see [--clock options](https://docs.amd.com/r/en-US/ug1702-vitis-accelerated-reference/clock-Options).
 
@@ -117,7 +119,7 @@ Though the same argument `--freqhz` is demonstrated in these various examples, t
 
 | Context                          | Effect   | Details
 | ---------------------------------|--------|-------------------------------------------------
-| AI Engine    | PLIO clock frequency | Influence AIE Simulator and Vitis linker inferring of rate/data width conversion.
+| AI Engine    | PLIO clock frequency | Used by AIE Simulator and Vitis linker to deremine rate/data width conversion or direct connections.
 | HLS Kernel   | Kernel target clock frequency | Sets synthesis clock targets for the HLS kernel
 | VSS Link     | Select clock for VSS linking | Determine which clock to use when integrating AIE and PL kernels in Vitis Subsystem
 | Vitis Link   | Connects Vitis kernels to platform clock domains | This stage connects the various IPs to the clockdomains from the platform. If a requested clock is not available in the Vivado platform, Vitis will infer suitable clock wizard IP
@@ -139,7 +141,7 @@ To re-compile after changes, a `make ps_apps` rule is provided.
 
 
 ## Running the design on an AMD board
-The guide in [02-Versal_Vitis_Subsystem_Flow](../../Design_Tutorials/02-Versal_Vitis_Subsystem_Flow#testing-the-design-on-a-board) probide basic description how to write the SD card and set up JTAG and serial cable.
+The guide in [02-Versal_Vitis_Subsystem_Flow](../../Design_Tutorials/02-Versal_Vitis_Subsystem_Flow#testing-the-design-on-a-board) provides a basic description how to write the SD card and set up JTAG and serial cable.
 Boot the board according to the guide, except for launching the host application which is replaced by this command:
 
 ```

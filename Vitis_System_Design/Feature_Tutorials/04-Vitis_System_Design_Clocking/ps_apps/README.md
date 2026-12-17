@@ -12,15 +12,16 @@
 </table>
 
 
-# Compile and build host applications executables
+# Compile and build host application executables
 
 The host applications are organized per domain. Examples of Linux user space host applications are available in the [linux](./linux) folder.
 The outputs for Linux applications are created in an `exe` folder.
 
+***ATTENTION*** README links to files copied from the `02-Versal_Vitis_Subsystem_Flow` may appear broken until `prepare_tutorial` Makefile rule is executed.
 
 ## Linux host applications
 
-To compile and build linux executables, call Makefile from top folder:
+To compile and build linux executables, run the Makefile from the top folder:
 ```
 make ps_apps XILINX_VITIS=<path to Vitis install>
 ```

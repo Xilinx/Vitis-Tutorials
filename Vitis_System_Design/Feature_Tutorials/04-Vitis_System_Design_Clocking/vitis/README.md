@@ -11,17 +11,35 @@
   </tr>
 </table>
 
+# Clocking aspects for System integration and packaging with Vitis
+
+## Selecting system clocks for Vitis kernels
+The `freqhz` declarations for the AI Engine graph and PL kernels are used for block synthesis target frequency, block level simulation, and subsystem integration connectivity.
+It is during the linking steps that the kernels are connected to the actual clock domains.
+
+While the freqhz declaration in the Vitis Subsystem config determines the clock routing inside the VSS, the Vitis linking config sets the clock to use in hardware.
+If the requested frequency is available in the Vivado platform, it will be wired to the corresponding clock domain.
+If not, Vitis infers a clock wizard to produce the requested clock domain using an existing Vivado platform clock as reference.
+
+***NOTE*** Vivado platform clocks marked with `PFM.CLK` status as `fixed_non_ref` can not be used as reference for inferred clock wizards.
+See [UG1702 Clock Options](https://docs.amd.com/r/en-US/ug1702-vitis-accelerated-reference/clock-Options) for details.
+
+## Readme section from the copied tutorial
+
+***ATTENTION*** Readme links to files copied from the `02-Versal_Vitis_Subsystem_Flow` may appear broken until `prepare_tutorial` Makefile rule is executed.
+
+Below follows instructions from a build flow perspective. It is modified slightly to align with this tutorial, but should be treated as a reference only.
 
 # System integration and packaging with Vitis
 
-Vitis serves both hardware and software activities. To guide through the design flow, the detailed description use link to previous and next step.
+Vitis serves both hardware and software activities. To guide through the design flow, the detailed description uses links to previous and next step.
 
 #### Overview of Vitis activities
 1. Hardware integration
     1. [Compile additional Vitis kernels](./ip/README.md).
     2. Integrating [VSS component](../vss/README.md) and Vitis kernels to a [custom extensible platform](../vivado/README.md) and export to a VMA.
 3. Packaging to delivery container
-    1. [Vitis Package](./Package.md) collect binaries, boot artifacts and apply device tree overlays.
+    1. [Vitis Package](./Package.md) collects binaries, boot artifacts and apply device tree overlays.
 
 
 ## 1. Hardware integration
@@ -29,7 +47,7 @@ Vitis serves both hardware and software activities. To guide through the design 
 ### Adding VSS Component and Vitis Components to an extensible platform
 
 This part of the tutorial demonstrates adding a Vitis Subsystem component and additional Vitis PL components to demonstrate integrating both VSS and Vitis kernels onto an extensible platform.
-    - [Add RTL Subtractor and HLS mm2s and s2mm Components](./ip/README.md)
+    - [HLS mm2s and s2mm Components](./ip/README.md)
     - Declare connections between VSS Component, Vitis components and extensible platform.
       [Inspect the config file for the example](./src/system.cfg)
     - Build System Component and export Vitis Managed Archive (VMA)
@@ -40,9 +58,9 @@ v++ --link --target <hw|hw_emu> --export -save-temps --platform <platform_name> 
 ```
 
 Makefiles are provided to build everything from the tutorial top folder. It will automatically compile RTL and HLS components from the [`ip` folder](./ip/README.md) as required by Vitis during linking.<br>
-**Note** The VSS component need to be compiled as described in [Using VSS to develop AIE+PL Subsystem](../vss/README.md).
+**Note** The VSS component needs to be compiled as described in [Using VSS to develop AIE+PL Subsystem](../vss/README.md).
 
-From top folder, run:
+From the top folder, run:
 ```
 make vitis_ip vma_export
 ```
@@ -52,7 +70,7 @@ After the VMA export, the design is synthesized and implemented in Vivado:
 
 
 ## 2. Prepare Software / Embedded platform
-After building the fixed Vivado platform and prepared [Linux build tools (sysroot), Image and filesystem](../linux/README.md), the device tree overlay is applied and BSP/drivers is generated. See [creating Vitis Platform component](./Platform.md)
+After building the fixed Vivado platform and prepared [Linux build tools (sysroot), Image and filesystem](../linux/README.md), the device tree overlay is applied and BSP/drivers are generated. See [creating Vitis Platform component](./Platform.md)
 
 ## 3. Package to delivery container
 Last step in the flow is to package the design to a suitable container, see [Vitis Package](./Package.md) for details.

@@ -13,16 +13,16 @@
 
 # Using Python VFS to develop HLS Kernel
 
-In this lab, we will show how to functionally verify HLS Kernel using the new Python x86sim features.
+In this lab, we will show how to functionally verify an HLS Kernel using the Python x86sim features.
 
-Python VFS provide similar value add as MATLAB VFS to functionally verify AIE graphs, HLS kernels, or subsystems containing both.
-This is for users who prefers using Python libraries like NumPy, SciPy, etc. to model and verify their designs.
+Python VFS provides similar value add as MATLAB VFS to functionally verify AIE graphs, HLS kernels, or subsystems containing both.
+This is for users who prefer using Python libraries like NumPy, SciPy, etc. to model and verify their designs.
 
 
 ## Setting up Python virtual environment
 
 VFS supports Python versions 3.9 - 3.12. To make it easier to install libraries like NumPy, it's recommended to use a virtual Python environment.
-This instruction is for using Python 3.11, but same principle should be applicable to the other supported versions.
+This instruction is for using Python 3.11, but same principles should be applicable to the other supported versions.
 
 [How to configure and setup Python virtual environment](https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments/#create-and-use-virtual-environments)
 
@@ -35,7 +35,7 @@ Upgrade pip and install numpy, argparse and matplotlib:
 pip install --upgrade pip
 pip install numpy==1.21.3 argparse matplotlib
 ```
-*Note that* matplotlib require libraries for rendering. Try either PyQt5 or tk/tkinter:<br>
+*Note that* matplotlib requires libraries for rendering. Try either PyQt5 or tk/tkinter:<br>
 ***PyQt5:***
 ```
 pip install PyQt5
@@ -54,9 +54,9 @@ deactivate
 
 ## Preparing testbench stimuli and running the simulation
 
-Two example Matlab files have been prepared to simplify experimenting with the feature.
+Two example Python files have been prepared to simplify experimenting with the feature.
 
-[matlab](.) Directory/file structure:
+[python](.) Directory/file structure:
 | Directory/file                         | Description
 | ---------------------------------------|-------------------------------------------------
 | [verify_vadd.py](./verify_vadd.py)   | Verification example for VADD HLS kernel
@@ -102,7 +102,7 @@ out0
 VADD output matches golden
 ```
 
-If the output differs from the python reference model exception is raised like:
+If the output differs from the Python reference model, an exception is raised like:
 ```
 Traceback (most recent call last):
   File "verify_vadd.py", line 52, in <module>
@@ -110,7 +110,7 @@ Traceback (most recent call last):
 ValueError: VADD differ from golden
 ```
 
-This screenshot is an example with the "--plot" option is used with "--size 16" samples. (Note the use of short argument handles)
+This screenshot shows an example using the "--plot" option is used with "--size 16" samples. (Note the use of short argument handles)
 ```
 python verify_vadd.py -p -s 16
 ```

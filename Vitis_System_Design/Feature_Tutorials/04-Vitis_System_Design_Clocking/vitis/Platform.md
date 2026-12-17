@@ -14,19 +14,21 @@
 
 # Creating Vitis software platform component
 
+***ATTENTION*** README links to files copied from the `02-Versal_Vitis_Subsystem_Flow` may appear broken until `prepare_tutorial` Makefile rule is executed.
+
 For EDF tutorial use SDTgen/Lopper to extract device tree and lop processor domains. See [sdtgen](../linux/sdtgen/README.md)
 The zocl and other overlays are applied by [Vitis package](Package.md)
 
-Vitis platform component to modify `system.dtb` for zocl overlay through calling SDTgen and lopper tools.
-Secondary, it adds a baremetal domain, including BSP drivers and header files that translate AIE and PL addresses to aliases usable by baremetal host application.
+Vitis platform component modifies `system.dtb` for zocl overlay through calling SDTgen and lopper tools.
+Additionally, it adds a baremetal domain, including BSP drivers and header files that translate AIE and PL addresses to aliases usable by baremetal host application.
 
 ## Baremetal domain platform component
 
 The Vitis platform component with a single baremetal domain is automated with a Vitis CLI script `bare_platform.py`.
 To propagate settings from the system project, the python script expects environment variables.
-This is automatically setup by running the makefile from design top:
+This is automatically setup by running the Makefile from design top:
 ```
-make platform_bare XILINX_VITIS=<path to vitis> BOARD_NAME=<vck190|vek280>
+make platform_bare XILINX_VITIS=<path to vitis> BOARD_NAME=<vck190|vck190seg|vrk160>
 ```
 
 ***Note:*** The tutorial does not yet support segmented config for baremetal.

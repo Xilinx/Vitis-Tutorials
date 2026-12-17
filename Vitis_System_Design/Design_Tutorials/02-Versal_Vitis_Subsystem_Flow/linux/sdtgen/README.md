@@ -24,7 +24,7 @@ make sdtgen
 ```
 
 
-The sdtgen/lopper use Vitis 2026.2 command line tools. If invoked from top Makefile, the environment will automatically be setup for this shell.
+The SDTGen and Lopper tools use Vitis 2026.2 command line tools. If invoked from top Makefile, the environment will automatically be set up for this shell.
 In addition, Lopper needs to use a flag to add symbol info.
 
 If running from command line instead of Makefiles, ensure to setup Vitis tools and add this environment variable for Lopper to add symbol info:
@@ -34,7 +34,7 @@ export LOPPER_DTC_FLAGS="-b 0 -@"
 
 
 ### Check the system.dtb
-To check that the overlays reflect the custom hardware design blocks, convert the DTB to human readable format with:
+To check that the overlays reflect the custom hardware design blocks, convert the DTB to human-readable format with:
 ```
 dtc -I dtb -O dts -o check_dump.dts build/system.dtb 
 ```

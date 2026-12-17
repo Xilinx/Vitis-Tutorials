@@ -16,23 +16,23 @@
 
 This part shows how to cosimulate AI Engine and PL components integrated as a Vitis Subsystem.
 
-The simulation is enabled by first preparing the AI Engine simulator to load the AIE Graph and then activate simulation to a given RTL simulator.
-This tutorial demonstrate how to cosimulate with Xsim.
+The simulation is enabled by first preparing the AI Engine simulator to load the AIE Graph and then activating simulation to a given RTL simulator.
+This tutorial demonstrates how to cosimulate with Xsim.
 
-The second step is to create a RTL simulation environment by using a Vivado simulation project where we can import the VSS.
-A dummy BD is used to generate a RTL wrapper that in turn is instantiated in the RTL simulation testbench.
+The second step is to create an RTL simulation environment by using a Vivado simulation project where we can import the VSS.
+A dummy BD is used to generate an RTL wrapper that in turn is instantiated in the RTL simulation testbench.
 
 With the simulation project, we can control and run the design under test and use waveforms to inspect and check the result.
 
 
-In addition to the simulation testbench, this example adds basic AXI Stream driver and monitor to exercise data through the design under test.
+In addition to the simulation testbench, this example adds a basic AXI stream driver and monitor to exercise data through the design under test.
 
 For the datamover path, in order to verify the subtraction IP outside the VSS, a model is added in the testbench.
-To keep the testbench simple, the AXI4-Lite registers is removed from the subtractor IP model, keeping the my_diff instances for subtraction and buffer at the results.
-This allow a quick way to check what to expect on hardware.
+To keep the testbench simple, the AXI4-Lite registers are removed from the subtractor IP model, keeping the my_diff instances for subtraction and buffer at the results.
+This allows a quick way to check what to expect on hardware.
 
 
-Advanced testbench design and automatic checkers is up to the user to adapt to be used with this feature.
+Advanced testbench design and automatic checkers are up to the user to adapt to be used with this feature.
 
 ### Support files used for the VSS simulation:
 
@@ -71,8 +71,8 @@ The makefile used in this lab will automatically take care of locating and compi
 
 
 ## VSS testbench description
-The testbench and the supportive driver and monitor modules do not provide a full test coverage. It's the responsibility of the user to create typical verification components to inspire setting up a proper verification environment.
-For now, the tutorial only cover using Xsim as simulator.
+The testbench and the supportive driver and monitor modules do not provide full test coverage. It's the responsibility of the user to create typical verification components for proper verification environment.
+For now, the tutorial only covers using Xsim as simulator.
 
 Makefiles are provided to build everything from the lab top folder. It will automatically compile all required RTL, AIE and HLS components as required.
 
@@ -82,12 +82,12 @@ make vss_cosim -C vss
 ```
 
 
-Revisiting the lab figure, the testbench instantiate the VSS as Design Under Test using the generated RTL wrapper and replace the traffic from MM2S and S2MM with the simple driver and monitor RTL modules.
+Revisiting the lab figure, the testbench instantiates the VSS as Design Under Test using the generated RTL wrapper and replaces the traffic from MM2S and S2MM with the simple driver and monitor RTL modules.
 
 ![](../../documentation/readme_files/design_description.svg)
 
 
-The Vivado simulation project script then configure the simulation, opens a waveform window example and launch the simulation.
+The Vivado simulation project script then configures the simulation, opens a waveform window example and launch the simulation.
 As the AIE datamover graphs get AXI Stream data from the counter, you can follow the data through the design by inspecting the waveform at various locations.
 
 For the AIE FIR filters, an impulse response is injected, allowing for identifying the filter coefficients used by the filter.
@@ -121,7 +121,7 @@ This is fine, but to avoid stalling the AXI Stream network inside AI Engine arra
 
 ![](./doc_files/datamover_third_tready.png)
 
-The startup effects is also show at the output of the datamovers:
+The startup effects are also show at the output of the datamovers:
 
 ![](./doc_files/stream_dm_out_first_stall.png)
 
@@ -141,13 +141,13 @@ Notice the filter coefficient values in the output data for the filters:
 
 
 ### Check AI Engine VCD dump using Vitis Analyzer
-When the simulation is finished, Vitis Analyzer can reveal signal propagating through the AIE array.<br>
+When the simulation is finished, Vitis Analyzer can reveal signals propagating through the AIE array.<br>
 Launch Vitis Analyzer using:
 ```
 vitis_analyzer ./vss/cosim/build/vss_top_cosim/vss_top.sim/sim_1/behav/xsim/default.aierun_summary
 ```
 
-With the Trace view, the signal values is observable with the figure below showing the signals around the data movers.
+With the Trace view, the signal values are observable with the figure below showing the signals around the data movers.
 
 ![](./doc_files/vitis_analyzer_stream_dm.png)
 
@@ -157,7 +157,7 @@ The response of the two FIR filters:
 ![](./doc_files/vitis_analyzer_fir_output.png)
 
 **Note:** The stream datamover timeline for `my_stream_dm` shows the steady state with 4 AI Engine clock cycles processing data and 1 stall clock cycle.
-This match the expected PLIO throughput of 1000 Msps.
+This matches the expected PLIO throughput of 1000 Msps.
 
 ### Modifying the FIR filter coefficients
 To change the filter coefficients, the AIE top graph testbench needs to be modified and recompiled.
@@ -172,7 +172,7 @@ make vss_cosim -C vss
 ```
 
 **Important:** This only changes the AIE graphs and kernels, not the PL-AIE interfaces nor the VSS component export.
-Changing interfaces require updating the VSS connectivity and testbench.<br>
+Changing interfaces requires updating the VSS connectivity and testbench.<br>
 To rebuild the VSS completely, run:
 ```
 make clean -C vss

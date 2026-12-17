@@ -14,14 +14,14 @@
 
 # Creating a Linux image with custom machine
 
-This section setups and builds a Linux environment using the fixed XSA from:
+This section sets up and builds a Linux environment using the fixed XSA from:
 [4. Import VMA and finalize the design in Vivado](../vivado/Finalize_Vivado.md)
 
 ## Principles for building Linux
-The makefile is prepared to step by step download and configure the linux environment.
+The makefile is prepared to download and configure the linux environment step by step.
 
  - Generate devicetree overlays with SDTGen and extract a processor domain with Lopper using the fixed XSA.
- - Create a Linux project for Versal using either Yocto/EDF or PetaLinux, downloading the tools to temporary drive.
+ - Create a Linux project for Versal using either Yocto/EDF or PetaLinux, downloading the tools to a temporary drive.
  - Create a custom machine based on the device hardware description from SDTGen/Lopper.
  - Copy custom user overlay for device tree to the project specification.
  - Enable/Disable which drivers and libraries to use.
@@ -30,13 +30,13 @@ The makefile is prepared to step by step download and configure the linux enviro
  - **PetaLinux only:** Create boot artifacts using PetaLinux package.
  - Download and configure SDK for host applications, then install it to `sysroot` folder.
 
-***Note:*** The tutorial is currently use EDF as default option.
+***Note:*** The tutorial currently uses EDF as default option.
 The legacy PetaLinux build option has not yet been aligned with the command line SDTGen/Lopper approach. To get the processor domains and prepare software platform for PetaLinux flow, use the [Vitis platform component](../vitis/Platform.md).
 
 
 ### Choosing optional packages for PetaLinux
 By updating the configuration, a user can pick and choose which drivers and packages to install to the linux file system.
-See the [petalinux/Makefile](./petalinux/Makefile) rule `update_config` which ones are added.
+See the `update_config` rule in [petalinux/Makefile](./petalinux/Makefile) to learn which ones are added.
 
 
 

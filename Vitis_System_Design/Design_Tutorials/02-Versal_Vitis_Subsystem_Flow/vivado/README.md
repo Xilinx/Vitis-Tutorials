@@ -15,7 +15,7 @@
 # Vivado steps
 
 This is just a navigation helper for the Vivado steps.
-Please choose related Readme below:
+Please choose a related Readme below:
 
  - [Develop Custom Vivado Extensible Platform](./Vivado.md)
  - [Import VMA and finalize the design in Vivado](./Finalize_Vivado.md)

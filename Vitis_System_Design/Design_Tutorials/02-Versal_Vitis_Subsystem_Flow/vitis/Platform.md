@@ -14,27 +14,27 @@
 
 # Creating Vitis software platform component
 
-For EDF tutorial use SDTgen/Lopper to extract device tree and lop processor domains. See [sdtgen](../linux/sdtgen/README.md)
+For the EDF tutorial, use SDTgen/Lopper to extract device tree and lop processor domains. See [sdtgen](../linux/sdtgen/README.md)
 The zocl and other overlays are applied by [Vitis package](Package.md)
 
-Vitis platform component to modify `system.dtb` for zocl overlay through calling SDTgen and lopper tools.
-Secondary, it adds a baremetal domain, including BSP drivers and header files that translate AIE and PL addresses to aliases usable by baremetal host application.
+The Vitis platform component modifies `system.dtb` for zocl overlay through calling SDTgen and lopper tools.
+Additionally, it adds a bare-metal domain, including BSP drivers and header files that translate AIE and PL addresses to aliases usable by the bare-metal host application.
 
-## Baremetal domain platform component
+## Bare-metal domain platform component
 
-The Vitis platform component with a single baremetal domain is automated with a Vitis CLI script `bare_platform.py`.
+The Vitis platform component with a single bare-metal domain is automated with a Vitis CLI script `bare_platform.py`.
 To propagate settings from the system project, the python script expects environment variables.
-This is automatically setup by running the makefile from design top:
+This is automatically set up by running the makefile from design top:
 ```
 make platform_bare XILINX_VITIS=<path to vitis> BOARD_NAME=<vck190|vek280>
 ```
 
-***Note:*** The tutorial does not yet support segmented config for baremetal.
+***Note:*** The tutorial does not yet support segmented config for bare-metal.
 
 
-## Combined Linux and baremetal domain platform component
+## Combined Linux and bare-metal domain platform component
 
-The Vitis platform component with combined Linux and baremetal domain is generated with Vitis CLI using:
+The Vitis platform component with combined Linux and bare-metal domain is generated with Vitis CLI using:
 ```
 vitis -s vitis_platform.py
 ```
@@ -50,7 +50,7 @@ vitis -s vitis_platform.py
 | build_pfm/pfm/export/pfm/sw/                | Generated | Exported platform component software related files.
 | build_pfm/pfm/export/pfm/sw/boot/           | Generated | Boot artifacts copied from linux image folder. Not used here.
 | build_pfm/pfm/export/pfm/sw/linux_xrt/      | Generated | `boot.scr` copied from linux image folder. Not used here.
-| build_pfm/pfm/export/pfm/sw/standalone/     | Generated | BSP and drivers for baremetal domain. Used by baremetal host app.
+| build_pfm/pfm/export/pfm/sw/standalone/     | Generated | BSP and drivers for bare-metal domain. Used by bare-metal host app.
 
 
 

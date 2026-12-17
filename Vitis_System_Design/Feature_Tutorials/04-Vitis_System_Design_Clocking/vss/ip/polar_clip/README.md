@@ -11,18 +11,14 @@
   </tr>
 </table>
 
-# HLS Vector AXI Stream splitter
-Simple HLS design that copy an input cint16 AXI Stream to two outputs.
+# HLS Polar clip
 
 Files used in this lab:
 | Component                        | Type   | Description
 | ---------------------------------|--------|-------------------------------------------------
-| [axis1to2.cpp](./src/axis1to2.cpp)| HLS kernel    | Duplicates incoming AXI stream to two AXI stream outputs
-| [axis1to2.h](./src/axis1to2.h)| HLS header    | Describes the kernel interfaces
+| [polar_clip.cpp](./src/polar_clip.cpp)| HLS kernel    | Duplicates incoming AXI stream to two AXI stream outputs
+| [polar_clip.h](./src/polar_clip.h)| HLS header    | Describes the kernel interfaces
 
-
-## Simulating and checking the HLS kernel
-**Note This component have no prebuilt testbench.** Please use the [VFS Python lab](../../python/README.md) or [VFS Matlab lab](../../matlab/README.md) as inspiration to create your own testbench!
 
 [Return to VSS IP](../README.md)
 

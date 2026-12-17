@@ -13,7 +13,7 @@
 
 # HLS Vector adder
 
-Simple HLS design taking two cint16 input vectors from axi stream and adds them together using complex addition.
+Simple HLS design takes two cint16 input vectors from an AXI stream and adds them together using complex addition.
 
 Files used in this lab:
 | Component                        | Type   | Description

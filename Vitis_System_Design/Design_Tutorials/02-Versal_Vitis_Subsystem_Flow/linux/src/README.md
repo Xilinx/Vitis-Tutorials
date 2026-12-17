@@ -16,16 +16,16 @@
 
 This folder contains board related settings and device tree overrides. They are collected from 
 [System Device Tree - Board DTSI](https://github.com/Xilinx/system-device-tree-xlnx/tree/xlnx_rel_v2026.2/device_tree/data/kernel_dtsi/BOARD/linux)
- and placed here to allow user modifications and custom adaptions for demonstration purpose.
+ and placed here to allow user modifications and custom adaptions for demonstration purposes.
 
 
-Each supported board have a package_zocl folder which is arranged with files needed to create the `zocl.bma` zip file used either for creating prebuilt EDF artifacts or used with `v++ package` to setup correct BOOT.bin and devicetree overlays.
+Each supported board has a package_zocl folder which is arranged with files needed to create the `zocl.bma` zip file used either for creating prebuilt EDF artifacts or with `v++ package` to setup correct BOOT.bin and devicetree overlays.
 
 For info on the BMA, see [UG1701, chapter Packaging with Vitis and EDF](https://docs.amd.com/r/en-US/ug1701-vitis-accelerated-embedded/Extensible-XSA).
 
 
 ### Description of files in package_zocl folder
-The files listed represents the vck190 board example. See [./vck190/package_zocl](./vck190/package_zocl) to inspect each file.
+The files listed represent the vck190 board example. See [./vck190/package_zocl](./vck190/package_zocl) to inspect each file.
 
 | Folder                           | Type   | Description
 | ---------------------------------|--------|-------------------------------------------------

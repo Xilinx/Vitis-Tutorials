@@ -12,9 +12,12 @@
 </table>
 
 # Packaging the design with Vitis
+
+***ATTENTION*** README links to files copied from the `02-Versal_Vitis_Subsystem_Flow` may appear broken until `prepare_tutorial` Makefile rule is executed.
+
 Here `v++ package` is used to pull together PDIs and CDOs for PL and AIE and organize boot artifacts to create a `BOOT.bin` and for segmented config, a PDI and Devicetree blob overlay.
 
-To package the design, call Makefile from top folder:
+To package the design, run the Makefile from the top folder:
 ```
 make package
 ```
@@ -41,10 +44,10 @@ v++ --package --debug --save-temps \
   2>&1 | tee vpp_pack_sd.log
 ```
 
-The package results depends on the choice of flat or segmented config. A flat design loads the PL at boot time so the PL PDI is conveniently added to BOOT.bin by v++ package.
+The package results depend on the choice of flat or segmented config. A flat design loads the PL at boot time so the PL PDI is conveniently added to BOOT.bin by v++ package.
 For segmented configs v++ package outputs a `my.pdi` and `my.dtbo` for the PL/AIE PDI which is loaded by user with `fpga_util`.
 
-***Note:*** EDF uses wic images to prepare SD cards, therefore the outputs from `v++ package` needs to be copied into the `<IMAGE_NAME>.wic`
+***Note:*** EDF uses wic images to prepare SD cards, therefore the outputs from `v++ package` need to be copied into the `<IMAGE_NAME>.wic`
 
 The wic tools are available with the build tools for EDF, so the finalizing of the SD card image is performed in:
 [Update SD card](../linux/yocto/README.md#Update-SD-Card)
@@ -70,41 +73,6 @@ v++ --package --debug --save-temps \
 To run the baremetal design, download the PDI to the board using JTAG with `xsdb` or copy the PDI to a fat32 formatted SD card primary partition and rename to `BOOT.bin`.
 The host application is launched directly at boot.
 
-## Package the design and generate a SD card for Linux with PetaLinux flow
-
-***This part is kept as reference to previous PetaLinux flow!***
-
-The packaging step prepares and assembles boot artifacts, linux image and file system, and host applications and deploy them to a SD card image or folder.
-For convenience with Windows OS, the formatting is set to FAT32 so the SD card can be accessed natively by Windows.
-
-
-Example of the command:
-```
-cd build_hw && \
-v++ --package --debug --save-temps \
-        --target hw \
-        --platform .././build_pfm/pfm/export/pfm/pfm.xpfm \
-        --package.defer_aie_run \
-        --package.out_dir ../../package_linux_hw \
-        --package.boot_mode=sd \
-        --package.no_image \
-        --package.image_format=fat32 \
-        --package.sd_file=../../linux/vck190-versal/images/linux/Image \
-        --package.rootfs=../../linux/vck190-versal/images/linux/rootfs.cpio.gz.u-boot  \
-        --package.dtb=.././build_pfm/pfm/export/pfm/sw/boot/system.dtb  \
-        --package.bl31_elf=../../linux/vck190-versal/images/linux/bl31.elf  \
-        --package.uboot=../../linux/vck190-versal/images/linux/u-boot.elf  \
-        ../../vss/./ip/aie/datamove_app_libadf.a \
-        --package.sd_file=../../ps_apps/linux/exe/aie_dly_test.exe \
-        --package.sd_file=../../linux/vck190-versal/images/linux/boot.scr \
-        -o my.xclbin \
-        2>&1 | tee vpp_pack_sd.log
-echo vck190_thin > ../package_linux_hw/sd_card/platform_desc.txt
-```
-
-The package command outputs is directed to `package_linux_hw` in the top folder with the FAT32 formatted SD cards files in `package_linux_hw/sd_card`.
-
-**Note** The [Makefile](./Makefile) identifies host `*.exe` files from `../ps_apps/linux/exe` folder and automatically adds them to the `v++ --package` arguments.
 
 
 ## Navigation helper
