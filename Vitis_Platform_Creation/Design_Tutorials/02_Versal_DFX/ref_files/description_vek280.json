@@ -1,0 +1,39 @@
+{
+    "name": "Vitis_Platform_Creation-Design-02-Edge-DFX-VEK280",
+    "description": "Creating a DFX design with two reconfigurable modules for the VEK280 board",
+    "gui": "false",
+    "flow": "vitis",
+    "platform_allowlist": [
+        "xilinx_vek280_base_dfx"
+    ],
+    "platform_blocklist": [],
+    "testinfo": {
+        "test_name": "PFM_D_02_EDGE_DFX_VEK280",
+        "jobs": [
+            {
+                "max_memory_MB": 65536,
+                "max_time_min": {
+                    "vitis_hw_emu": 120,
+                    "vitis_hw_build": 180,
+                    "vitis_hw_run": 30
+                }
+            }
+        ],
+        "targets": [
+            "vitis_hw_emu",
+            "vitis_hw_build",
+            "vitis_hw_run"
+        ],
+        "category": "canary",
+        "make_options": [
+            "BOARD=vek280",
+            "EMBEDDED_PACKAGE_OUT=./build/vek280/",
+            "EMBEDDED_EXEC_SCRIPT=./run_dfx_swap.sh"
+        ],
+        "custom_build_target": {
+            "all": "all",
+            "hw": "sd_card"
+        },
+        "custom_board_target": "run_test"
+    }
+}

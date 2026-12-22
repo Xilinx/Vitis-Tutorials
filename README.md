@@ -574,7 +574,7 @@ If you already know exactly which tutorials or folders you need, `git sparse-che
                 <a href="./Vitis_Platform_Creation/Design_Tutorials/01_Versal_Flat">Custom Platform Creation on Versal</a>
             </td>
             <td>
-                <a href="./Vitis_Platform_Creation/Design_Tutorials/04_Edge_VCK190_DFX">Versal Custom DFX Platform Creation</a>
+                <a href="./Vitis_Platform_Creation/Design_Tutorials/02_Versal_DFX">Versal Custom DFX Design Tutorial (VCK190 and VEK280) :new:</a>
             </td>
             <td>
                 <a href="./Vitis_Platform_Creation/Feature_Tutorials/01_platform_creation_streaming_ip">Custom IP with Streaming Interfaces</a>
@@ -585,7 +585,7 @@ If you already know exactly which tutorials or folders you need, `git sparse-che
         </tr>
         <tr>
             <td height="24">
-                <a href="./Vitis_Platform_Creation/Design_Tutorials/05_Edge_VEK280_DFX">Versal AI Edge Custom DFX Platform Creation</a>
+                &nbsp;
             </td>
             <td>
                 <a href="./Vitis_Platform_Creation/Design_Tutorials/03_Versal_Seg_Conf">Versal AI Edge Gen2 Segmented Configuration (VEK385, VRK160) :new:</a>

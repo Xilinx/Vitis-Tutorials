@@ -1,0 +1,40 @@
+#******************************************************************************
+# Copyright (C) 2020-2022 Xilinx, Inc. All rights reserved.
+# Copyright (C) 2022-2026 Advanced Micro Devices, Inc. All rights reserved.
+# SPDX-License-Identifier: MIT
+#******************************************************************************
+
+reserved-memory:
+  ranges: true
+  "#size-cells": 2
+  "#address-cells": 2
+
+  cma_reserved@800000000:
+    label: cma_reserved
+    start: 0x800000000
+    size: 2GB
+    compatible: "shared-dma-pool"
+    reusable: true
+    linux,cma-default: true
+
+  zocl_reserved@50000000000:
+    label: zocl_reserved_50000000000
+    start: 0x50000000000
+    size: 4GB
+    compatible: "xlnx,zocl-alloc"
+    no-map: true
+
+  zocl_reserved@60000000000:
+    label: zocl_reserved_60000000000
+    start: 0x60000000000
+    size: 4GB
+    compatible: "xlnx,zocl-alloc"
+    no-map: true
+    
+domains:
+  APU_Linux:
+    compatible: openamp,domain-v1
+    reserved-memory:
+      - cma_reserved@800000000
+      - zocl_reserved@50000000000
+      - zocl_reserved@60000000000

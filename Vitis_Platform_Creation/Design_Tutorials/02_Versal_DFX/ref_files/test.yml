@@ -1,0 +1,20 @@
+name: PFM_D_02_EDGE_DFX_VCK190
+category: canary
+platform: [xilinx_vck190_base_dfx]
+flow: vitis
+env:
+  build: env_setup_versal.sh
+  board: env_setup_versal.sh
+targets:
+  vitis_hw_emu:
+    timeout: 120m
+    memory: 64GB
+    run: make all BOARD=vck190
+  vitis_hw_build:
+    timeout: 180m
+    memory: 64GB
+    run: make sd_card BOARD=vck190
+  vitis_hw_run:
+    timeout: 30m
+    memory: 64GB
+    run: make run_test BOARD=vck190 EMBEDDED_PACKAGE_OUT=./build/vck190/ EMBEDDED_EXEC_SCRIPT=./run_dfx_swap.sh

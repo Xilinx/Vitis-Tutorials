@@ -30,14 +30,10 @@
  </tr>
 
  <tr>
-  <td align="center"><a href="./04_Edge_VCK190_DFX/README.md">Custom Versal DFX Platform Creation Tutorial</a></td>
-  <td>This tutorial demonstrates how you can create a custom DFX platform to run acceleration applications for VCK190 evaluation board.</td>
+  <td align="center"><a href="./02_Versal_DFX/README.md">Custom Versal DFX Design Tutorial (VCK190 and VEK280)</a></td>
+  <td>This tutorial demonstrates how you can build a DFX design with two reconfigurable modules, including an AI Engine application, for the VCK190 and VEK280 evaluation boards. One makefile builds either board with <code>BOARD=vck190</code> or <code>BOARD=vek280</code>.</td>
  </tr>
 
- <tr>
-  <td align="center"><a href="./05_Edge_VEK280_DFX/README.md">Versal AI Edge Custom DFX Platform Creation Tutorial</a></td>
-  <td>This tutorial demonstrates how you can create a custom DFX platform targeting AI Engine-ML (AIE-ML) and PL acceleration applications on the VEK280 evaluation board.</td>
- </tr>
 </table>
 
 

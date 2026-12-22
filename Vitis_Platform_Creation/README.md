@@ -24,8 +24,8 @@ Briefly speaking, a platform is a package that contains the HPFM (`.xsa`) file a
 ### Platform Creation Example Quick Access
 
 - For the **Versal** device family, refer to [VCK190 platform tutorial](./Design_Tutorials/01_Versal_Flat/)
+- For the **DFX** platform, refer to [DFX platform tutorial](./Design_Tutorials/02_Versal_DFX/)
 - For the **Segmented Configuration** flow, refer to [Segmented Configuration tutorial](./Design_Tutorials/03_Versal_Seg_Conf/)
-- For the **DFX** platform, refer to [DFX platform tutorial](./Design_Tutorials/04_Edge_VCK190_DFX/)
 - For the **PetaLinux** customization, refer to [PetaLinux customization](./Feature_Tutorials/02_petalinux_customization/)
 
 ## Platform Creation Tutorials
@@ -65,7 +65,7 @@ The tutorials under the Vitis Platform Creation category help you learn how to d
  </tr>
 
  <tr>
-  <td align="center"><a href="./Design_Tutorials/04_Edge_VCK190_DFX/README.md">Versal DFX Platform Creation Tutorial</a></td>
+  <td align="center"><a href="./Design_Tutorials/02_Versal_DFX/README.md">Versal DFX Platform Creation Tutorial</a></td>
   <td>Versal AI Core</td>
   <td>VCK190</td>
   <td>DFX</td>

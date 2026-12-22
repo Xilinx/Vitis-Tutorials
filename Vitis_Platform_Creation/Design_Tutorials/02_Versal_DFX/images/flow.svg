@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="330" viewBox="0 0 900 330" font-family="Arial, Helvetica, sans-serif" font-size="14">
+  <defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker></defs>
+  <rect x="10" y="10" width="420" height="310" rx="8" fill="#eef4fb" stroke="#1f5fa8" stroke-width="2"/>
+  <text x="220" y="36" text-anchor="middle" font-weight="bold" font-size="16" fill="#1f5fa8">Step 1: Hardware (Vivado)</text>
+  <rect x="30" y="55" width="180" height="50" rx="5" fill="#fff" stroke="#555"/><text x="120" y="76" text-anchor="middle">soc-prebuilt-firmware</text><text x="120" y="94" text-anchor="middle">boot components</text>
+  <rect x="230" y="55" width="180" height="50" rx="5" fill="#fff" stroke="#555"/><text x="320" y="76" text-anchor="middle">metadata.bma</text><text x="320" y="94" text-anchor="middle">(boot metadata archive)</text>
+  <line x1="210" y1="80" x2="228" y2="80" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="30" y="140" width="380" height="50" rx="5" fill="#fff" stroke="#555"/><text x="220" y="161" text-anchor="middle">Versal DFX example design (VitisRegion = RP)</text><text x="220" y="179" text-anchor="middle">synthesis, implementation, abstract shell</text>
+  <line x1="320" y1="105" x2="320" y2="138" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="30" y="225" width="115" height="75" rx="5" fill="#fdf3d8" stroke="#a37a00"/><text x="87" y="248" text-anchor="middle">static.xsa</text><text x="87" y="268" text-anchor="middle">rp.xsa</text><text x="87" y="288" text-anchor="middle">rp_abstract.xsa</text>
+  <rect x="160" y="225" width="115" height="75" rx="5" fill="#fdf3d8" stroke="#a37a00"/><text x="217" y="268" text-anchor="middle">hw_emu.xsa</text>
+  <rect x="290" y="225" width="120" height="75" rx="5" fill="#fdf3d8" stroke="#a37a00"/><text x="350" y="268" text-anchor="middle">metadata.bma</text>
+  <line x1="220" y1="190" x2="220" y2="223" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="450" y1="165" x2="478" y2="165" stroke="#333" stroke-width="3" marker-end="url(#a)"/>
+  <rect x="480" y="10" width="410" height="310" rx="8" fill="#eef8ee" stroke="#2a7a2a" stroke-width="2"/>
+  <text x="685" y="36" text-anchor="middle" font-weight="bold" font-size="16" fill="#2a7a2a">Step 2: Applications (Vitis, no .xpfm)</text>
+  <rect x="500" y="55" width="180" height="70" rx="5" fill="#fff" stroke="#555"/><text x="590" y="78" text-anchor="middle" font-weight="bold">RM1: vadd (PL)</text><text x="590" y="98" text-anchor="middle">v++ -c / -l / -p</text><text x="590" y="114" text-anchor="middle">krnl_vadd.xclbin</text>
+  <rect x="700" y="55" width="180" height="70" rx="5" fill="#fff" stroke="#555"/><text x="790" y="78" text-anchor="middle" font-weight="bold">RM2: AI Engine</text><text x="790" y="98" text-anchor="middle">aiecompiler, v++ -c / -l / -p</text><text x="790" y="114" text-anchor="middle">krnl_*.xclbin</text>
+  <rect x="500" y="150" width="380" height="50" rx="5" fill="#fff" stroke="#555"/><text x="690" y="171" text-anchor="middle">hw_emu.xsa: hardware emulation (QEMU)</text><text x="690" y="189" text-anchor="middle">rp_abstract.xsa: hardware build</text>
+  <rect x="500" y="225" width="380" height="75" rx="5" fill="#fdf3d8" stroke="#a37a00"/><text x="690" y="248" text-anchor="middle">sd_card: BOOT.bin (static.xsa + BMA)</text><text x="690" y="268" text-anchor="middle">krnl_*.xclbin / .dtbo, host apps</text><text x="690" y="288" text-anchor="middle">run_dfx_swap.sh loads RM1 then RM2</text>
+  <line x1="690" y1="125" x2="690" y2="148" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="690" y1="200" x2="690" y2="223" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+</svg>
