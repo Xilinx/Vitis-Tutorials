@@ -110,8 +110,8 @@ This table shows examples where the clocking options are applied in the tutorial
 | [vss/ip/aie/Makefile](./vss/ip/aie/Makefile)    | AIE Graph --freqhz | Declared on [line 37](./vss/ip/aie/Makefile#37) and used with [v++ -c --mode aie](./vss/ip/aie/Makefile#76)
 | [vss/ip/polar_clip/Makefile](./vss/ip/polar_clip/Makefile)    | HLS Kernel --freqhz | Declared on [line 10](./vss/ip/polar_clip/Makefile#10) and used with [v++ -c --mode hls](./vss/ip/polar_clip/Makefile#34)
 | [vss/src/vss_conn.cfg](./vss/src/vss_conn.cfg)    | VSS linking | Clocks declared in [config file](./vss/src/vss_conn.cfg#6) and used with [v++ -l](./vss/Makefile#51)
-| [vitis/ip/mm2s/Makefile](./vitis/ip/mm2s/Makefile)    | HLS Kernel --freqhz | Declared on [line 18](./vss/ip/mm2s/Makefile#18) and used with [v++ -c --mode hls](./vss/ip/mm2s/Makefile#35)
-| [vitis/ip/s2mm/Makefile](./vitis/ip/s2mm/Makefile)    | HLS Kernel --freqhz | Declared on [line 18](./vss/ip/s2mm/Makefile#18) and used with [v++ -c --mode hls](./vss/ip/s2mm/Makefile#35)
+| [vitis/ip/mm2s/Makefile](./vitis/ip/mm2s/Makefile)    | HLS Kernel --freqhz | Declared on [line 18](./vitis/ip/mm2s/Makefile#18) and used with [v++ -c --mode hls](./vitis/ip/mm2s/Makefile#35)
+| [vitis/ip/s2mm/Makefile](./vitis/ip/s2mm/Makefile)    | HLS Kernel --freqhz | Declared on [line 18](./vitis/ip/s2mm/Makefile#18) and used with [v++ -c --mode hls](./vitis/ip/s2mm/Makefile#35)
 | [vitis/src/system.cfg](./vitis/src/system.cfg#8)      | Vitis Integration linking | Used for Vitis Integration to platform
 
 #### Summary of the clocking examples
