@@ -13,26 +13,29 @@
 
 # Vitis Platform Creation Tutorials
 
-## What is a Platform
+## The Platform Creation Flow
 
-Before going to platform creation, let's get an initial idea of platform.
+An extensible design describes the hardware that your acceleration kernels connect to (clocks, resets, AXI interfaces and interrupts), together with the boot components and Linux software that run on it. The 2026.2 Design Tutorials build it in two steps:
 
-![image](XPFM.PNG)
+1. **Hardware design (Step 1)**: In the AMD Vivado™ tool, build the extensible hardware design. Vivado exports the extensible XSAs (hardware and hardware emulation) together with the boot metadata archive (BMA), which carries the boot components.
+2. **Applications (Step 2)**: Use the extensible XSAs directly. The Vitis compiler (`v++`) compiles the kernels, links them with the XSA and packages the result, together with the BMA, into the host application, the `xclbin` and `BOOT.bin`.
 
-Briefly speaking, a platform is a package that contains the HPFM (`.xsa`) file and SPFM (software components). When you input the `.xsa` file and software components, the Vitis IDE tool will package them together and generate a platform `.xpfm` file, while the `.xsa` file is designed and exported from the AMD Vivado tool. Software components are prepared by AMD and ready to use for evaluation. Software components customization is also supported with EDF/Yocto, if needed.
+The Linux kernel, root file system, QEMU files and cross-compile sysroot come from the AMD Embedded Development Framework (EDF) Yocto artifacts. You download them, and you can customize them with EDF/Yocto if needed.
+
+![Vitis Platform Creation flow](flow.svg)
 
 ### Platform Creation Example Quick Access
 
-- For the **Versal** device family, refer to [VCK190 platform tutorial](./Design_Tutorials/01_Versal_Flat/)
-- For the **DFX** platform, refer to [DFX platform tutorial](./Design_Tutorials/02_Versal_DFX/)
-- For the **Segmented Configuration** flow, refer to [Segmented Configuration tutorial](./Design_Tutorials/03_Versal_Seg_Conf/)
+- For a **Versal** custom board (VCK190 and VEK280), refer to [Versal custom platform creation tutorial](./Design_Tutorials/01_Versal_Flat/)
+- For the **DFX** flow (VCK190 and VEK280), refer to [DFX tutorial](./Design_Tutorials/02_Versal_DFX/)
+- For the **Segmented Configuration** flow (VEK385 and VRK160), refer to [Segmented Configuration tutorial](./Design_Tutorials/03_Versal_Seg_Conf/)
 - For the **PetaLinux** customization, refer to [PetaLinux customization](./Feature_Tutorials/02_petalinux_customization/)
 
 ## Platform Creation Tutorials
 
 The tutorials under the Vitis Platform Creation category help you learn how to develop an extensible platform for your own board or customize the Vitis platform on AMD demo boards.
 
-- The **[Design Tutorials](./Design_Tutorials/)** showcase end-to-end workflow for creating the Vitis extensible platforms from scratch for different device families and boards.
+- The **[Design Tutorials](./Design_Tutorials/)** showcase the end-to-end workflow, from the extensible hardware design to applications running in hardware emulation and on the board, for different device families and boards. Applications are built directly from the extensible XSAs and the boot metadata archive (BMA).
 - The **[Feature Tutorials](./Feature_Tutorials/)** highlight specific features and flows that help develop the platform.
 
 
@@ -49,52 +52,51 @@ The tutorials under the Vitis Platform Creation category help you learn how to d
  </tr>
 
  <tr>
-  <td align="center"><a href="./Design_Tutorials/01_Versal_Flat/README.md">Create a Vitis Platform for Custom Versal Boards</a></td>
-  <td>Versal AI Core</td>
-  <td>VCK190</td>
+  <td align="center"><a href="./Design_Tutorials/01_Versal_Flat/README.md">Versal Custom Platform Creation Tutorial</a></td>
+  <td>Versal AI Core and Versal AI Edge</td>
+  <td>VCK190 and VEK280</td>
   <td>Flat</td>
-  <td>Vivado &<br>Vitis IDE</td>
-  <td><b>Highlights</b>: Platform design flow for custom boards.
+  <td>Vivado &<br>Vitis IDE (VCK190)<br>Makefile (VEK280)</td>
+  <td><b>Highlights</b>: Custom board bring-up, from the hardware design to applications.
       <ul>
-        <li><b>Hardware design</b>: Using Vivado Customizable Example Design (device part based) to create the hardware and do further customizations. </li>
-        <li><b>Software design</b>: Using `createdts` and EDF to quick start. </li>
-        <li><b>Verification</b>: Vector Addition</li>
+        <li><b>Hardware design</b>: Extensible XSA and BMA in Vivado.</li>
+        <li><b>Applications</b>: Built directly from the XSAs.</li>
+        <li><b>Verification</b>: Hardware emulation and board.</li>
       </ul>
-      <b>Note</b>: This tutorial uses VCK190 board as a custom board. The design doesn't use any of its presets.
+      <b>Note</b>: VCK190 has the GUI walkthrough, VEK280 is Makefile-only.
   </td>
  </tr>
 
  <tr>
-  <td align="center"><a href="./Design_Tutorials/02_Versal_DFX/README.md">Versal DFX Platform Creation Tutorial</a></td>
-  <td>Versal AI Core</td>
-  <td>VCK190</td>
+  <td align="center"><a href="./Design_Tutorials/02_Versal_DFX/README.md">Versal Custom DFX Platform Creation Tutorial</a></td>
+  <td>Versal AI Core and Versal AI Edge</td>
+  <td>VCK190 and VEK280</td>
   <td>DFX</td>
-  <td>Vivado &<br>Vitis IDE</td>
+  <td>Vivado &<br>Makefile</td>
   <td>
-    <b>Highlights</b>: Design flow for Vitis DFX (Dynamic Function eXchange) Platform.
+    <b>Highlights</b>: DFX design with one reconfigurable partition and two reconfigurable modules (vadd and AI Engine).
       <ul>
-        <li><b>Hardware design</b>: Using Vivado Customizable Example Design for DFX platform and doing further customizations. </li>
-        <li><b>Software design</b>: Using `createdts` and EDF to quick start. </li>
-        <li><b>Verification</b>: Vector Addition</li>
+        <li><b>Hardware design</b>: Static, reconfigurable partition and abstract XSAs.</li>
+        <li><b>Verification</b>: Hardware emulation and board.</li>
       </ul>
   </td>
  </tr>
 
  <tr>
-  <td align="center"><a href="./Design_Tutorials/03_Versal_Seg_Conf/README.md">Versal AI Edge Gen2 Segmented Configuration Tutorial</a></td>
-  <td>Versal AI Edge Gen2</td>
-  <td>VEK385</td>
+  <td align="center"><a href="./Design_Tutorials/03_Versal_Seg_Conf/README.md">Versal Segmented Configuration Tutorial</a></td>
+  <td>Versal AI Edge Gen2 and Versal RF Series</td>
+  <td>VEK385 and VRK160</td>
   <td>Segmented configuration</td>
-  <td>Vivado &<br>Vitis IDE</td>
+  <td>Vivado &<br>Makefile</td>
   <td>
-    <b>Highlights</b>: Build a segmented configuration design from scratch and run applications directly from the extensible XSA.
+    <b>Highlights</b>: Segmented configuration: <code>BOOT.bin</code> holds the PS part, and the PL and AI Engine part is loaded at run time.
       <ul>
-        <li><b>Hardware design</b>: Using the Versal Gen2 Customizable Example Design and exporting the extensible XSA. </li>
-        <li><b>Software design</b>: Using the EDF Yocto artifacts and the boot metadata archive (BMA). </li>
-        <li><b>Verification</b>: PL and AI Engine application in hardware emulation and on hardware</li>
+        <li><b>Hardware design</b>: Base and extensible parts in Vivado.</li>
+        <li><b>Verification</b>: AI Engine and PL application in hardware emulation and on the board.</li>
       </ul>
   </td>
  </tr>
+
 
 </table>
 

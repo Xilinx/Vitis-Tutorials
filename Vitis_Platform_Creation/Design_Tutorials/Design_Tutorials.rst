@@ -15,9 +15,9 @@ Vitis Platform Creation: Design Tutorials
    :caption: Design Tutorials
    :hidden:
 
-   Custom Platform Creation Tutorial on Versal <./01_Versal_Flat/README.md>
-   Custom Versal DFX Platform Creation Tutorial <./02_Versal_DFX/README.md>
-   Versal AI Edge Gen2 Segmented Configuration Tutorial <./03_Versal_Seg_Conf/README.md>
+   Versal Custom Platform Creation Tutorial (VCK190 and VEK280) <./01_Versal_Flat/README.md>
+   Versal Custom DFX Platform Creation Tutorial (VCK190 and VEK280) <./02_Versal_DFX/README.md>
+   Versal Segmented Configuration Tutorial (VEK385 and VRK160) <./03_Versal_Seg_Conf/README.md>
 
 
 
@@ -29,11 +29,11 @@ Vitis Platform Creation: Design Tutorials
    * - Tutorial
      - Description
 
-   * - :doc:`Custom Platform Creation Tutorial on Versal <./01_Versal_Flat/README>`
-     - This tutorial demonstrates how you can create a custom Vitis platform on VCK190 demo board and validate the platform.
+   * - :doc:`Versal Custom Platform Creation Tutorial (VCK190 and VEK280) <./01_Versal_Flat/README>`
+     - This tutorial shows how to bring up a Versal adaptive SoC on a custom board. You build the extensible hardware design and the boot metadata archive in Vivado, then build applications directly from the extensible XSAs, and run them in hardware emulation and on the board. VCK190 has the full GUI walkthrough, VEK280 is a Makefile-only flow.
 
-   * - :doc:`Custom Versal DFX Platform Creation Tutorial <./02_Versal_DFX/README>`
-     - This tutorial demonstrates how you can build a DFX design with two reconfigurable modules for the VCK190 and VEK280 evaluation boards.
+   * - :doc:`Versal Custom DFX Platform Creation Tutorial (VCK190 and VEK280) <./02_Versal_DFX/README>`
+     - This tutorial builds a Dynamic Function eXchange (DFX) design with one reconfigurable partition and two reconfigurable modules, and runs acceleration applications on the VCK190 or VEK280 evaluation board.
 
-   * - :doc:`Versal AI Edge Gen2 Segmented Configuration Tutorial <./03_Versal_Seg_Conf/README>`
-     - This tutorial builds a segmented configuration design for the VEK385 evaluation board from scratch and runs acceleration applications on it directly from the extensible XSA.
+   * - :doc:`Versal Segmented Configuration Tutorial (VEK385 and VRK160) <./03_Versal_Seg_Conf/README>`
+     - This tutorial builds a segmented configuration design from scratch and runs an AI Engine and PL application on the VEK385 or VRK160 evaluation board, directly from the extensible XSA.

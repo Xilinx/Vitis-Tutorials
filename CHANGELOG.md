@@ -2,13 +2,22 @@
 
 ## 2026.2 (Nov. 30, 2026)
 
+### New Tutorials
+
+- Vitis_Platform_Creation/Design_Tutorials/03_Versal_Seg_Conf/ (Segmented Configuration on VEK385 and VRK160)
+
 ### Tutorial Updates
+
+- Reworked the Vitis Platform Creation design tutorials for the EDF flow. Applications are built directly from the extensible XSAs and the boot metadata archive (BMA), so no Vitis platform (`.xpfm`) is created:
+    - Vitis_Platform_Creation/Design_Tutorials/01_Versal_Flat/ (renamed from `03_Edge_VCK190`, adds a Makefile-only VEK280 flow)
+    - Vitis_Platform_Creation/Design_Tutorials/02_Versal_DFX/ (merges `04_Edge_VCK190_DFX` and `05_Edge_VEK280_DFX`, board selected with `BOARD=vck190|vek280`)
 
 - Replaced Getting Started with a new template-based flow using base platforms and IDE system templates
     - Replaces the legacy `Getting_Started/Vitis/`, `Getting_Started/Vitis_HLS/`, `Getting_Started/Vitis_Libraries/`, and `Getting_Started/Vitis_Platform/` content.
     - New flow: create a system project from a board template, build, run in hw_emu or on hardware
     - Shared environment setup and GUI flow guides with per-board folders
     - Supported boards: VCK190, VEK280, VEK385, VRK160, VCK190 (DFX)
+    - The scripted flow (`vitis_flow.py`) has a `run` step that runs the host application in hardware emulation without the IDE (VCK190, VEK280, VRK160, VEK385)
 - Added PetaLinux deprecation notices to the following tutorials. They remain available in 2026.2 and are scheduled for removal in 2027.1:
     - Vitis_Platform_Creation/Feature_Tutorials/02_petalinux_customization/
     - Vitis_System_Design/Design_Tutorials/05-Versal_Segmented_configuration_Petalinux_Flow/

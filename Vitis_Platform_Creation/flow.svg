@@ -1,0 +1,47 @@
+<svg width="1280" height="520" viewBox="0 0 1280 520" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1f6feb"/>
+    </marker>
+    <marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2e7d32"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="520" fill="#ffffff"/>
+  <text x="40" y="52" font-size="30" font-weight="700" fill="#0b2a4a">Vitis Platform Creation Flow</text>
+  <text x="40" y="84" font-size="17" fill="#5b6b7b">Applications are built directly from the extensible XSAs and the boot metadata archive (BMA).</text>
+
+  <rect x="40" y="120" width="340" height="190" rx="12" fill="#e53935"/>
+  <text x="210" y="158" font-size="22" font-weight="700" fill="#fff" text-anchor="middle">Step 1: Vivado</text>
+  <text x="210" y="195" font-size="16" fill="#fff" text-anchor="middle">Build the extensible hardware design</text>
+  <text x="210" y="220" font-size="16" fill="#fff" text-anchor="middle">Configure the PS, NoC and memory</text>
+  <text x="210" y="245" font-size="16" fill="#fff" text-anchor="middle">Add the boot metadata archive (BMA)</text>
+  <text x="210" y="270" font-size="16" fill="#fff" text-anchor="middle">Export XSAs: hw and hw_emu</text>
+
+  <rect x="470" y="120" width="340" height="190" rx="12" fill="#1565c0"/>
+  <text x="640" y="158" font-size="22" font-weight="700" fill="#fff" text-anchor="middle">Step 2: Vitis</text>
+  <text x="640" y="195" font-size="16" fill="#fff" text-anchor="middle">v++ (and aiecompiler) compile and link</text>
+  <text x="640" y="220" font-size="16" fill="#fff" text-anchor="middle">directly from the extensible XSA</text>
+  <text x="640" y="245" font-size="16" fill="#fff" text-anchor="middle">v++ --package with the BMA</text>
+  <text x="640" y="270" font-size="16" fill="#fff" text-anchor="middle">Output: host app, xclbin, BOOT.bin</text>
+
+  <rect x="900" y="120" width="340" height="190" rx="12" fill="#6a4bd8"/>
+  <text x="1070" y="158" font-size="22" font-weight="700" fill="#fff" text-anchor="middle">Run</text>
+  <text x="1070" y="195" font-size="16" fill="#fff" text-anchor="middle">Hardware emulation: QEMU + xsim</text>
+  <text x="1070" y="220" font-size="16" fill="#fff" text-anchor="middle">Hardware: EDF WIC image on SD card</text>
+  <text x="1070" y="245" font-size="16" fill="#fff" text-anchor="middle">with BOOT.bin, host app and xclbin</text>
+
+  <line x1="382" y1="215" x2="466" y2="215" stroke="#1f6feb" stroke-width="3" marker-end="url(#arr)"/>
+  <text x="424" y="200" font-size="14" font-weight="700" fill="#0b2a4a" text-anchor="middle">XSAs</text>
+  <line x1="812" y1="215" x2="896" y2="215" stroke="#1f6feb" stroke-width="3" marker-end="url(#arr)"/>
+  <text x="854" y="200" font-size="14" font-weight="700" fill="#0b2a4a" text-anchor="middle">BOOT.bin</text>
+
+  <rect x="40" y="380" width="1200" height="100" rx="12" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+  <text x="640" y="412" font-size="20" font-weight="700" fill="#1b5e20" text-anchor="middle">Prerequisite: EDF Yocto artifacts (downloaded from AMD)</text>
+  <text x="640" y="442" font-size="15" fill="#1b5e20" text-anchor="middle">Boot components (bl31, u-boot, PLM/PSM firmware) go into the BMA in Step 1</text>
+  <text x="640" y="464" font-size="15" fill="#1b5e20" text-anchor="middle">Sysroot is used in Step 2. Kernel, rootfs WIC image and QEMU prebuilt are used to run.</text>
+
+  <line x1="210" y1="378" x2="210" y2="314" stroke="#2e7d32" stroke-width="3" marker-end="url(#arrg)"/>
+  <line x1="640" y1="378" x2="640" y2="314" stroke="#2e7d32" stroke-width="3" marker-end="url(#arrg)"/>
+  <line x1="1070" y1="378" x2="1070" y2="314" stroke="#2e7d32" stroke-width="3" marker-end="url(#arrg)"/>
+</svg>
