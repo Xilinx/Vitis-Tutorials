@@ -314,7 +314,7 @@ Lastly, the `vck_190_v1_0_xsa.tcl` script generates the files necessary to suppo
 
 ### Software Platform
 
-After creating the hardware platform (XSA) with the AI Engine IP through Vivado, import this XSA into the Vitis environment and create the software platform. Then add the aie_runtime, Linux, and standalone (bare-metal) domains into the software platform. The domains are configured with prebuilt PetaLinux software components. Review Steps 2 and 3 of the [Versal Custom Platform Creation Tutorial](https://github.com/Xilinx/Vitis-Tutorials/blob/2025.2/Vitis_Platform_Creation/Design_Tutorials/03_Edge_VCK190/README.md) to learn how to create the Petalinux software components from scratch.  
+After creating the hardware platform (XSA) with the AI Engine IP through Vivado, import this XSA into the Vitis environment and create the software platform. Then add the aie_runtime, Linux, and standalone (bare-metal) domains into the software platform. The domains are configured with prebuilt software components. Review the [Versal Custom Platform Creation Tutorial](../../../../../Vitis_Platform_Creation/Design_Tutorials/01_Versal_Flat/README.md) to learn how to create the software components from scratch.  
 
 Certain software components distributed with this tutorial are licensed under open-source licenses, such as GPL and BSD. You can find the source files for these materials at the following locations:
 

@@ -5,7 +5,7 @@ AI Engine Development
 
 .. sidebar:: More Information
 
-   See AMD Vitis™ Development Environment on `xilinx.com <https://www.xilinx.com/products/design-tools/vitis.html>`_
+   See AMD Vitis™ Development Environment on `amd.com <https://www.amd.com/en/products/software/adaptive-socs-and-fpgas/vitis.html>`_
 
 The tutorials under the AI Engine Development help you learn how to target, develop, and deploy advanced algorithms using a Versal AI Engine array in conjunction with PL IP/kernels and software applications running on the embedded processors. To successfully deploy AI Engine applications in hardware, you need to be aware of the Vitis and AI Engine tools and flows.
 
@@ -51,19 +51,14 @@ Environment Settings
 =============================================================
 
 
-.. important:: 
+.. important::
 
-   Before beginning a tutorial, read and follow the *Vitis Release Notes And Installation Guide* (`UG1742 <https://docs.amd.com/access/sources/dita/map?Doc_Version=2025.2%20English&url=ug1742-vitis-release-notes>`_) for setting up software and installing the VCK190 base platform.
-
-
+   Before beginning a tutorial, read and follow the *Vitis Release Notes and Installation Guide* (`UG1742 <https://docs.amd.com/r/en-US/ug1742-vitis-release-notes>`_) (v2026.2) to set up software. Download the Embedded Development Framework (EDF) artifacts from the `EDF downloads page <https://edf.docs.amd.com/en/latest/downloads-and-release-notes.html>`_.
 
 Run the following steps to set up the environment (do **NOT** apply to tutorials that do not use the VCK190 base platform):
 
-1. Set up your platform by running the ``xilinx-versal-common-v2025.2/environment-setup-cortexa72-cortexa53-amd-linux`` script as provided in the platform download. 
-   This script sets up the ``SYSROOT`` and ``CXX`` variables. If the script is not present, you **must** run the ``xilinx-versal-common-v2025.2/sdk.sh`` command.
-2. Set up your ``ROOTFS`` to point to the ``xilinx-versal-common-v2025.2/rootfs.ext4``.
-3. Set up your ``IMAGE`` to point to ``xilinx-versal-common-v2025.2/Image``.
-4. Set up your ``PLATFORM_REPO_PATHS`` environment variable based upon where you downloaded the platform.
+1. Download the EDF artifacts and set the ``YOCTO_ARTIFACTS`` environment variable to the directory where you unzipped them.
+2. Set the ``PLATFORM_REPO_PATHS`` environment variable to ``$XILINX_VITIS/base_platforms``.
 
 
 

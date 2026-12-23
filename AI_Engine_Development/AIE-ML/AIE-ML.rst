@@ -5,7 +5,7 @@ AI Engine for Machine Learning Development
 
 .. sidebar:: More Information
 
-   See AMD Vitis™ Development Environment on `xilinx.com <https://www.xilinx.com/products/design-tools/vitis.html>`_
+   See AMD Vitis™ Development Environment on `amd.com <https://www.amd.com/en/products/software/adaptive-socs-and-fpgas/vitis.html>`_
 
 The tutorials under the AI Engine for Machine Learning (AIE-ML) Development help you learn how to target, develop, and deploy advanced algorithms using a Versal AIE-ML array in conjunction with PL IP/kernels and software applications running on the embedded processors.
 
@@ -14,18 +14,16 @@ The tutorials under the AI Engine for Machine Learning (AIE-ML) Development help
 * :doc:`Design Tutorials <./Design_Tutorials/Design_Tutorials>` showcase the two major phases of AI Engine-ML application development: architecting the application and developing the kernels. Both phases are demonstrated in these tutorials.
 
 
-.. important:: 
+.. important::
 
-   Before beginning a tutorial, ensure you have installed the Vitis 2025.2 software. The Vitis release includes all the embedded base platforms, including the VEK280 base platform that is used in these tutorials. In addition, ensure you have downloaded the Common Images for Embedded Vitis Platforms from `Downloads <https://www.xilinx.com/support/download/index.html/content/xilinx/en/downloadNav/embedded-platforms.html>`_.
+   Before beginning a tutorial, install the AMD Vitis™ unified software platform 2026.2. This Vitis release includes EDF-based embedded base platforms. Download the Embedded Development Framework (EDF) artifacts from the `EDF downloads page <https://edf.docs.amd.com/en/latest/downloads-and-release-notes.html>`_.
 
-The `common image` package contains a prebuilt Linux kernel and root file system that can be used with the AMD Versal™ board for embedded design development using the Vitis software platform.
+The EDF package provides the application SDK (sysroot and cross-compiler), QEMU prebuilt images for hardware emulation, and platform disk images for board boot.
 
 Before starting a tutorial, run the following steps:
 
-1. Go to the directory where you have unzipped the Versal Common Image package.
-2. In a Bash shell, run the ``/Common Images Dir/xilinx-versal-common-v2025.2/environment-setup-cortexa72-cortexa53-amd-linux`` script. This script sets up the SDKTARGETSYSROOT and CXX variables. If the script is not present, you must run ``/Common Images Dir/xilinx-versal-common-v2025.2/sdk.sh``.
-3. Set up your ROOTFS and IMAGE to point to the ``rootfs.ext4`` and Image files located in the ``/Common Images Dir/xilinx-versal-common-v2025.2`` directory.
-4. Set up your PLATFORM_REPO_PATHS environment variable to ``$XILINX_VITIS/base_platforms``.
+1. Set the ``YOCTO_ARTIFACTS`` environment variable to the directory where you unzipped the EDF artifacts.
+2. Set the ``PLATFORM_REPO_PATHS`` environment variable to ``$XILINX_VITIS/base_platforms``.
 
 
 ******************************************
