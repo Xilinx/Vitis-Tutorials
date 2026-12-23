@@ -4,7 +4,7 @@ Vitis™ Tutorials
 
 .. meta::
    :keywords: Vitis, tutorials, core, development
-   :description: The Vitis unified software platform enables the development of embedded software and accelerated applications on heterogeneous Xilinx platforms including FPGAs, SoCs, and Versal ACAPs.
+   :description: The Vitis unified software platform enables the development of embedded software and accelerated applications on heterogeneous AMD platforms including FPGAs, SoCs, and Versal adaptive SoCs.
    :xlnxdocumentclass: Document
    :xlnxdocumenttype: Tutorials
    
@@ -24,13 +24,13 @@ Vitis™ Tutorials
    <iframe width="560" height="315" src="https://www.youtube.com/embed/vFPNlcXAeWI" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
 
 
-The Vitis unified software platform enables the development of embedded software and accelerated applications on heterogeneous Xilinx&reg; platforms including FPGAs, SoCs, and Versal ACAPs. It provides a unified programming model for accelerating Edge, Cloud, and Hybrid computing applications.
+The Vitis unified software platform enables the development of embedded software and accelerated applications on heterogeneous AMD platforms including FPGAs, SoCs, and Versal adaptive SoCs. It provides a unified programming model for accelerating Edge, Cloud, and Hybrid computing applications.
 
 Leverage integration with high-level frameworks, develop in C, C++, or Python using accelerated libraries or use RTL-based accelerators & low-level runtime APIs for more fine-grained control over implementation — Choose the level of abstraction you need.
 
 
 
-The Vitis Tutorials guide you through the design methodology and programming model for deploying accelerated application on all Xilinx platforms.
+The Vitis Tutorials guide you through the design methodology and programming model for deploying accelerated applications on all AMD platforms.
 
 
 
@@ -59,7 +59,7 @@ Learn the basics of the Vitis programming model by putting together your very fi
 
 Learn how to use Vitis, Vitis AI, and the Vitis accelerated libraries to implement a fully end-to-end accelerated application using purely software-defined flows - no hardware expertise required.
 
-Use Vitis AI to configure Xilinx hardware using the Tensorflow framework. Vitis AI allows the user to quantize, compile, and deploy an inference model in a matter of minutes.
+Use Vitis AI to configure AMD hardware using the Tensorflow framework. Vitis AI allows the user to quantize, compile, and deploy an inference model in a matter of minutes.
 
 
 
@@ -75,7 +75,7 @@ Use Vitis AI to configure Xilinx hardware using the Tensorflow framework. Vitis 
 
    AI Engine Development <docs/AI_Engine_Development/AI_Engine_Development>
 
-Learn how to use the Vitis core tools to develop for Versal™, the first Adaptive Compute Acceleration Platform (ACAP) device from Xilinx.
+Learn how to use the Vitis core tools to develop for AMD Versal™ adaptive SoCs.
 
 Learn how to target, develop, and deploy advance algorithms using Versal's AI Engine array in conjunction with PL IP/kernels and software applications running on the embedded processors.
 
@@ -111,7 +111,7 @@ Other Repositories
 
 Learn how to use Vitis, Vitis AI, and the Vitis accelerated libraries to implement a fully end-to-end accelerated application using purely software-defined flows - no hardware expertise required.
 
-Use Vitis AI to configure Xilinx hardware using the Tensorflow framework. Vitis AI allows the user to quantize, compile, and deploy an inference model in a matter of minutes.
+Use Vitis AI to configure AMD hardware using the Tensorflow framework. Vitis AI allows the user to quantize, compile, and deploy an inference model in a matter of minutes.
 
 
 
@@ -119,7 +119,7 @@ Use Vitis AI to configure Xilinx hardware using the Tensorflow framework. Vitis 
 `Embedded Design <http://xilinx.github.io/Embedded-Design-Tutorials>`_
 =====================================================================================================================
 
-Learn how to build and use embedded operating systems and drivers on Xilinx Adaptive SoCs and the MicroBlaze™ soft processor. These tutorials cover open-source operating systems and bare metal drivers available from Xilinx, compilers, debuggers, and profiling tools for traditional SoC software development.
+Learn how to build and use embedded operating systems and drivers on AMD Adaptive SoCs and the MicroBlaze™ soft processor. These tutorials cover open-source operating systems and bare metal drivers available from AMD, compilers, debuggers, and profiling tools for traditional SoC software development.
 
 
 

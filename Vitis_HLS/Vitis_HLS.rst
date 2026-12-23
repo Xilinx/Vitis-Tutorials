@@ -51,7 +51,7 @@ Design tutorials illustrate higher-level concepts or design flows, walk through 
 
 .. sidebar:: More Information
 
-   See AMD Vitis™ Development Environment on `xilinx.com <https://www.xilinx.com/products/design-tools/vitis.html>`_
+   See AMD Vitis™ Development Environment on `amd.com <https://www.amd.com/en/products/software/adaptive-socs-and-fpgas/vitis.html>`_
 
 
 

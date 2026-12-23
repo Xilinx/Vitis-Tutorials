@@ -5,7 +5,7 @@ AI Engine Development: Feature Tutorials
 
 .. sidebar:: More Information
 
-   See Vitis™ Development Environment on `xilinx.com <https://www.xilinx.com/products/design-tools/vitis.html>`_
+   See AMD Vitis™ Development Environment on `amd.com <https://www.amd.com/en/products/software/adaptive-socs-and-fpgas/vitis.html>`_
 
 
 

@@ -444,7 +444,7 @@ If you already know exactly which tutorials or folders you need, `git sparse-che
                 <a href="./Vitis_System_Design/Design_Tutorials/04-Versal_AIE_Advanced_Flow_VSS_VMA_NPM/">Flexible AIE Development Flow </a>        
             </td>
             <td>
-                <a href="./Vitis_System_Design/Design_Tutorials/05-Versal_Segmented_configuration_Petalinux_Flow/">VCK190 Segmented Configuration with Petalinux </a>
+                <a href="./Vitis_System_Design/Design_Tutorials/05-Versal_Segmented_configuration_Petalinux_Flow/">VCK190 Segmented Configuration with PetaLinux </a>
             </td>
             <td>
             </td>            
